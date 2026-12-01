@@ -1,13 +1,11 @@
+import Gio from "gi://Gio";
 import GLib from "gi://GLib";
 import type { Config } from "@lib/types";
-
-const decoder = new TextDecoder();
 
 const px = (v: number) => `${v}px`;
 
 function generateVariables(config: Config): string {
 	const t = config.theme;
-	// effective styling = global theme with the component's overrides on top
 	const barColors = { ...t.colors, ...config.bar.colors };
 	const barFonts = { ...t.fonts, ...config.bar.fonts };
 	const barSpacing = { ...t.spacing, ...config.bar.spacing };
@@ -46,38 +44,17 @@ function generateVariables(config: Config): string {
 
 export function loadStyle(config: Config): string {
 	const styleDir = GLib.getenv("ZORYA_STYLE_DIR") ?? GLib.get_current_dir();
-	const tmpDir = GLib.Dir.make_tmp("zorya-XXXXXX");
 
-	const varsPath = `${tmpDir}/_variables.scss`;
-	const entryPath = `${tmpDir}/entry.scss`;
-	const cssPath = `${tmpDir}/style.css`;
+	const entry = `${generateVariables(config)}\n@import "style";`;
 
-	if (!GLib.file_set_contents(varsPath, generateVariables(config))) {
-		throw new Error(`failed to write ${varsPath}`);
-	}
-	if (
-		!GLib.file_set_contents(entryPath, `@import 'variables';\n@import 'style';`)
-	) {
-		throw new Error(`failed to write ${entryPath}`);
-	}
-
-	GLib.unlink(cssPath);
-
-	const [, , stderr, exitStatus] = GLib.spawn_command_line_sync(
-		`sass --no-source-map --load-path=${tmpDir} --load-path=${styleDir} ${entryPath} ${cssPath}`,
+	const { STDIN_PIPE, STDOUT_PIPE, STDERR_PIPE } = Gio.SubprocessFlags;
+	const sass = Gio.Subprocess.new(
+		["sass", "--stdin", `--load-path=${styleDir}`],
+		STDIN_PIPE | STDOUT_PIPE | STDERR_PIPE,
 	);
-
-	if (exitStatus !== 0) {
-		let err = "unknown error";
-		if (stderr) {
-			err = decoder.decode(stderr);
-		}
-		throw new Error(`sass failed (exit ${exitStatus}):\n${err}`);
+	const [, css, errors] = sass.communicate_utf8(entry, null);
+	if (!sass.get_successful()) {
+		throw new Error(`sass failed:\n${errors}`);
 	}
-
-	const [ok, bytes] = GLib.file_get_contents(cssPath);
-	if (!ok) {
-		throw new Error("sass produced no output");
-	}
-	return decoder.decode(bytes);
+	return css;
 }
