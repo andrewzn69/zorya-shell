@@ -8,17 +8,38 @@ function isPlainObject(x: unknown): x is Record<string, unknown> {
 	return typeof x === "object" && x !== null && !Array.isArray(x);
 }
 
+function jsonType(value: unknown): string {
+	if (Array.isArray(value)) {
+		return "array";
+	}
+	return typeof value;
+}
+
 // arrays replace a default instead of merging into it
-function deepMerge<T>(base: T, override: unknown): T {
+function deepMerge<T>(base: T, override: unknown, path = "config"): T {
 	if (override === undefined || override === null) {
 		return base;
 	}
+
+	// a key without a default has no type to check against
+	if (base === undefined) {
+		return override as T;
+	}
+
+	if (jsonType(base) !== jsonType(override)) {
+		console.warn(
+			`zorya: ${path} should be ${jsonType(base)}, not ${jsonType(override)}, using default`,
+		);
+		return base;
+	}
+
 	if (!(isPlainObject(base) && isPlainObject(override))) {
 		return override as T;
 	}
+
 	const result: Record<string, unknown> = { ...base };
 	for (const key of Object.keys(override)) {
-		result[key] = deepMerge(result[key], override[key]);
+		result[key] = deepMerge(result[key], override[key], `${path}.${key}`);
 	}
 	return result as T;
 }
