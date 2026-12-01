@@ -44,6 +44,14 @@ function deepMerge<T>(base: T, override: unknown, path = "config"): T {
 	return result as T;
 }
 
+function readJson(path: string): unknown {
+	const [ok, contents] = GLib.file_get_contents(path);
+	if (!ok) {
+		throw new Error("read failed");
+	}
+	return JSON.parse(new TextDecoder().decode(contents));
+}
+
 function loadConfig(): Config {
 	const path = GLib.build_filenamev([
 		GLib.get_user_config_dir(),
@@ -53,15 +61,10 @@ function loadConfig(): Config {
 	if (!GLib.file_test(path, GLib.FileTest.EXISTS)) {
 		return defaults;
 	}
-	const [ok, contents] = GLib.file_get_contents(path);
-	if (!ok) {
-		return defaults;
-	}
 	try {
-		const user = JSON.parse(new TextDecoder().decode(contents as Uint8Array));
-		return deepMerge(defaults, user);
+		return deepMerge(defaults, readJson(path));
 	} catch (e) {
-		console.error(`zorya: invalid config at ${path}, using defaults:`, e);
+		console.error(`zorya: cannot load config at ${path}, using defaults:`, e);
 		return defaults;
 	}
 }
