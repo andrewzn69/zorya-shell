@@ -1,3 +1,5 @@
+@use "styles/variables" as *;
+
 window.Bar {
 	.clock-container {
 		padding: $bar-padding $bar-padding-large;

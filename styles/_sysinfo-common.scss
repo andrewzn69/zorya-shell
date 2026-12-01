@@ -1,3 +1,5 @@
+@use "styles/variables" as *;
+
 @mixin sysinfo-box {
 	padding: $bar-padding $bar-padding-large;
 	margin: $bar-margin;
