@@ -1,4 +1,3 @@
-// global semantic palette - schemes fill these, components map roles to them
 export interface Palette {
 	background: string;
 	surface: string;
@@ -34,7 +33,7 @@ export interface BarLayout {
 	right: string[];
 }
 
-// bar-only spacing; the shared margin/padding/borderWidth come from theme
+// margin, padding and border width come from theme
 export interface BarSpacing {
 	paddingLarge: number;
 	workspaceSpacing: number;
