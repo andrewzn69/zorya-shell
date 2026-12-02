@@ -41,7 +41,9 @@ function WorkspaceButton({ wsId }: { wsId: number }) {
 	return (
 		<Gtk.Button
 			class={classes}
-			onClicked={() => hyprland.dispatch("workspace", `${wsId}`)}
+			onClicked={() =>
+				hyprland.message(`dispatch hl.dsp.focus({ workspace = "${wsId}" })`)
+			}
 		>
 			<Gtk.Label label={`${wsId}`} />
 		</Gtk.Button>
