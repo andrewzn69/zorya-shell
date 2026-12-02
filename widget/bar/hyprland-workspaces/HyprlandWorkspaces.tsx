@@ -48,7 +48,11 @@ function WorkspaceButton({ wsId }: { wsId: number }) {
 	);
 }
 
-export function Workspaces({ monitorConnector }: { monitorConnector: string }) {
+export function HyprlandWorkspaces({
+	monitorConnector,
+}: {
+	monitorConnector: string;
+}) {
 	const workspaceRulesJson = hyprland.message("j/workspacerules");
 	let workspaceRules: WorkspaceRule[] = [];
 	try {
