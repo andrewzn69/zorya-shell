@@ -1,4 +1,5 @@
 import Gdk from "gi://Gdk?version=4.0";
+import GLib from "gi://GLib";
 import Gtk from "gi://Gtk?version=4.0";
 import { render } from "@gnim-js/gtk4";
 import { app } from "@lib/app";
@@ -63,4 +64,6 @@ app.connect("activate", () => {
 });
 app.connect("shutdown", () => dispose?.());
 
+// wrapper's preload should not reach sass or other subprocesses
+GLib.setenv("LD_PRELOAD", "", true);
 app.runAsync([programInvocationName, ...programArgs]);

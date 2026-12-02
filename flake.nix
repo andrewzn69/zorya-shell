@@ -81,6 +81,8 @@
               gappsWrapperArgs+=(
                 --prefix PATH : ${pkgs.lib.makeBinPath [ pkgs.dart-sass ]}
                 --set ZORYA_STYLE_DIR $out/share/zorya
+                # gtk4-layer-shell has to load before libwayland-client
+                --set LD_PRELOAD ${pkgs.gtk4-layer-shell}/lib/libgtk4-layer-shell.so
               )
             '';
 
