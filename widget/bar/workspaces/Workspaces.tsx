@@ -1,5 +1,6 @@
 import Hyprland from "gi://AstalHyprland";
-import { createState } from "ags";
+import Gtk from "gi://Gtk?version=4.0";
+import { createState } from "gnim";
 
 const hyprland = Hyprland.get_default();
 
@@ -38,12 +39,12 @@ function WorkspaceButton({ wsId }: { wsId: number }) {
 	hyprland.connect("notify::clients", updateClasses);
 
 	return (
-		<button
+		<Gtk.Button
 			class={classes}
 			onClicked={() => hyprland.dispatch("workspace", `${wsId}`)}
 		>
-			<label label={`${wsId}`} />
-		</button>
+			<Gtk.Label label={`${wsId}`} />
+		</Gtk.Button>
 	);
 }
 
@@ -62,12 +63,12 @@ export function Workspaces({ monitorConnector }: { monitorConnector: string }) {
 		.sort((a, b) => a - b);
 
 	return (
-		<box class="workspaces-container">
-			<box class="workspaces" spacing={8}>
+		<Gtk.Box class="workspaces-container">
+			<Gtk.Box class="workspaces" spacing={8}>
 				{assignedWorkspaces.map((wsId) => (
 					<WorkspaceButton wsId={wsId} />
 				))}
-			</box>
-		</box>
+			</Gtk.Box>
+		</Gtk.Box>
 	);
 }

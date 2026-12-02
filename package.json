@@ -3,7 +3,7 @@
 		"schema": "npx -y ts-json-schema-generator --path lib/types.ts --type Config --out schema.json"
 	},
 	"dependencies": {
-		"ags": "*",
-		"gnim": "*"
+		"@gnim-js/gtk4": "^2.0.0",
+		"gnim": "^2.0.0"
 	}
 }

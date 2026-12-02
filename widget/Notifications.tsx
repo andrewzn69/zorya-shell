@@ -1,25 +1,23 @@
+import Astal from "gi://Astal?version=4.0";
 import Notifd from "gi://AstalNotifd";
+import type Gdk from "gi://Gdk?version=4.0";
 import GLib from "gi://GLib";
+import Gtk from "gi://Gtk?version=4.0";
+import { app } from "@lib/app";
 import { config } from "@lib/config";
 import type { Corner } from "@lib/types";
-import { createState, For, onCleanup } from "ags";
-import { type Gdk as AGdk, Astal } from "ags/gtk4";
-import app from "ags/gtk4/app";
+import { createState, For, onCleanup } from "gnim";
 
 const notifd = Notifd.get_default();
 const cfg = config.notifications;
 
-// gtk enum ints, so the markup never imports gi://Gtk
-const VERTICAL = 1;
-const ALIGN_START = 1;
-const ALIGN_END = 2;
-
+const { VERTICAL } = Gtk.Orientation;
 const { TOP, BOTTOM, LEFT, RIGHT } = Astal.WindowAnchor;
-const CORNER: Record<Corner, { anchor: number; valign: number }> = {
-	"top-left": { anchor: TOP | LEFT, valign: ALIGN_START },
-	"top-right": { anchor: TOP | RIGHT, valign: ALIGN_START },
-	"bottom-left": { anchor: BOTTOM | LEFT, valign: ALIGN_END },
-	"bottom-right": { anchor: BOTTOM | RIGHT, valign: ALIGN_END },
+const CORNER: Record<Corner, { anchor: number; valign: Gtk.Align }> = {
+	"top-left": { anchor: TOP | LEFT, valign: Gtk.Align.START },
+	"top-right": { anchor: TOP | RIGHT, valign: Gtk.Align.START },
+	"bottom-left": { anchor: BOTTOM | LEFT, valign: Gtk.Align.END },
+	"bottom-right": { anchor: BOTTOM | RIGHT, valign: Gtk.Align.END },
 };
 
 function time(unix: number, format = "%H:%M") {
@@ -52,34 +50,34 @@ function Notification({
 	onCleanup(() => clearTimeout(timer));
 
 	return (
-		<box
+		<Gtk.Box
 			class={`Notification ${urgency(n)}`}
 			orientation={VERTICAL}
 			widthRequest={cfg.width}
 		>
-			<button class="notif-click" onClicked={dismiss}>
-				<box orientation={VERTICAL}>
-					<box class="header">
+			<Gtk.Button class="notif-click" onClicked={dismiss}>
+				<Gtk.Box orientation={VERTICAL}>
+					<Gtk.Box class="header">
 						{Boolean(n.appIcon) && (
-							<image class="app-icon" iconName={n.appIcon} />
+							<Gtk.Image class="app-icon" iconName={n.appIcon} />
 						)}
-						<label
+						<Gtk.Label
 							class="app-name"
 							hexpand={true}
 							label={n.appName || "Unknown"}
 							xalign={0}
 						/>
-						<label class="time" label={time(n.time)} xalign={1} />
-					</box>
-					<box class="separator" />
-					<box class="content">
+						<Gtk.Label class="time" label={time(n.time)} xalign={1} />
+					</Gtk.Box>
+					<Gtk.Box class="separator" />
+					<Gtk.Box class="content">
 						{Boolean(n.image) && fileExists(n.image) && (
-							<image class="image" file={n.image} />
+							<Gtk.Image class="image" file={n.image} />
 						)}
-						<box orientation={VERTICAL}>
-							<label class="summary" label={n.summary} xalign={0} />
+						<Gtk.Box orientation={VERTICAL}>
+							<Gtk.Label class="summary" label={n.summary} xalign={0} />
 							{Boolean(n.body) && (
-								<label
+								<Gtk.Label
 									class="body"
 									label={n.body}
 									maxWidthChars={cfg.maxChars}
@@ -88,24 +86,24 @@ function Notification({
 									xalign={0}
 								/>
 							)}
-						</box>
-					</box>
-				</box>
-			</button>
+						</Gtk.Box>
+					</Gtk.Box>
+				</Gtk.Box>
+			</Gtk.Button>
 			{n.actions.length > 0 && (
-				<box class="actions">
+				<Gtk.Box class="actions">
 					{n.actions.map(({ label, id }) => (
-						<button hexpand={true} onClicked={() => n.invoke(id)}>
-							<label hexpand={true} label={label} />
-						</button>
+						<Gtk.Button hexpand={true} onClicked={() => n.invoke(id)}>
+							<Gtk.Label hexpand={true} label={label} />
+						</Gtk.Button>
 					))}
-				</box>
+				</Gtk.Box>
 			)}
-		</box>
+		</Gtk.Box>
 	);
 }
 
-export function Notifications(monitor: AGdk.Monitor) {
+export function Notifications(monitor: Gdk.Monitor) {
 	const [notifications, setNotifications] = createState<Notifd.Notification[]>(
 		[],
 	);
@@ -122,7 +120,7 @@ export function Notifications(monitor: AGdk.Monitor) {
 			if (!n) {
 				return;
 			}
-			if (replaced && notifications.get().some((x) => x.id === id)) {
+			if (replaced && notifications.peek().some((x) => x.id === id)) {
 				setNotifications((ns) =>
 					ns.map((x) => {
 						if (x.id === id) {
@@ -148,7 +146,7 @@ export function Notifications(monitor: AGdk.Monitor) {
 	});
 
 	return (
-		<window
+		<Astal.Window
 			anchor={CORNER[cfg.corner].anchor}
 			application={app}
 			class="Notifications"
@@ -156,9 +154,9 @@ export function Notifications(monitor: AGdk.Monitor) {
 			gdkmonitor={monitor}
 			layer={Astal.Layer.OVERLAY}
 			name="notifications"
-			visible={notifications((ns) => ns.length > 0)}
+			visible={notifications.as((ns) => ns.length > 0)}
 		>
-			<box
+			<Gtk.Box
 				orientation={VERTICAL}
 				spacing={8}
 				valign={CORNER[cfg.corner].valign}
@@ -168,7 +166,7 @@ export function Notifications(monitor: AGdk.Monitor) {
 						<Notification dismiss={() => dismiss(n)} n={n} />
 					)}
 				</For>
-			</box>
-		</window>
+			</Gtk.Box>
+		</Astal.Window>
 	);
 }

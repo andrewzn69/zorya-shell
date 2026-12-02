@@ -1,7 +1,6 @@
 import Mpris from "gi://AstalMpris";
 import Gtk from "gi://Gtk?version=4.0";
-import { createState } from "ags";
-import { createPoll } from "ags/time";
+import { createState, onCleanup } from "gnim";
 
 const FRAME_MS = 16;
 const SCROLL_PX_PER_FRAME = 0.5;
@@ -244,10 +243,9 @@ export function Spotify() {
 	const [isPlaying, setIsPlaying] = createState(false);
 	const scroller = createScroller();
 
-	const _tick = createPoll("", FRAME_MS, () => {
-		onFrame(scroller);
-		return "";
-	});
+	const frameTimer = setInterval(() => onFrame(scroller), FRAME_MS);
+
+	onCleanup(() => clearInterval(frameTimer));
 
 	const update = () => {
 		setIsVisible(player.available);
@@ -265,14 +263,12 @@ export function Spotify() {
 	player.connect("notify::available", update);
 
 	return (
-		<box
-			class={isPlaying(containerClass)}
+		<Gtk.Box
+			class={isPlaying.as(containerClass)}
 			halign={Gtk.Align.CENTER}
 			visible={isVisible}
 		>
-			{/* hidden label reads _tick, activating the createPoll timer */}
-			<label label={_tick} visible={false} />
 			{scroller.window}
-		</box>
+		</Gtk.Box>
 	);
 }
