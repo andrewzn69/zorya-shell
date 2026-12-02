@@ -1,6 +1,8 @@
+import Astal from "gi://Astal?version=4.0";
+import type Gdk from "gi://Gdk?version=4.0";
+import Gtk from "gi://Gtk?version=4.0";
+import { app } from "@lib/app";
 import { config } from "@lib/config";
-import { Astal, type Gdk } from "ags/gtk4";
-import app from "ags/gtk4/app";
 import { Clock } from "./bar/clock/Clock";
 import { Cpu } from "./bar/cpu/Cpu";
 import { Disk } from "./bar/disk/Disk";
@@ -41,7 +43,7 @@ export function Bar(gdkmonitor: Gdk.Monitor) {
 		});
 
 	return (
-		<window
+		<Astal.Window
 			anchor={TOP | LEFT | RIGHT}
 			application={app}
 			class="Bar"
@@ -50,11 +52,11 @@ export function Bar(gdkmonitor: Gdk.Monitor) {
 			name={`bar-${connector}`}
 			visible={true}
 		>
-			<centerbox>
-				<box $type="start">{renderSlot(layout.left)}</box>
-				<box $type="center">{renderSlot(layout.center)}</box>
-				<box $type="end">{renderSlot(layout.right)}</box>
-			</centerbox>
-		</window>
+			<Gtk.CenterBox>
+				<Gtk.Box slot="start">{renderSlot(layout.left)}</Gtk.Box>
+				<Gtk.Box slot="center">{renderSlot(layout.center)}</Gtk.Box>
+				<Gtk.Box slot="end">{renderSlot(layout.right)}</Gtk.Box>
+			</Gtk.CenterBox>
+		</Astal.Window>
 	);
 }

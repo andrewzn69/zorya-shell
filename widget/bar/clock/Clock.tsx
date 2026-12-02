@@ -1,5 +1,6 @@
+import Gtk from "gi://Gtk?version=4.0";
 import { pollInterval } from "@lib/config";
-import { createPoll } from "ags/time";
+import { createPoll } from "@lib/poll";
 
 export function Clock() {
 	const time = createPoll("", pollInterval("clock"), () => {
@@ -12,8 +13,8 @@ export function Clock() {
 	});
 
 	return (
-		<box class="clock-container">
-			<label label={time} />
-		</box>
+		<Gtk.Box class="clock-container">
+			<Gtk.Label label={time} />
+		</Gtk.Box>
 	);
 }

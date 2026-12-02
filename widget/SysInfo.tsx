@@ -1,5 +1,5 @@
-import { createState } from "ags";
-import { createPoll } from "ags/time";
+import Gtk from "gi://Gtk?version=4.0";
+import { createPoll } from "@lib/poll";
 
 interface SysInfoProps {
 	class: string; // container class for the box
@@ -18,22 +18,17 @@ export function SysInfo({
 	interval = 2000,
 	valueWidth,
 }: SysInfoProps) {
-	const [val, setVal] = createState(initial);
-	const _tick = createPoll("", interval, () => {
-		setVal(poll());
-		return "";
-	});
+	const value = createPoll(initial, interval, poll);
 
 	return (
-		<box class={cls}>
-			<label label={_tick} visible={false} />
-			{Boolean(icon) && <label class="sysinfo-icon" label={icon} />}
-			<label
+		<Gtk.Box class={cls}>
+			{Boolean(icon) && <Gtk.Label class="sysinfo-icon" label={icon} />}
+			<Gtk.Label
 				class="sysinfo-value"
-				label={val}
+				label={value}
 				maxWidthChars={valueWidth ?? -1}
 				widthChars={valueWidth ?? -1}
 			/>
-		</box>
+		</Gtk.Box>
 	);
 }

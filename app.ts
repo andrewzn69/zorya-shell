@@ -1,25 +1,66 @@
+import Gdk from "gi://Gdk?version=4.0";
+import Gtk from "gi://Gtk?version=4.0";
+import { render } from "@gnim-js/gtk4";
+import { app } from "@lib/app";
 import { config } from "@lib/config";
 import { loadStyle } from "@lib/style";
 import { Bar } from "@widget/Bar";
 import { Notifications } from "@widget/Notifications";
-import app from "ags/gtk4/app";
+import type { GnimNode } from "gnim";
+import { programArgs, programInvocationName } from "system";
 
-app.start({
-	css: loadStyle(config),
-	main() {
-		const monitors = app.get_monitors();
-		if (config.bar.enabled) {
-			monitors.forEach(Bar);
+function applyStyle(display: Gdk.Display) {
+	const provider = new Gtk.CssProvider();
+	provider.load_from_string(loadStyle(config));
+	Gtk.StyleContext.add_provider_for_display(
+		display,
+		provider,
+		Gtk.STYLE_PROVIDER_PRIORITY_USER,
+	);
+}
+
+function listMonitors(display: Gdk.Display): Gdk.Monitor[] {
+	const model = display.get_monitors();
+	const monitors: Gdk.Monitor[] = [];
+	for (let i = 0; i < model.get_n_items(); i += 1) {
+		const monitor = model.get_item(i);
+		if (monitor instanceof Gdk.Monitor) {
+			monitors.push(monitor);
 		}
-		if (config.notifications.enabled) {
-			const connector = config.notifications.monitor;
-			const monitor = monitors.find((m) => m.get_connector() === connector);
-			if (!monitor) {
-				console.warn(
-					`monitor "${connector}" not found, falling back to primary`,
-				);
-			}
-			Notifications(monitor ?? monitors[0]);
+	}
+	return monitors;
+}
+
+function windows(monitors: Gdk.Monitor[]): GnimNode[] {
+	const result: GnimNode[] = [];
+	if (config.bar.enabled) {
+		result.push(...monitors.map(Bar));
+	}
+	if (config.notifications.enabled) {
+		const connector = config.notifications.monitor;
+		const monitor = monitors.find((m) => m.get_connector() === connector);
+		if (!monitor) {
+			console.warn(`monitor "${connector}" not found, falling back to primary`);
 		}
-	},
+		result.push(Notifications(monitor ?? monitors[0]));
+	}
+	return result;
+}
+
+let dispose: (() => void) | undefined;
+
+app.connect("activate", () => {
+	if (dispose) {
+		return;
+	}
+	const display = Gdk.Display.get_default();
+	if (!display) {
+		throw new Error("no display to show zorya on");
+	}
+	applyStyle(display);
+	const monitors = listMonitors(display);
+	dispose = render(() => windows(monitors));
 });
+app.connect("shutdown", () => dispose?.());
+
+app.runAsync([programInvocationName, ...programArgs]);

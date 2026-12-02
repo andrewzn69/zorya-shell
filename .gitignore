@@ -1,4 +1,4 @@
 node_modules/
-@girs/
+.gnim/
 result
 result-*

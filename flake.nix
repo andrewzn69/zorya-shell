@@ -1,5 +1,5 @@
 {
-  description = "zorya - gtk4 ags/astal desktop shell";
+  description = "zorya - gtk4 gnim/astal desktop shell";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
@@ -7,18 +7,12 @@
       url = "github:aylur/astal";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    ags = {
-      url = "github:aylur/ags";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.astal.follows = "astal";
-    };
   };
 
   outputs =
     {
       self,
       nixpkgs,
-      ags,
       astal,
     }:
     let
@@ -26,59 +20,61 @@
         "x86_64-linux"
         "aarch64-linux"
       ];
-
-      forAllSystems =
-        f:
-        nixpkgs.lib.genAttrs systems (
-          system:
-          let
-            astalPkgs = astal.packages.${system};
-          in
-          f {
-            inherit astalPkgs;
-            pkgs = nixpkgs.legacyPackages.${system};
-            agsPackage = ags.packages.${system}.default;
-            extra = [
-              astalPkgs.hyprland
-              astalPkgs.mpris
-              astalPkgs.notifd
-            ];
-          }
-        );
+      forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
+      appId = "io.github.andrewzn69.zorya";
     in
     {
       packages = forAllSystems (
+        pkgs:
+        let
+          astalPkgs = astal.packages.${pkgs.stdenv.hostPlatform.system};
+          # pnpm store format changes between majors
+          pnpm = pkgs.pnpm_12;
+        in
         {
-          pkgs,
-          astalPkgs,
-          agsPackage,
-          extra,
-          ...
-        }:
-        {
-          default = pkgs.stdenv.mkDerivation {
+          default = pkgs.stdenv.mkDerivation (finalAttrs: {
             pname = "zorya";
             version = "0.0.1";
             src = ./.;
 
-            nativeBuildInputs = with pkgs; [
-              wrapGAppsHook4
-              gobject-introspection
-              agsPackage
+            pnpmDeps = pkgs.fetchPnpmDeps {
+              inherit (finalAttrs) pname version src;
+              inherit pnpm;
+              fetcherVersion = 5;
+              hash = "sha256-1ehgen7FLZI8steIDbw7Tm2pluK70aNtfJhRr9A12zQ=";
+            };
+
+            nativeBuildInputs = [
+              pkgs.nodejs
+              pnpm
+              pkgs.pnpmConfigHook
+              pkgs.wrapGAppsHook4
+              pkgs.gobject-introspection
+              pkgs.gjs
             ];
 
             buildInputs = [
               pkgs.glib
               pkgs.gjs
-              astalPkgs.io
               astalPkgs.astal4
-            ]
-            ++ extra;
+              astalPkgs.hyprland
+              astalPkgs.mpris
+              astalPkgs.notifd
+            ];
+
+            buildPhase = ''
+              runHook preBuild
+              pnpm exec gnim bundle app.ts --id ${appId} -o gresource
+              runHook postBuild
+            '';
 
             installPhase = ''
+              runHook preInstall
               mkdir -p $out/bin $out/share/zorya
-              ags bundle app.ts $out/bin/zorya
+              install -Dm644 gresource $out/share/${appId}/gresource
+              pnpm exec gnim exe $out/share/${appId}/gresource --id ${appId} --prefix $out -o $out/bin/zorya
               find . -name '*.scss' -exec cp --parents {} $out/share/zorya/ \;
+              runHook postInstall
             '';
 
             preFixup = ''
@@ -87,26 +83,26 @@
                 --set ZORYA_STYLE_DIR $out/share/zorya
               )
             '';
-          };
+
+            meta = {
+              description = "Gtk4 desktop shell for Hyprland";
+              license = pkgs.lib.licenses.asl20;
+              mainProgram = "zorya";
+              platforms = pkgs.lib.platforms.linux;
+            };
+          });
         }
       );
 
-      devShells = forAllSystems (
-        {
-          pkgs,
-          agsPackage,
-          extra,
-          ...
-        }:
-        {
-          default = pkgs.mkShell {
-            packages = [
-              (agsPackage.override { extraPackages = extra; })
-              pkgs.biome
-            ];
-          };
-        }
-      );
+      devShells = forAllSystems (pkgs: {
+        default = pkgs.mkShell {
+          inputsFrom = [ self.packages.${pkgs.stdenv.hostPlatform.system}.default ];
+          packages = [
+            pkgs.dart-sass
+            pkgs.biome
+          ];
+        };
+      });
 
       homeManagerModules.default = import ./hm-module.nix self;
     };
