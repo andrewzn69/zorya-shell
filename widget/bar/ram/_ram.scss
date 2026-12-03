@@ -1,7 +1,7 @@
-@use "styles/sysinfo-common" as *;
+@use "styles/widgets" as *;
 
 window.Bar {
 	.ram-container {
-		@include sysinfo-box;
+		@include widget-box(ram);
 	}
 }
