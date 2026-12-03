@@ -1,6 +1,6 @@
 import Hyprland from "gi://AstalHyprland";
 import Gtk from "gi://Gtk?version=4.0";
-import { createState } from "gnim";
+import { type Accessor, bind, computed } from "gnim";
 
 const hyprland = Hyprland.get_default();
 
@@ -9,17 +9,21 @@ interface WorkspaceRule {
 	monitor: string;
 }
 
-function WorkspaceButton({ wsId }: { wsId: number }) {
-	const [classes, setClasses] = createState("");
+interface WorkspaceState {
+	focusedId: number | undefined;
+	occupiedIds: Set<number>;
+}
 
-	const updateClasses = () => {
-		const workspaces = hyprland.get_workspaces();
-		const focused = hyprland.get_focused_workspace();
-		const existingWs = workspaces.find(
-			(w: Hyprland.Workspace) => w.get_id() === wsId,
-		);
-		const isEmpty = !existingWs || existingWs.get_clients().length === 0;
-		const isActive = focused?.get_id() === wsId;
+function WorkspaceButton({
+	wsId,
+	state,
+}: {
+	wsId: number;
+	state: Accessor<WorkspaceState>;
+}) {
+	const classes = state.as(({ focusedId, occupiedIds }) => {
+		const isEmpty = !occupiedIds.has(wsId);
+		const isActive = focusedId === wsId;
 
 		const classNames = ["workspace"];
 		if (isActive) {
@@ -30,13 +34,8 @@ function WorkspaceButton({ wsId }: { wsId: number }) {
 		} else {
 			classNames.push("occupied");
 		}
-		setClasses(classNames.join(" "));
-	};
-
-	updateClasses();
-	hyprland.connect("notify::workspaces", updateClasses);
-	hyprland.connect("notify::focused-workspace", updateClasses);
-	hyprland.connect("notify::clients", updateClasses);
+		return classNames.join(" ");
+	});
 
 	return (
 		<Gtk.Button
@@ -68,11 +67,27 @@ export function HyprlandWorkspaces({
 		.map((rule) => Number.parseInt(rule.workspaceString, 10))
 		.sort((a, b) => a - b);
 
+	const workspaces = bind(hyprland, "workspaces");
+	const focusedWorkspace = bind(hyprland, "focused-workspace");
+	const clients = bind(hyprland, "clients");
+
+	const state = computed(() => {
+		clients();
+		return {
+			focusedId: focusedWorkspace()?.get_id(),
+			occupiedIds: new Set(
+				workspaces()
+					.filter((ws) => ws.get_clients().length > 0)
+					.map((ws) => ws.get_id()),
+			),
+		};
+	});
+
 	return (
 		<Gtk.Box class="workspaces-container">
 			<Gtk.Box class="workspaces" spacing={8}>
 				{assignedWorkspaces.map((wsId) => (
-					<WorkspaceButton wsId={wsId} />
+					<WorkspaceButton state={state} wsId={wsId} />
 				))}
 			</Gtk.Box>
 		</Gtk.Box>
