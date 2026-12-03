@@ -5,27 +5,32 @@ import type { Config } from "@lib/types";
 const px = (v: number) => `${v}px`;
 
 function sassVariables(config: Config): Record<string, string> {
-	const { theme, bar, notifications } = config;
+	const { theme, bar, widgets, notifications } = config;
 	const barColors = { ...theme.colors, ...bar.colors };
-	const barFonts = { ...theme.fonts, ...bar.fonts };
-	const barSpacing = { ...theme.spacing, ...bar.spacing };
+	const widgetColors = { ...theme.colors, ...widgets["*"].colors };
+	const widgetFonts = { ...theme.fonts, ...widgets["*"].fonts };
+	const widgetSpacing = { ...theme.spacing, ...widgets["*"].spacing };
 	const notifColors = { ...theme.colors, ...notifications.colors };
 	const notifSpacing = { ...theme.spacing, ...notifications.spacing };
 	return {
-		"$bar-bg": barColors.background,
-		"$bar-border": barColors.border,
-		"$bar-text": barColors.primary,
-		"$bar-workspace-empty": barColors.muted,
-		"$bar-workspace-occupied": barColors.primary,
-		"$bar-font-family": `"${barFonts.family}"`,
-		"$bar-font-size": px(barFonts.size),
-		"$bar-margin": px(barSpacing.margin),
-		"$bar-padding": px(barSpacing.padding),
-		"$bar-padding-large": px(barSpacing.paddingLarge),
-		"$bar-border-width": px(barSpacing.borderWidth),
-		"$bar-workspace-spacing": px(barSpacing.workspaceSpacing),
-		"$bar-workspace-size": px(barSpacing.workspaceSize),
-		"$bar-workspace-pill-width": px(barSpacing.workspacePillWidth),
+		"$bar-window-bg": barColors.background,
+		"$bar-window-border": barColors.border,
+		"$bar-window-border-width": px(bar.spacing.borderWidth),
+		"$bar-window-padding": px(bar.spacing.padding),
+		"$bar-bg": widgetColors.background,
+		"$bar-border": widgetColors.border,
+		"$bar-text": widgetColors.primary,
+		"$bar-workspace-empty": widgetColors.muted,
+		"$bar-workspace-occupied": widgetColors.primary,
+		"$bar-font-family": `"${widgetFonts.family}"`,
+		"$bar-font-size": px(widgetFonts.size),
+		"$bar-margin": px(widgetSpacing.margin),
+		"$bar-padding": px(widgetSpacing.padding),
+		"$bar-padding-large": px(bar.spacing.paddingLarge),
+		"$bar-border-width": px(widgetSpacing.borderWidth),
+		"$bar-workspace-spacing": px(bar.spacing.workspaceSpacing),
+		"$bar-workspace-size": px(bar.spacing.workspaceSize),
+		"$bar-workspace-pill-width": px(bar.spacing.workspacePillWidth),
 		"$notif-bg": notifColors.background,
 		"$notif-border": notifColors.border,
 		"$notif-fg": notifColors.text,

@@ -32,11 +32,19 @@
 			}
 		},
 		"spacing": {
+			"padding": 0,
+			"borderWidth": 0,
 			"paddingLarge": 16,
 			"workspaceSpacing": 4,
 			"workspaceSize": 14,
 			"workspacePillWidth": 36
+		},
+		"colors": {
+			"background": "transparent"
 		}
+	},
+	"widgets": {
+		"*": {}
 	},
 	"notifications": {
 		"enabled": true,
