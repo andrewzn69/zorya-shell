@@ -1,5 +1,6 @@
 import GLib from "gi://GLib";
-import { pollInterval } from "@lib/config";
+import { config } from "@lib/config";
+import { parseDuration } from "@lib/units";
 import { SysInfo } from "@widget/SysInfo";
 
 const IDLE_FIELD = 3;
@@ -43,9 +44,9 @@ export function Cpu() {
 	return (
 		<SysInfo
 			class="cpu-container"
-			icon=" "
+			icon={config.widgets.cpu.icon}
 			initial="0%"
-			interval={pollInterval("cpu")}
+			interval={parseDuration(config.widgets.cpu.interval)}
 			poll={poll}
 		/>
 	);

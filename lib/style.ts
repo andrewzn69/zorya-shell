@@ -1,8 +1,53 @@
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
-import type { Config } from "@lib/types";
+import type { Config, Theme, WidgetStyle, WidgetsConfig } from "@lib/types";
 
 const px = (v: number) => `${v}px`;
+
+function mapValues<T>(
+	record: Record<string, T>,
+	format: (value: T) => string,
+): Record<string, string> {
+	return Object.fromEntries(
+		Object.entries(record).map(([key, value]) => [key, format(value)]),
+	);
+}
+
+function sassMap(values: Record<string, string>): string {
+	const pairs = Object.entries(values).map(
+		([key, value]) => `"${key}": ${value}`,
+	);
+	return `(${pairs.join(", ")})`;
+}
+
+function fontValue(value: string | number): string {
+	if (typeof value === "number") {
+		return px(value);
+	}
+	return `"${value}"`;
+}
+
+function widgetEntry(
+	theme: Theme,
+	shared: WidgetStyle,
+	own: WidgetStyle,
+): string {
+	const colors = { ...theme.colors, ...shared.colors, ...own.colors };
+	const fonts = { ...theme.fonts, ...shared.fonts, ...own.fonts };
+	const spacing = { ...theme.spacing, ...shared.spacing, ...own.spacing };
+	return sassMap({
+		colors: sassMap(colors),
+		fonts: sassMap(mapValues(fonts, fontValue)),
+		spacing: sassMap(mapValues(spacing, px)),
+	});
+}
+
+function widgetsMap(theme: Theme, widgets: WidgetsConfig): string {
+	const entries = mapValues(widgets, (own) =>
+		widgetEntry(theme, widgets["*"], own),
+	);
+	return sassMap(entries);
+}
 
 function sassVariables(config: Config): Record<string, string> {
 	const { theme, bar, widgets, notifications } = config;
@@ -31,6 +76,7 @@ function sassVariables(config: Config): Record<string, string> {
 		"$bar-workspace-spacing": px(bar.spacing.workspaceSpacing),
 		"$bar-workspace-size": px(bar.spacing.workspaceSize),
 		"$bar-workspace-pill-width": px(bar.spacing.workspacePillWidth),
+		$widgets: widgetsMap(theme, widgets),
 		"$notif-bg": notifColors.background,
 		"$notif-border": notifColors.border,
 		"$notif-fg": notifColors.text,
