@@ -3,6 +3,7 @@ import Gtk from "gi://Gtk?version=4.0";
 import { type Accessor, bind, computed } from "gnim";
 
 const hyprland = Hyprland.get_default();
+const numberedWorkspace = /^\d+$/u;
 
 interface WorkspaceRule {
 	workspaceString: string;
@@ -64,6 +65,7 @@ export function HyprlandWorkspaces({
 
 	const assignedWorkspaces = workspaceRules
 		.filter((rule) => rule.monitor === monitorConnector)
+		.filter((rule) => numberedWorkspace.test(rule.workspaceString))
 		.map((rule) => Number.parseInt(rule.workspaceString, 10))
 		.sort((a, b) => a - b);
 
