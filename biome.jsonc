@@ -18,7 +18,6 @@
 				"noUnknownTypeSelector": "off",
 				"noUnresolvedImports": "off",
 				"useImportExtensions": "off",
-				"useJsonImportAttributes": "off",
 				"useJsxKeyInIterable": "off",
 				"useQwikValidLexicalScope": "off"
 			},

@@ -1,16 +1,23 @@
+import Gio from "gi://Gio?version=2.0";
 import GLib from "gi://GLib";
 import type { Config } from "@lib/types";
-import defaultsRaw from "../defaults.json";
-
-const defaults = defaultsRaw as unknown as Config;
+import { parse } from "smol-toml";
+import defaultsFile from "../defaults.toml?file";
 
 function isPlainObject(x: unknown): x is Record<string, unknown> {
 	return typeof x === "object" && x !== null && !Array.isArray(x);
 }
 
-function jsonType(value: unknown): string {
+function typeName(value: unknown): string {
 	if (Array.isArray(value)) {
 		return "array";
+	}
+	if (value instanceof Date) {
+		return "date";
+	}
+	// inf and nan parse as numbers but no setting takes them
+	if (typeof value === "number" && !Number.isFinite(value)) {
+		return String(value);
 	}
 	return typeof value;
 }
@@ -26,9 +33,9 @@ function deepMerge<T>(base: T, override: unknown, path = "config"): T {
 		return override as T;
 	}
 
-	if (jsonType(base) !== jsonType(override)) {
+	if (typeName(base) !== typeName(override)) {
 		console.warn(
-			`zorya: ${path} should be ${jsonType(base)}, not ${jsonType(override)}, using default`,
+			`zorya: ${path} should be ${typeName(base)}, not ${typeName(override)}, using default`,
 		);
 		return base;
 	}
@@ -44,25 +51,28 @@ function deepMerge<T>(base: T, override: unknown, path = "config"): T {
 	return result as T;
 }
 
-function readJson(path: string): unknown {
-	const [ok, contents] = GLib.file_get_contents(path);
-	if (!ok) {
-		throw new Error("read failed");
-	}
-	return JSON.parse(new TextDecoder().decode(contents));
+function readToml(file: Gio.File): unknown {
+	// failed load throws GLib.Error instead of returning false
+	const [, contents] = file.load_contents(null);
+	return parse(new TextDecoder().decode(contents), {
+		unsafeKeyBehaviour: "throw",
+	});
 }
+
+const defaults = readToml(defaultsFile) as Config;
 
 function loadConfig(): Config {
 	const path = GLib.build_filenamev([
 		GLib.get_user_config_dir(),
 		"zorya",
-		"config.json",
+		"config.toml",
 	]);
-	if (!GLib.file_test(path, GLib.FileTest.EXISTS)) {
+	const file = Gio.File.new_for_path(path);
+	if (!file.query_exists(null)) {
 		return defaults;
 	}
 	try {
-		return deepMerge(defaults, readJson(path));
+		return deepMerge(defaults, readToml(file));
 	} catch (e) {
 		console.error(`zorya: cannot load config at ${path}, using defaults:`, e);
 		return defaults;

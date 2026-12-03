@@ -7,7 +7,7 @@ self:
 }:
 let
   cfg = config.programs.zorya;
-  json = pkgs.formats.json { };
+  toml = pkgs.formats.toml { };
 in
 {
   options.programs.zorya = {
@@ -17,15 +17,15 @@ in
       default = self.packages.${pkgs.stdenv.hostPlatform.system}.default;
     };
     settings = lib.mkOption {
-      type = json.type;
+      type = toml.type;
       default = { };
     };
   };
 
   config = lib.mkIf cfg.enable {
     home.packages = [ cfg.package ];
-    xdg.configFile."zorya/config.json" = lib.mkIf (cfg.settings != { }) {
-      source = json.generate "config.json" cfg.settings;
+    xdg.configFile."zorya/config.toml" = lib.mkIf (cfg.settings != { }) {
+      source = toml.generate "config.toml" cfg.settings;
     };
   };
 }
