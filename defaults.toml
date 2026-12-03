@@ -41,6 +41,8 @@ background = "transparent"
 
 [widgets."*"]
 
+[widgets.cpu]
+
 [notifications]
 enabled = true
 monitor = ""

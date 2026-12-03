@@ -61,7 +61,9 @@ export interface WidgetStyle {
 }
 
 export interface WidgetsConfig {
+	[widget: string]: WidgetStyle;
 	"*": WidgetStyle;
+	cpu: WidgetStyle;
 }
 
 export type Corner = "top-left" | "top-right" | "bottom-left" | "bottom-right";

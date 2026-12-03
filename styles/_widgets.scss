@@ -1,0 +1,20 @@
+@use "sass:map";
+@use "styles/variables" as *;
+
+@function widget($name, $group, $key) {
+	@if not map.has-key($widgets, $name, $group, $key) {
+		@error "no #{$group} #{$key} in style for widget #{$name}";
+	}
+	@return map.get($widgets, $name, $group, $key);
+}
+
+@mixin widget-box($name) {
+	padding: widget($name, spacing, padding) $bar-padding-large;
+	margin: widget($name, spacing, margin);
+	font-family: widget($name, fonts, family);
+	font-size: widget($name, fonts, size);
+	color: widget($name, colors, primary);
+	background-color: widget($name, colors, background);
+	border: widget($name, spacing, borderWidth) solid
+		widget($name, colors, border);
+}
