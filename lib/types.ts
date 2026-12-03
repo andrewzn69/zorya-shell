@@ -60,10 +60,14 @@ export interface WidgetStyle {
 	spacing?: Partial<Pick<Spacing, "margin" | "padding" | "borderWidth">>;
 }
 
+export interface CpuConfig extends WidgetStyle {
+	icon: string;
+}
+
 export interface WidgetsConfig {
 	[widget: string]: WidgetStyle;
 	"*": WidgetStyle;
-	cpu: WidgetStyle;
+	cpu: CpuConfig;
 }
 
 export type Corner = "top-left" | "top-right" | "bottom-left" | "bottom-right";

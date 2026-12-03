@@ -42,6 +42,7 @@ background = "transparent"
 [widgets."*"]
 
 [widgets.cpu]
+icon = " "
 
 [notifications]
 enabled = true
