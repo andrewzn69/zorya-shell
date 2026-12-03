@@ -1,6 +1,7 @@
 import Gio from "gi://Gio?version=2.0";
 import GLib from "gi://GLib";
 import type { Config } from "@lib/types";
+import { isDuration } from "@lib/units";
 import { parse } from "smol-toml";
 import defaultsFile from "../defaults.toml?file";
 
@@ -31,6 +32,14 @@ function deepMerge<T>(base: T, override: unknown, path = "config"): T {
 	// a key without a default has no type to check against
 	if (base === undefined) {
 		return override as T;
+	}
+
+	// a duration default means its key takes only durations
+	if (isDuration(base) && !isDuration(override)) {
+		console.warn(
+			`zorya: ${path} should be a duration like 500ms or 2s, not ${JSON.stringify(override)}, using default`,
+		);
+		return base;
 	}
 
 	if (typeName(base) !== typeName(override)) {
