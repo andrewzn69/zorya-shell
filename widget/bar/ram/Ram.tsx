@@ -22,15 +22,21 @@ function readMemInfo(): MemInfo {
 }
 
 export function Ram() {
-	const { format, icon, interval } = config.widgets.ram;
+	const { format, icon, interval, show } = config.widgets.ram;
 
 	const poll = () => {
 		const { total, available } = readMemInfo();
-		const used = total - available;
-		if (format === "percent") {
-			return `${Math.round((used / total) * MAX_PERCENT)}%`;
+		let amount = total - available;
+
+		if (show === "available") {
+			amount = available;
 		}
-		return formatBytes(used * KIB, 1);
+
+		if (format === "percent") {
+			return `${Math.round((amount / total) * MAX_PERCENT)}%`;
+		}
+
+		return formatBytes(amount * KIB, 1);
 	};
 
 	return (

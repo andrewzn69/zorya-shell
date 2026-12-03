@@ -7,6 +7,7 @@ import defaultsFile from "../defaults.toml?file";
 
 const ALLOWED_VALUES = new Map<string, readonly string[]>([
 	["config.widgets.ram.format", ["bytes", "percent"]],
+	["config.widgets.ram.show", ["used", "available"]],
 ]);
 
 function isPlainObject(x: unknown): x is Record<string, unknown> {

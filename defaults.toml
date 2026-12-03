@@ -53,6 +53,7 @@ interval = "2s"
 icon = ""
 interval = "2s"
 format = "bytes"
+show = "used"
 
 [notifications]
 enabled = true
