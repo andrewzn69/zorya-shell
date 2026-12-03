@@ -5,6 +5,8 @@ import { isDuration } from "@lib/units";
 import { parse } from "smol-toml";
 import defaultsFile from "../defaults.toml?file";
 
+const ALLOWED_VALUES = new Map<string, readonly string[]>();
+
 function isPlainObject(x: unknown): x is Record<string, unknown> {
 	return typeof x === "object" && x !== null && !Array.isArray(x);
 }
@@ -45,6 +47,14 @@ function deepMerge<T>(base: T, override: unknown, path = "config"): T {
 	if (typeName(base) !== typeName(override)) {
 		console.warn(
 			`zorya: ${path} should be ${typeName(base)}, not ${typeName(override)}, using default`,
+		);
+		return base;
+	}
+
+	const allowed = ALLOWED_VALUES.get(path);
+	if (allowed && !allowed.includes(override as string)) {
+		console.warn(
+			`zorya: ${path} should be one of ${allowed.join(", ")}, not ${JSON.stringify(override)}, using default`,
 		);
 		return base;
 	}
