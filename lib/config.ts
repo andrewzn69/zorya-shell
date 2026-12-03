@@ -5,7 +5,9 @@ import { isDuration } from "@lib/units";
 import { parse } from "smol-toml";
 import defaultsFile from "../defaults.toml?file";
 
-const ALLOWED_VALUES = new Map<string, readonly string[]>();
+const ALLOWED_VALUES = new Map<string, readonly string[]>([
+	["config.widgets.ram.format", ["bytes", "percent"]],
+]);
 
 function isPlainObject(x: unknown): x is Record<string, unknown> {
 	return typeof x === "object" && x !== null && !Array.isArray(x);

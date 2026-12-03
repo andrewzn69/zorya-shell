@@ -77,6 +77,7 @@ export interface CpuConfig extends WidgetStyle {
 export interface RamConfig extends WidgetStyle {
 	icon: string;
 	interval: string;
+	format: "bytes" | "percent";
 }
 
 export interface WidgetsConfig {
