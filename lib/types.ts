@@ -62,6 +62,7 @@ export interface WidgetStyle {
 
 export interface CpuConfig extends WidgetStyle {
 	icon: string;
+	interval: string;
 }
 
 export interface WidgetsConfig {

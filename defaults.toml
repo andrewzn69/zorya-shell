@@ -43,6 +43,7 @@ background = "transparent"
 
 [widgets.cpu]
 icon = " "
+interval = "2s"
 
 [notifications]
 enabled = true
