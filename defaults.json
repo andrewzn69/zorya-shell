@@ -38,6 +38,9 @@
 			"workspacePillWidth": 36
 		}
 	},
+	"widgets": {
+		"*": {}
+	},
 	"notifications": {
 		"enabled": true,
 		"monitor": "",

@@ -33,7 +33,6 @@ export interface BarLayout {
 	right: string[];
 }
 
-// margin, padding and border width come from theme
 export interface BarSpacing {
 	paddingLarge: number;
 	workspaceSpacing: number;
@@ -46,7 +45,16 @@ export interface BarConfig {
 	layouts: Record<string, BarLayout>;
 	spacing: BarSpacing;
 	colors?: Partial<Palette>;
+}
+
+export interface WidgetStyle {
+	colors?: Partial<Palette>;
 	fonts?: Partial<Fonts>;
+	spacing?: Partial<Pick<Spacing, "margin" | "padding" | "borderWidth">>;
+}
+
+export interface WidgetsConfig {
+	"*": WidgetStyle;
 }
 
 export type Corner = "top-left" | "top-right" | "bottom-left" | "bottom-right";
@@ -79,6 +87,7 @@ export interface Config {
 	version: number;
 	theme: Theme;
 	bar: BarConfig;
+	widgets: WidgetsConfig;
 	notifications: NotifConfig;
 	polling: PollingConfig;
 }
