@@ -6,10 +6,10 @@ import { config } from "@lib/config";
 import { Clock } from "./bar/clock/Clock";
 import { Cpu } from "./bar/cpu/Cpu";
 import { Disk } from "./bar/disk/Disk";
+import { HyprlandWorkspaces } from "./bar/hyprland-workspaces/HyprlandWorkspaces";
 import { Network } from "./bar/network/Network";
 import { Ram } from "./bar/ram/Ram";
 import { Spotify } from "./bar/spotify/Spotify";
-import { Workspaces } from "./bar/workspaces/Workspaces";
 
 export function Bar(gdkmonitor: Gdk.Monitor) {
 	const { TOP, LEFT, RIGHT } = Astal.WindowAnchor;
@@ -23,8 +23,8 @@ export function Bar(gdkmonitor: Gdk.Monitor) {
 	const renderSlot = (names: string[]) =>
 		names.flatMap((name) => {
 			switch (name) {
-				case "workspaces":
-					return [<Workspaces monitorConnector={connector} />];
+				case "hyprland-workspaces":
+					return [<HyprlandWorkspaces monitorConnector={connector} />];
 				case "clock":
 					return [<Clock />];
 				case "spotify":

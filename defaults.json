@@ -27,7 +27,7 @@
 		"layouts": {
 			"*": {
 				"left": [],
-				"center": ["workspaces"],
+				"center": ["hyprland-workspaces"],
 				"right": []
 			}
 		},
