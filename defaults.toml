@@ -50,6 +50,7 @@ icon = ""
 interval = "2s"
 
 [widgets.ram]
+icon = ""
 
 [notifications]
 enabled = true

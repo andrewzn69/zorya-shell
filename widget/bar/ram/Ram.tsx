@@ -1,5 +1,5 @@
 import GLib from "gi://GLib";
-import { pollInterval } from "@lib/config";
+import { config, pollInterval } from "@lib/config";
 import { formatBytes, KIB } from "@lib/units";
 import { SysInfo } from "@widget/SysInfo";
 
@@ -18,7 +18,7 @@ export function Ram() {
 	return (
 		<SysInfo
 			class="ram-container"
-			icon=""
+			icon={config.widgets.ram.icon}
 			initial="0.0 GiB"
 			interval={pollInterval("ram")}
 			poll={() => formatBytes(readRamUsed(), 1)}
