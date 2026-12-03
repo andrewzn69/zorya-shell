@@ -1,5 +1,5 @@
-import Gtk from "gi://Gtk?version=4.0";
 import { createPoll } from "@lib/poll";
+import { IconLabel } from "@widget/IconLabel";
 
 interface SysInfoProps {
 	class: string; // container class for the box
@@ -21,14 +21,11 @@ export function SysInfo({
 	const value = createPoll(initial, interval, poll);
 
 	return (
-		<Gtk.Box class={cls}>
-			{Boolean(icon) && <Gtk.Label class="sysinfo-icon" label={icon} />}
-			<Gtk.Label
-				class="sysinfo-value"
-				label={value}
-				maxWidthChars={valueWidth ?? -1}
-				widthChars={valueWidth ?? -1}
-			/>
-		</Gtk.Box>
+		<IconLabel
+			class={cls}
+			icon={icon}
+			label={value}
+			labelWidthChars={valueWidth}
+		/>
 	);
 }
