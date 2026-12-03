@@ -76,6 +76,7 @@ export interface CpuConfig extends WidgetStyle {
 
 export interface RamConfig extends WidgetStyle {
 	icon: string;
+	interval: string;
 }
 
 export interface WidgetsConfig {
