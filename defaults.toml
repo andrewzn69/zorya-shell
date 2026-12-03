@@ -39,10 +39,14 @@ workspacePillWidth = 36
 [bar.colors]
 background = "transparent"
 
-[widgets."*"]
+[widgets."*".fonts]
+iconFamily = "Symbols Nerd Font"
+
+[widgets."*".spacing]
+gap = 6
 
 [widgets.cpu]
-icon = " "
+icon = ""
 interval = "2s"
 
 [notifications]

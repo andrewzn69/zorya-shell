@@ -54,10 +54,19 @@ export interface BarConfig {
 	colors: BarColors;
 }
 
+export interface WidgetFonts extends Fonts {
+	iconFamily: string;
+}
+
+export interface WidgetSpacing
+	extends Pick<Spacing, "margin" | "padding" | "borderWidth"> {
+	gap: number;
+}
+
 export interface WidgetStyle {
 	colors?: Partial<Palette>;
-	fonts?: Partial<Fonts>;
-	spacing?: Partial<Pick<Spacing, "margin" | "padding" | "borderWidth">>;
+	fonts?: Partial<WidgetFonts>;
+	spacing?: Partial<WidgetSpacing>;
 }
 
 export interface CpuConfig extends WidgetStyle {

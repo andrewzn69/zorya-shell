@@ -18,3 +18,13 @@
 	border: widget($name, spacing, borderWidth) solid
 		widget($name, colors, border);
 }
+
+@mixin widget-icon-label($name) {
+	.icon-label-icon {
+		font-family: widget($name, fonts, iconFamily);
+	}
+
+	.icon-label-icon + .icon-label-text {
+		margin-left: widget($name, spacing, gap);
+	}
+}

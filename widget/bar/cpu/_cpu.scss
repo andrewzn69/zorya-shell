@@ -3,5 +3,6 @@
 window.Bar {
 	.cpu-container {
 		@include widget-box(cpu);
+		@include widget-icon-label(cpu);
 	}
 }
