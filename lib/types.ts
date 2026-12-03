@@ -34,17 +34,24 @@ export interface BarLayout {
 }
 
 export interface BarSpacing {
+	padding: number;
+	borderWidth: number;
 	paddingLarge: number;
 	workspaceSpacing: number;
 	workspaceSize: number;
 	workspacePillWidth: number;
 }
 
+export interface BarColors {
+	background: string;
+	border?: string;
+}
+
 export interface BarConfig {
 	enabled: boolean;
 	layouts: Record<string, BarLayout>;
 	spacing: BarSpacing;
-	colors?: Partial<Palette>;
+	colors: BarColors;
 }
 
 export interface WidgetStyle {

@@ -6,12 +6,17 @@ const px = (v: number) => `${v}px`;
 
 function sassVariables(config: Config): Record<string, string> {
 	const { theme, bar, widgets, notifications } = config;
+	const barColors = { ...theme.colors, ...bar.colors };
 	const widgetColors = { ...theme.colors, ...widgets["*"].colors };
 	const widgetFonts = { ...theme.fonts, ...widgets["*"].fonts };
 	const widgetSpacing = { ...theme.spacing, ...widgets["*"].spacing };
 	const notifColors = { ...theme.colors, ...notifications.colors };
 	const notifSpacing = { ...theme.spacing, ...notifications.spacing };
 	return {
+		"$bar-window-bg": barColors.background,
+		"$bar-window-border": barColors.border,
+		"$bar-window-border-width": px(bar.spacing.borderWidth),
+		"$bar-window-padding": px(bar.spacing.padding),
 		"$bar-bg": widgetColors.background,
 		"$bar-border": widgetColors.border,
 		"$bar-text": widgetColors.primary,
