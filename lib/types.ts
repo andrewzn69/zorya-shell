@@ -74,10 +74,18 @@ export interface CpuConfig extends WidgetStyle {
 	interval: string;
 }
 
+export interface RamConfig extends WidgetStyle {
+	icon: string;
+	interval: string;
+	format: "bytes" | "percent";
+	show: "used" | "available";
+}
+
 export interface WidgetsConfig {
 	[widget: string]: WidgetStyle;
 	"*": WidgetStyle;
 	cpu: CpuConfig;
+	ram: RamConfig;
 }
 
 export type Corner = "top-left" | "top-right" | "bottom-left" | "bottom-right";

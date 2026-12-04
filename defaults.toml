@@ -49,6 +49,12 @@ gap = 6
 icon = ""
 interval = "2s"
 
+[widgets.ram]
+icon = ""
+interval = "2s"
+format = "bytes"
+show = "used"
+
 [notifications]
 enabled = true
 monitor = ""
