@@ -86,6 +86,7 @@ export interface WidgetsConfig {
 	"*": WidgetStyle;
 	cpu: CpuConfig;
 	ram: RamConfig;
+	disk: WidgetStyle;
 }
 
 export type Corner = "top-left" | "top-right" | "bottom-left" | "bottom-right";
