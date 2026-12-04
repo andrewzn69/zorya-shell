@@ -85,6 +85,7 @@ export interface DiskConfig extends WidgetStyle {
 	icon: string;
 	interval: string;
 	format: "bytes" | "percent";
+	show: "free" | "used";
 }
 
 export interface WidgetsConfig {

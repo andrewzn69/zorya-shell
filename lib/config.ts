@@ -9,6 +9,7 @@ const ALLOWED_VALUES = new Map<string, readonly string[]>([
 	["config.widgets.ram.format", ["bytes", "percent"]],
 	["config.widgets.ram.show", ["used", "available"]],
 	["config.widgets.disk.format", ["bytes", "percent"]],
+	["config.widgets.disk.show", ["free", "used"]],
 ]);
 
 function isPlainObject(x: unknown): x is Record<string, unknown> {

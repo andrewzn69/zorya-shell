@@ -59,6 +59,7 @@ show = "used"
 icon = "󰋊"
 interval = "2s"
 format = "bytes"
+show = "free"
 
 [notifications]
 enabled = true

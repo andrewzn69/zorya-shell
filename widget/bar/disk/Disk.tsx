@@ -25,18 +25,23 @@ function readDiskSpace(): DiskSpace {
 }
 
 export function Disk() {
-	const { format, icon, interval } = config.widgets.disk;
+	const { format, icon, interval, show } = config.widgets.disk;
 
 	const poll = () => {
 		const { free, used } = readDiskSpace();
 		// size counts blocks reserved for root that free and used leave out
 		const total = free + used;
+		let amount = free;
 
-		if (format === "percent") {
-			return `${Math.round((free / total) * MAX_PERCENT)}%`;
+		if (show === "used") {
+			amount = used;
 		}
 
-		return formatBytes(free, 0);
+		if (format === "percent") {
+			return `${Math.round((amount / total) * MAX_PERCENT)}%`;
+		}
+
+		return formatBytes(amount, 0);
 	};
 
 	return (
