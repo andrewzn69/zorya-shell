@@ -1,9 +1,11 @@
 import Gio from "gi://Gio";
+import GLib from "gi://GLib";
 import { config } from "@lib/config";
 import { formatBytes, parseDuration } from "@lib/units";
 import { SysInfo } from "@widget/SysInfo";
 
 const MAX_PERCENT = 100;
+const UNREADABLE = "?";
 const ATTRIBUTES = [
 	Gio.FILE_ATTRIBUTE_FILESYSTEM_FREE,
 	Gio.FILE_ATTRIBUTE_FILESYSTEM_USED,
@@ -14,8 +16,8 @@ interface DiskSpace {
 	used: number;
 }
 
-function readDiskSpace(): DiskSpace {
-	const file = Gio.File.new_for_path("/");
+function readDiskSpace(path: string): DiskSpace {
+	const file = Gio.File.new_for_path(path);
 	const info = file.query_filesystem_info(ATTRIBUTES, null);
 
 	return {
@@ -26,9 +28,10 @@ function readDiskSpace(): DiskSpace {
 
 export function Disk() {
 	const { format, icon, interval, show } = config.widgets.disk;
+	const mount = "/";
+	let failing = false;
 
-	const poll = () => {
-		const { free, used } = readDiskSpace();
+	const formatSpace = ({ free, used }: DiskSpace) => {
 		// size counts blocks reserved for root that free and used leave out
 		const total = free + used;
 		let amount = free;
@@ -42,6 +45,25 @@ export function Disk() {
 		}
 
 		return formatBytes(amount, 0);
+	};
+
+	const poll = () => {
+		try {
+			const space = readDiskSpace(mount);
+			failing = false;
+			return formatSpace(space);
+		} catch (e) {
+			if (!(e instanceof GLib.Error)) {
+				throw e;
+			}
+
+			if (!failing) {
+				console.warn(`zorya: cannot read disk space for ${mount}:`, e);
+			}
+
+			failing = true;
+			return UNREADABLE;
+		}
 	};
 
 	return (
