@@ -1,5 +1,5 @@
 import Gio from "gi://Gio";
-import { pollInterval } from "@lib/config";
+import { config, pollInterval } from "@lib/config";
 import { formatBytes } from "@lib/units";
 import { SysInfo } from "@widget/SysInfo";
 
@@ -16,7 +16,7 @@ export function Disk() {
 	return (
 		<SysInfo
 			class="disk-container"
-			icon="󰋊"
+			icon={config.widgets.disk.icon}
 			initial="0 GiB"
 			interval={pollInterval("disk")}
 			poll={() => formatBytes(readDiskFree(), 0)}
