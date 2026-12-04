@@ -1,25 +1,83 @@
 import Gio from "gi://Gio";
-import { pollInterval } from "@lib/config";
-import { formatBytes } from "@lib/units";
+import GLib from "gi://GLib";
+import { config } from "@lib/config";
+import { formatBytes, parseDuration } from "@lib/units";
 import { SysInfo } from "@widget/SysInfo";
 
-function readDiskFree(): number {
-	const file = Gio.File.new_for_path("/");
-	const info = file.query_filesystem_info(
-		Gio.FILE_ATTRIBUTE_FILESYSTEM_FREE,
-		null,
-	);
-	return info.get_attribute_uint64(Gio.FILE_ATTRIBUTE_FILESYSTEM_FREE);
+const MAX_PERCENT = 100;
+const UNREADABLE = "?";
+const ATTRIBUTES = [
+	Gio.FILE_ATTRIBUTE_FILESYSTEM_FREE,
+	Gio.FILE_ATTRIBUTE_FILESYSTEM_USED,
+].join(",");
+
+interface DiskSpace {
+	free: number;
+	used: number;
+}
+
+function readDiskSpace(path: string): DiskSpace {
+	const file = Gio.File.new_for_path(path);
+	const info = file.query_filesystem_info(ATTRIBUTES, null);
+
+	return {
+		free: info.get_attribute_uint64(Gio.FILE_ATTRIBUTE_FILESYSTEM_FREE),
+		used: info.get_attribute_uint64(Gio.FILE_ATTRIBUTE_FILESYSTEM_USED),
+	};
 }
 
 export function Disk() {
+	const { format, icon, interval, mount, show } = config.widgets.disk;
+	let failing = false;
+
+	const formatSpace = ({ free, used }: DiskSpace) => {
+		// size counts blocks reserved for root that free and used leave out
+		const total = free + used;
+
+		// pseudo filesystems report no blocks at all
+		if (total === 0) {
+			return UNREADABLE;
+		}
+
+		let amount = free;
+
+		if (show === "used") {
+			amount = used;
+		}
+
+		if (format === "percent") {
+			return `${Math.round((amount / total) * MAX_PERCENT)}%`;
+		}
+
+		return formatBytes(amount, 0);
+	};
+
+	const poll = () => {
+		try {
+			const space = readDiskSpace(mount);
+			failing = false;
+			return formatSpace(space);
+		} catch (e) {
+			if (!(e instanceof GLib.Error)) {
+				throw e;
+			}
+
+			if (!failing) {
+				console.warn(`zorya: cannot read disk space for ${mount}:`, e);
+			}
+
+			failing = true;
+			return UNREADABLE;
+		}
+	};
+
 	return (
 		<SysInfo
 			class="disk-container"
-			icon="󰋊 "
-			initial="0 GiB"
-			interval={pollInterval("disk")}
-			poll={() => formatBytes(readDiskFree(), 0)}
+			icon={icon}
+			initial={poll()}
+			interval={parseDuration(interval)}
+			poll={poll}
 		/>
 	);
 }

@@ -81,11 +81,20 @@ export interface RamConfig extends WidgetStyle {
 	show: "used" | "available";
 }
 
+export interface DiskConfig extends WidgetStyle {
+	icon: string;
+	interval: string;
+	format: "bytes" | "percent";
+	show: "free" | "used";
+	mount: string;
+}
+
 export interface WidgetsConfig {
 	[widget: string]: WidgetStyle;
 	"*": WidgetStyle;
 	cpu: CpuConfig;
 	ram: RamConfig;
+	disk: DiskConfig;
 }
 
 export type Corner = "top-left" | "top-right" | "bottom-left" | "bottom-right";
