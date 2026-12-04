@@ -16,7 +16,7 @@ export function Disk() {
 	return (
 		<SysInfo
 			class="disk-container"
-			icon="󰋊 "
+			icon="󰋊"
 			initial="0 GiB"
 			interval={pollInterval("disk")}
 			poll={() => formatBytes(readDiskFree(), 0)}
