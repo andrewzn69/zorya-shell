@@ -84,6 +84,7 @@ export interface RamConfig extends WidgetStyle {
 export interface DiskConfig extends WidgetStyle {
 	icon: string;
 	interval: string;
+	format: "bytes" | "percent";
 }
 
 export interface WidgetsConfig {

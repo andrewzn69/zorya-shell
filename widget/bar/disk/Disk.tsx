@@ -3,23 +3,49 @@ import { config } from "@lib/config";
 import { formatBytes, parseDuration } from "@lib/units";
 import { SysInfo } from "@widget/SysInfo";
 
-function readDiskFree(): number {
+const MAX_PERCENT = 100;
+const ATTRIBUTES = [
+	Gio.FILE_ATTRIBUTE_FILESYSTEM_FREE,
+	Gio.FILE_ATTRIBUTE_FILESYSTEM_USED,
+].join(",");
+
+interface DiskSpace {
+	free: number;
+	used: number;
+}
+
+function readDiskSpace(): DiskSpace {
 	const file = Gio.File.new_for_path("/");
-	const info = file.query_filesystem_info(
-		Gio.FILE_ATTRIBUTE_FILESYSTEM_FREE,
-		null,
-	);
-	return info.get_attribute_uint64(Gio.FILE_ATTRIBUTE_FILESYSTEM_FREE);
+	const info = file.query_filesystem_info(ATTRIBUTES, null);
+
+	return {
+		free: info.get_attribute_uint64(Gio.FILE_ATTRIBUTE_FILESYSTEM_FREE),
+		used: info.get_attribute_uint64(Gio.FILE_ATTRIBUTE_FILESYSTEM_USED),
+	};
 }
 
 export function Disk() {
+	const { format, icon, interval } = config.widgets.disk;
+
+	const poll = () => {
+		const { free, used } = readDiskSpace();
+		// size counts blocks reserved for root that free and used leave out
+		const total = free + used;
+
+		if (format === "percent") {
+			return `${Math.round((free / total) * MAX_PERCENT)}%`;
+		}
+
+		return formatBytes(free, 0);
+	};
+
 	return (
 		<SysInfo
 			class="disk-container"
-			icon={config.widgets.disk.icon}
-			initial="0 GiB"
-			interval={parseDuration(config.widgets.disk.interval)}
-			poll={() => formatBytes(readDiskFree(), 0)}
+			icon={icon}
+			initial={poll()}
+			interval={parseDuration(interval)}
+			poll={poll}
 		/>
 	);
 }
