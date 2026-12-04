@@ -1,6 +1,6 @@
 import Gio from "gi://Gio";
-import { config, pollInterval } from "@lib/config";
-import { formatBytes } from "@lib/units";
+import { config } from "@lib/config";
+import { formatBytes, parseDuration } from "@lib/units";
 import { SysInfo } from "@widget/SysInfo";
 
 function readDiskFree(): number {
@@ -18,7 +18,7 @@ export function Disk() {
 			class="disk-container"
 			icon={config.widgets.disk.icon}
 			initial="0 GiB"
-			interval={pollInterval("disk")}
+			interval={parseDuration(config.widgets.disk.interval)}
 			poll={() => formatBytes(readDiskFree(), 0)}
 		/>
 	);

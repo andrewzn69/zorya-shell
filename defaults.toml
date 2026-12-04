@@ -57,6 +57,7 @@ show = "used"
 
 [widgets.disk]
 icon = "󰋊"
+interval = "2s"
 
 [notifications]
 enabled = true

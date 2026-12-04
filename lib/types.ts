@@ -83,6 +83,7 @@ export interface RamConfig extends WidgetStyle {
 
 export interface DiskConfig extends WidgetStyle {
 	icon: string;
+	interval: string;
 }
 
 export interface WidgetsConfig {
