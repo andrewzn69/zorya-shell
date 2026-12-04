@@ -60,6 +60,7 @@ icon = "󰋊"
 interval = "2s"
 format = "bytes"
 show = "free"
+mount = "/"
 
 [notifications]
 enabled = true

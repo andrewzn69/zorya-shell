@@ -27,13 +27,18 @@ function readDiskSpace(path: string): DiskSpace {
 }
 
 export function Disk() {
-	const { format, icon, interval, show } = config.widgets.disk;
-	const mount = "/";
+	const { format, icon, interval, mount, show } = config.widgets.disk;
 	let failing = false;
 
 	const formatSpace = ({ free, used }: DiskSpace) => {
 		// size counts blocks reserved for root that free and used leave out
 		const total = free + used;
+
+		// pseudo filesystems report no blocks at all
+		if (total === 0) {
+			return UNREADABLE;
+		}
+
 		let amount = free;
 
 		if (show === "used") {
