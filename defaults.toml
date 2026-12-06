@@ -63,6 +63,7 @@ show = "free"
 mount = "/"
 
 [widgets.clock]
+icon = ""
 
 [notifications]
 enabled = true

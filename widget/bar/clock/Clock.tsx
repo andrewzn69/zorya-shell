@@ -1,8 +1,10 @@
-import Gtk from "gi://Gtk?version=4.0";
-import { pollInterval } from "@lib/config";
+import { config, pollInterval } from "@lib/config";
 import { createPoll } from "@lib/poll";
+import { IconLabel } from "@widget/IconLabel";
 
 export function Clock() {
+	const { icon } = config.widgets.clock;
+
 	const time = createPoll("", pollInterval("clock"), () => {
 		const date = new Date();
 		return date.toLocaleTimeString("en-US", {
@@ -12,9 +14,5 @@ export function Clock() {
 		});
 	});
 
-	return (
-		<Gtk.Box class="clock-container">
-			<Gtk.Label label={time} />
-		</Gtk.Box>
-	);
+	return <IconLabel class="clock-container" icon={icon} label={time} />;
 }
