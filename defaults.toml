@@ -62,6 +62,8 @@ format = "bytes"
 show = "free"
 mount = "/"
 
+[widgets.clock]
+
 [notifications]
 enabled = true
 monitor = ""
