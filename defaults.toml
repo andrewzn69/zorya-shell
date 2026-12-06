@@ -64,6 +64,7 @@ mount = "/"
 
 [widgets.clock]
 icon = ""
+interval = "1s"
 
 [notifications]
 enabled = true
@@ -81,4 +82,3 @@ sizeBody = 12
 
 [polling]
 default = 2000
-clock = 1000
