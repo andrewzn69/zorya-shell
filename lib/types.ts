@@ -92,6 +92,7 @@ export interface DiskConfig extends WidgetStyle {
 export interface ClockConfig extends WidgetStyle {
 	icon: string;
 	interval: string;
+	format: string;
 }
 
 export interface WidgetsConfig {

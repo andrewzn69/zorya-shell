@@ -65,6 +65,7 @@ mount = "/"
 [widgets.clock]
 icon = ""
 interval = "1s"
+format = "%H:%M"
 
 [notifications]
 enabled = true

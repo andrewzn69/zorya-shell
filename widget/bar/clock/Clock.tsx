@@ -1,19 +1,15 @@
+import GLib from "gi://GLib";
 import { config } from "@lib/config";
 import { createPoll } from "@lib/poll";
 import { parseDuration } from "@lib/units";
 import { IconLabel } from "@widget/IconLabel";
 
 export function Clock() {
-	const { icon, interval } = config.widgets.clock;
+	const { format, icon, interval } = config.widgets.clock;
 
-	const time = createPoll("", parseDuration(interval), () => {
-		const date = new Date();
-		return date.toLocaleTimeString("en-US", {
-			hour: "2-digit",
-			minute: "2-digit",
-			hour12: false,
-		});
-	});
+	const formatTime = () => GLib.DateTime.new_now_local()?.format(format) ?? "";
+
+	const time = createPoll(formatTime(), parseDuration(interval), formatTime);
 
 	return <IconLabel class="clock-container" icon={icon} label={time} />;
 }
