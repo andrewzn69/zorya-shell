@@ -10,6 +10,8 @@ const ALLOWED_VALUES = new Map<string, readonly string[]>([
 	["config.widgets.ram.show", ["used", "available"]],
 	["config.widgets.disk.format", ["bytes", "percent"]],
 	["config.widgets.disk.show", ["free", "used"]],
+	["config.widgets.network.unit", ["bytes", "bits"]],
+	["config.widgets.network.prefix", ["binary", "decimal"]],
 ]);
 
 const DATE_FORMATS = new Set(["config.widgets.clock.format"]);

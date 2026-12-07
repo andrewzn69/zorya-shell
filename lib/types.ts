@@ -104,6 +104,8 @@ export interface NetworkConfig extends WidgetStyle {
 		download: string;
 	};
 	interval: string;
+	unit: DataUnit;
+	prefix: UnitPrefix;
 }
 
 export interface WidgetsConfig {

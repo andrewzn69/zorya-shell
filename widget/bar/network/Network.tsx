@@ -2,7 +2,8 @@ import GLib from "gi://GLib";
 import Gtk from "gi://Gtk?version=4.0";
 import { config } from "@lib/config";
 import { createPoll } from "@lib/poll";
-import { formatBytes, parseDuration } from "@lib/units";
+import type { DataUnit, UnitPrefix } from "@lib/types";
+import { formatBytes, formatBytesMaxLength, parseDuration } from "@lib/units";
 import { IconLabel } from "@widget/IconLabel";
 
 const RX_BYTES_FIELD = 1;
@@ -14,7 +15,8 @@ const ROUTE_METRIC_FIELD = 6;
 const ROUTE_MASK_FIELD = 7;
 const ANY_ADDRESS = "00000000";
 const WHITESPACE = /\s+/u;
-const SPEED_WIDTH_CHARS = 13;
+const SPEED_DECIMALS = 2;
+const PER_SECOND = "/s";
 
 interface Sample {
 	iface: string;
@@ -74,12 +76,18 @@ function readSample(): Sample | null {
 	};
 }
 
-function formatSpeed(bytesPerSecond: number): string {
-	return `${formatBytes(bytesPerSecond, 2)}/s`;
+function formatSpeed(
+	bytesPerSecond: number,
+	unit: DataUnit,
+	prefix: UnitPrefix,
+): string {
+	return `${formatBytes(bytesPerSecond, SPEED_DECIMALS, unit, prefix)}${PER_SECOND}`;
 }
 
 export function Network() {
-	const { icon, interval } = config.widgets.network;
+	const { icon, interval, unit, prefix } = config.widgets.network;
+	const speedWidthChars =
+		formatBytesMaxLength(SPEED_DECIMALS, unit, prefix) + PER_SECOND.length;
 	// a rate needs two samples a full interval apart, so the first poll only takes one
 	let previous: Sample | null = null;
 
@@ -113,14 +121,14 @@ export function Network() {
 			<IconLabel
 				class="network-upload"
 				icon={icon.upload}
-				label={speeds.as(({ upload }) => formatSpeed(upload))}
-				labelWidthChars={SPEED_WIDTH_CHARS}
+				label={speeds.as(({ upload }) => formatSpeed(upload, unit, prefix))}
+				labelWidthChars={speedWidthChars}
 			/>
 			<IconLabel
 				class="network-download"
 				icon={icon.download}
-				label={speeds.as(({ download }) => formatSpeed(download))}
-				labelWidthChars={SPEED_WIDTH_CHARS}
+				label={speeds.as(({ download }) => formatSpeed(download, unit, prefix))}
+				labelWidthChars={speedWidthChars}
 			/>
 		</Gtk.Box>
 	);

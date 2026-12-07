@@ -71,6 +71,8 @@ format = "%H:%M"
 icon.upload = "󰜷"
 icon.download = "󰜮"
 interval = "2s"
+unit = "bytes"
+prefix = "binary"
 
 [notifications]
 enabled = true
