@@ -39,7 +39,6 @@ export interface BarLayout {
 
 export interface BarSpacing {
 	padding: number;
-	paddingLarge: number;
 }
 
 export interface BarColors {

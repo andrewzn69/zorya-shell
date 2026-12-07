@@ -32,7 +32,6 @@ right = []
 
 [bar.spacing]
 padding = 0
-paddingLarge = 16
 
 [bar.border]
 width = 0
