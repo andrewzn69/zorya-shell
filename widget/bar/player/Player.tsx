@@ -1,7 +1,7 @@
 import Gtk from "gi://Gtk?version=4.0";
 import { config, iconLabelSettings } from "@lib/config";
 import { IconLabel } from "@widget/IconLabel";
-import { type Accessor, computed, type GnimNode } from "gnim";
+import { type Accessor, computed, createState } from "gnim";
 import {
 	activePlayer,
 	isPaused,
@@ -11,6 +11,7 @@ import {
 	sameTrack,
 	type Track,
 } from "./players";
+import { TextScroller } from "./TextScroller";
 
 function TrackText({ track }: { track: Accessor<Track> }) {
 	return (
@@ -25,19 +26,6 @@ function TrackText({ track }: { track: Accessor<Track> }) {
 	);
 }
 
-function TextScroller({ children }: { children: GnimNode }) {
-	return (
-		<Gtk.ScrolledWindow
-			hscrollbarPolicy={Gtk.PolicyType.EXTERNAL}
-			maxContentWidth={config.widgets.player.spacing.maxWidth}
-			propagateNaturalWidth={true}
-			vscrollbarPolicy={Gtk.PolicyType.NEVER}
-		>
-			{children}
-		</Gtk.ScrolledWindow>
-	);
-}
-
 export function Player() {
 	const settings = iconLabelSettings(config.widgets.player);
 	const active = activePlayer();
@@ -45,14 +33,23 @@ export function Player() {
 	const icon = computed(() => playerIcon(active()));
 	const track = computed(() => playerTrack(active()), { equals: sameTrack });
 	const progress = computed(() => playerProgress(active()));
+	const [hovered, setHovered] = createState(false);
 
 	return (
 		<Gtk.Overlay
 			class={paused.as((isPausedNow) => ["player", isPausedNow && "paused"])}
 			visible={active.as((player) => player !== null)}
 		>
-			<IconLabel class="player-container" icon={icon} settings={settings}>
-				<TextScroller>
+			<Gtk.EventControllerMotion
+				onNotifyContainsPointer={(self) => setHovered(self.containsPointer)}
+			/>
+			<IconLabel
+				class="player-container"
+				hovered={hovered}
+				icon={icon}
+				settings={settings}
+			>
+				<TextScroller hovered={hovered} track={track}>
 					<TrackText track={track} />
 				</TextScroller>
 			</IconLabel>

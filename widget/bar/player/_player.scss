@@ -16,6 +16,14 @@ window.Bar {
 		color: $dim;
 	}
 
+	.player-fade {
+		background-image: linear-gradient(
+			to right,
+			transparent 82%,
+			widget(player, colors, background)
+		);
+	}
+
 	.player-progress {
 		margin: 0 widget(player, spacing, margin) widget(player, spacing, margin);
 
