@@ -15,7 +15,7 @@
 	font-size: widget($name, fonts, size);
 	color: widget($name, colors, primary);
 	background-color: widget($name, colors, background);
-	border: widget($name, spacing, borderWidth) solid
+	border: widget($name, border, width) solid
 		widget($name, colors, border);
 }
 

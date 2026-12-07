@@ -17,14 +17,18 @@ export interface Fonts {
 export interface Spacing {
 	margin: number;
 	padding: number;
-	borderWidth: number;
-	borderRadius: number;
+}
+
+export interface Border {
+	width: number;
+	radius: number;
 }
 
 export interface Theme {
 	colors: Palette;
 	fonts: Fonts;
 	spacing: Spacing;
+	border: Border;
 }
 
 export interface BarLayout {
@@ -35,7 +39,6 @@ export interface BarLayout {
 
 export interface BarSpacing {
 	padding: number;
-	borderWidth: number;
 	paddingLarge: number;
 	workspaceSpacing: number;
 	workspaceSize: number;
@@ -51,6 +54,7 @@ export interface BarConfig {
 	enabled: boolean;
 	layouts: Record<string, BarLayout>;
 	spacing: BarSpacing;
+	border: Pick<Border, "width">;
 	colors: BarColors;
 }
 
@@ -58,8 +62,7 @@ export interface WidgetFonts extends Fonts {
 	iconFamily: string;
 }
 
-export interface WidgetSpacing
-	extends Pick<Spacing, "margin" | "padding" | "borderWidth"> {
+export interface WidgetSpacing extends Spacing {
 	gap: number;
 }
 
@@ -67,6 +70,7 @@ export interface WidgetStyle {
 	colors?: Partial<Palette>;
 	fonts?: Partial<WidgetFonts>;
 	spacing?: Partial<WidgetSpacing>;
+	border?: Partial<Border>;
 }
 
 export interface CpuConfig extends WidgetStyle {
@@ -137,6 +141,7 @@ export interface NotifConfig {
 	fonts: NotifFonts;
 	colors?: Partial<Palette>;
 	spacing?: Partial<Spacing>;
+	border?: Partial<Border>;
 }
 
 export interface PollingConfig {
