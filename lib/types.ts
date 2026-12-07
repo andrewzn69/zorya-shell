@@ -63,6 +63,7 @@ export interface WidgetFonts extends Fonts {
 }
 
 export interface WidgetSpacing extends Spacing {
+	paddingX: number;
 	gap: number;
 }
 

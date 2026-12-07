@@ -48,6 +48,7 @@ iconFamily = "Symbols Nerd Font"
 
 [widgets."*".spacing]
 gap = 6
+paddingX = 16
 
 [widgets.cpu]
 icon = ""
