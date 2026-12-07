@@ -96,6 +96,3 @@ maxChars = 30
 sizeApp = 10
 sizeSummary = 14
 sizeBody = 12
-
-[polling]
-default = 2000
