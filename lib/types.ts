@@ -95,6 +95,19 @@ export interface ClockConfig extends WidgetStyle {
 	format: string;
 }
 
+export type DataUnit = "bytes" | "bits";
+export type UnitPrefix = "binary" | "decimal";
+
+export interface NetworkConfig extends WidgetStyle {
+	icon: {
+		upload: string;
+		download: string;
+	};
+	interval: string;
+	unit: DataUnit;
+	prefix: UnitPrefix;
+}
+
 export interface WidgetsConfig {
 	[widget: string]: WidgetStyle;
 	"*": WidgetStyle;
@@ -102,6 +115,7 @@ export interface WidgetsConfig {
 	ram: RamConfig;
 	disk: DiskConfig;
 	clock: ClockConfig;
+	network: NetworkConfig;
 }
 
 export type Corner = "top-left" | "top-right" | "bottom-left" | "bottom-right";

@@ -22,6 +22,7 @@ export function IconLabel({
 				label={label}
 				maxWidthChars={labelWidthChars ?? -1}
 				widthChars={labelWidthChars ?? -1}
+				xalign={0}
 			/>
 		</Gtk.Box>
 	);

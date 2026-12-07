@@ -67,6 +67,13 @@ icon = ""
 interval = "1s"
 format = "%H:%M"
 
+[widgets.network]
+icon.upload = "󰜷"
+icon.download = "󰜮"
+interval = "2s"
+unit = "bytes"
+prefix = "binary"
+
 [notifications]
 enabled = true
 monitor = ""

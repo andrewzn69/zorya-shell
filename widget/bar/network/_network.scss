@@ -1,7 +1,12 @@
-@use "styles/sysinfo-common" as *;
+@use "styles/widgets" as *;
 
 window.Bar {
 	.network-container {
-		@include sysinfo-box;
+		@include widget-box(network);
+		@include widget-icon-label(network);
+
+		.network-download {
+			margin-left: widget(network, spacing, gap);
+		}
 	}
 }

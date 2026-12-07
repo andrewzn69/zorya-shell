@@ -1,7 +1,10 @@
 import GLib from "gi://GLib";
-import { pollInterval } from "@lib/config";
-import { formatBytes } from "@lib/units";
-import { SysInfo } from "@widget/SysInfo";
+import Gtk from "gi://Gtk?version=4.0";
+import { config } from "@lib/config";
+import { createPoll } from "@lib/poll";
+import type { DataUnit, UnitPrefix } from "@lib/types";
+import { formatBytes, parseDuration } from "@lib/units";
+import { IconLabel } from "@widget/IconLabel";
 
 const RX_BYTES_FIELD = 1;
 const TX_BYTES_FIELD = 9;
@@ -12,12 +15,19 @@ const ROUTE_METRIC_FIELD = 6;
 const ROUTE_MASK_FIELD = 7;
 const ANY_ADDRESS = "00000000";
 const WHITESPACE = /\s+/u;
+const SPEED_DECIMALS = 2;
+const PER_SECOND = "/s";
 
 interface Sample {
 	iface: string;
 	rxBytes: number;
 	txBytes: number;
 	monotonicTimeUs: number;
+}
+
+interface Speeds {
+	upload: number;
+	download: number;
 }
 
 function readLines(path: string): string[] {
@@ -66,11 +76,20 @@ function readSample(): Sample | null {
 	};
 }
 
+function formatSpeed(
+	bytesPerSecond: number,
+	unit: DataUnit,
+	prefix: UnitPrefix,
+): string {
+	return `${formatBytes(bytesPerSecond, SPEED_DECIMALS, unit, prefix)}${PER_SECOND}`;
+}
+
 export function Network() {
+	const { icon, interval, unit, prefix } = config.widgets.network;
 	// a rate needs two samples a full interval apart, so the first poll only takes one
 	let previous: Sample | null = null;
 
-	const poll = () => {
+	const poll = (): Speeds => {
 		const current = readSample();
 		let rxRate = 0;
 		let txRate = 0;
@@ -86,16 +105,27 @@ export function Network() {
 			}
 		}
 		previous = current;
-		return `󰜷 ${formatBytes(txRate, 2)}/s  󰜮 ${formatBytes(rxRate, 2)}/s`;
+		return { upload: txRate, download: rxRate };
 	};
 
+	const speeds = createPoll<Speeds>(
+		{ upload: 0, download: 0 },
+		parseDuration(interval),
+		poll,
+	);
+
 	return (
-		<SysInfo
-			class="network-container"
-			initial="󰜷 0.00 KiB/s  󰜮 0.00 KiB/s"
-			interval={pollInterval("network")}
-			poll={poll}
-			valueWidth={24}
-		/>
+		<Gtk.Box class="network-container">
+			<IconLabel
+				class="network-upload"
+				icon={icon.upload}
+				label={speeds.as(({ upload }) => formatSpeed(upload, unit, prefix))}
+			/>
+			<IconLabel
+				class="network-download"
+				icon={icon.download}
+				label={speeds.as(({ download }) => formatSpeed(download, unit, prefix))}
+			/>
+		</Gtk.Box>
 	);
 }
