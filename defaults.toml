@@ -40,6 +40,10 @@ width = 0
 [bar.colors]
 background = "transparent"
 
+[widgets."*"]
+label = "always"
+iconPosition = "start"
+
 [widgets."*".fonts]
 iconFamily = "Symbols Nerd Font"
 

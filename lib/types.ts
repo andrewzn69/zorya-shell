@@ -71,19 +71,27 @@ export interface WidgetStyle {
 	border?: Partial<Border>;
 }
 
-export interface CpuConfig extends WidgetStyle {
+export type LabelVisibility = "always" | "hover";
+export type IconPosition = "start" | "end";
+
+export interface IconLabelSettings {
+	label: LabelVisibility;
+	iconPosition: IconPosition;
+}
+
+export interface CpuConfig extends WidgetStyle, Partial<IconLabelSettings> {
 	icon: string;
 	interval: string;
 }
 
-export interface RamConfig extends WidgetStyle {
+export interface RamConfig extends WidgetStyle, Partial<IconLabelSettings> {
 	icon: string;
 	interval: string;
 	format: "bytes" | "percent";
 	show: "used" | "available";
 }
 
-export interface DiskConfig extends WidgetStyle {
+export interface DiskConfig extends WidgetStyle, Partial<IconLabelSettings> {
 	icon: string;
 	interval: string;
 	format: "bytes" | "percent";
@@ -91,7 +99,7 @@ export interface DiskConfig extends WidgetStyle {
 	mount: string;
 }
 
-export interface ClockConfig extends WidgetStyle {
+export interface ClockConfig extends WidgetStyle, Partial<IconLabelSettings> {
 	icon: string;
 	interval: string;
 	format: string;
@@ -100,7 +108,7 @@ export interface ClockConfig extends WidgetStyle {
 export type DataUnit = "bytes" | "bits";
 export type UnitPrefix = "binary" | "decimal";
 
-export interface NetworkConfig extends WidgetStyle {
+export interface NetworkConfig extends WidgetStyle, Partial<IconLabelSettings> {
 	icon: {
 		upload: string;
 		download: string;
@@ -121,7 +129,7 @@ export interface HyprlandWorkspacesConfig extends WidgetStyle {
 
 export interface WidgetsConfig {
 	[widget: string]: WidgetStyle;
-	"*": WidgetStyle;
+	"*": WidgetStyle & IconLabelSettings;
 	"hyprland-workspaces": HyprlandWorkspacesConfig;
 	cpu: CpuConfig;
 	ram: RamConfig;
