@@ -1,21 +1,13 @@
-@use "styles/variables" as *;
+@use "styles/widgets" as *;
 
 window.Bar {
 	.workspaces-container {
-		padding: $bar-padding;
-		margin: $bar-margin;
-		background-color: $bar-bg;
-		border: $bar-border-width solid $bar-border;
-		border-radius: 0px;
-	}
-
-	.workspaces {
-		padding: $bar-workspace-spacing;
+		@include widget-box(hyprland-workspaces);
 	}
 
 	button.workspace {
-		min-width: $bar-workspace-size;
-		min-height: $bar-workspace-size;
+		min-width: widget(hyprland-workspaces, spacing, buttonSize);
+		min-height: widget(hyprland-workspaces, spacing, buttonSize);
 		padding: 0;
 		margin: 0;
 		font-size: 2px;
@@ -25,18 +17,22 @@ window.Bar {
 		transition: all 0.2s ease;
 	}
 
+	button.workspace + button.workspace {
+		margin-left: widget(hyprland-workspaces, spacing, gap);
+	}
+
 	button.workspace.empty {
 		color: transparent;
-		background-color: $bar-workspace-empty;
+		background-color: widget(hyprland-workspaces, colors, muted);
 	}
 
 	button.workspace.occupied {
 		color: transparent;
-		background-color: $bar-workspace-occupied;
+		background-color: widget(hyprland-workspaces, colors, primary);
 	}
 
 	button.workspace.active {
-		min-width: $bar-workspace-pill-width;
+		min-width: widget(hyprland-workspaces, spacing, activeWidth);
 		border-radius: 12px;
 	}
 }

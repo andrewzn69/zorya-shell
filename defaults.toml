@@ -33,9 +33,6 @@ right = []
 [bar.spacing]
 padding = 0
 paddingLarge = 16
-workspaceSpacing = 4
-workspaceSize = 14
-workspacePillWidth = 36
 
 [bar.border]
 width = 0
@@ -52,6 +49,10 @@ paddingX = 16
 
 [widgets."*".border]
 radius = 0
+
+[widgets."hyprland-workspaces".spacing]
+buttonSize = 14
+activeWidth = 36
 
 [widgets.cpu]
 icon = ""

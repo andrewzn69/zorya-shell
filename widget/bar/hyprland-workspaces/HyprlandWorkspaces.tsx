@@ -87,7 +87,7 @@ export function HyprlandWorkspaces({
 
 	return (
 		<Gtk.Box class="workspaces-container">
-			<Gtk.Box class="workspaces" spacing={8}>
+			<Gtk.Box class="workspaces" valign={Gtk.Align.CENTER}>
 				{assignedWorkspaces.map((wsId) => (
 					<WorkspaceButton state={state} wsId={wsId} />
 				))}
