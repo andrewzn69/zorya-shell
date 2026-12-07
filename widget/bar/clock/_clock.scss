@@ -3,7 +3,6 @@
 window.Bar {
 	.clock-container {
 		@include widget-box(clock);
-		border-radius: 0px;
 		@include widget-icon-label(clock);
 	}
 }
