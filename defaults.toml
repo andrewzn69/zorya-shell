@@ -17,8 +17,10 @@ size = 14
 [theme.spacing]
 margin = 10
 padding = 8
-borderWidth = 2
-borderRadius = 13
+
+[theme.border]
+width = 2
+radius = 13
 
 [bar]
 enabled = true
@@ -30,11 +32,13 @@ right = []
 
 [bar.spacing]
 padding = 0
-borderWidth = 0
 paddingLarge = 16
 workspaceSpacing = 4
 workspaceSize = 14
 workspacePillWidth = 36
+
+[bar.border]
+width = 0
 
 [bar.colors]
 background = "transparent"

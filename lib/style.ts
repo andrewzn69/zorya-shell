@@ -35,10 +35,12 @@ function widgetEntry(
 	const colors = { ...theme.colors, ...shared.colors, ...own.colors };
 	const fonts = { ...theme.fonts, ...shared.fonts, ...own.fonts };
 	const spacing = { ...theme.spacing, ...shared.spacing, ...own.spacing };
+	const border = { ...theme.border, ...shared.border, ...own.border };
 	return sassMap({
 		colors: sassMap(colors),
 		fonts: sassMap(mapValues(fonts, fontValue)),
 		spacing: sassMap(mapValues(spacing, px)),
+		border: sassMap(mapValues(border, px)),
 	});
 }
 
@@ -55,12 +57,14 @@ function sassVariables(config: Config): Record<string, string> {
 	const widgetColors = { ...theme.colors, ...widgets["*"].colors };
 	const widgetFonts = { ...theme.fonts, ...widgets["*"].fonts };
 	const widgetSpacing = { ...theme.spacing, ...widgets["*"].spacing };
+	const widgetBorder = { ...theme.border, ...widgets["*"].border };
 	const notifColors = { ...theme.colors, ...notifications.colors };
 	const notifSpacing = { ...theme.spacing, ...notifications.spacing };
+	const notifBorder = { ...theme.border, ...notifications.border };
 	return {
 		"$bar-window-bg": barColors.background,
 		"$bar-window-border": barColors.border,
-		"$bar-window-border-width": px(bar.spacing.borderWidth),
+		"$bar-window-border-width": px(bar.border.width),
 		"$bar-window-padding": px(bar.spacing.padding),
 		"$bar-bg": widgetColors.background,
 		"$bar-border": widgetColors.border,
@@ -72,7 +76,7 @@ function sassVariables(config: Config): Record<string, string> {
 		"$bar-margin": px(widgetSpacing.margin),
 		"$bar-padding": px(widgetSpacing.padding),
 		"$bar-padding-large": px(bar.spacing.paddingLarge),
-		"$bar-border-width": px(widgetSpacing.borderWidth),
+		"$bar-border-width": px(widgetBorder.width),
 		"$bar-workspace-spacing": px(bar.spacing.workspaceSpacing),
 		"$bar-workspace-size": px(bar.spacing.workspaceSize),
 		"$bar-workspace-pill-width": px(bar.spacing.workspacePillWidth),
@@ -86,8 +90,8 @@ function sassVariables(config: Config): Record<string, string> {
 		"$notif-font-size-body": px(notifications.fonts.sizeBody),
 		"$notif-margin": px(notifSpacing.margin),
 		"$notif-padding": px(notifSpacing.padding),
-		"$notif-border-width": px(notifSpacing.borderWidth),
-		"$notif-radius": px(notifSpacing.borderRadius),
+		"$notif-border-width": px(notifBorder.width),
+		"$notif-radius": px(notifBorder.radius),
 		"$notif-width": px(notifications.width),
 	};
 }
