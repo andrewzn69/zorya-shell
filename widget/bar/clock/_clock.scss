@@ -1,15 +1,9 @@
-@use "styles/variables" as *;
+@use "styles/widgets" as *;
 
 window.Bar {
 	.clock-container {
-		padding: $bar-padding $bar-padding-large;
-		margin: $bar-margin;
-		font-family: $bar-font-family;
-		font-size: $bar-font-size;
-		font-weight: bold;
-		color: $bar-text;
-		background-color: $bar-bg;
-		border: $bar-border-width solid $bar-border;
+		@include widget-box(clock);
 		border-radius: 0px;
+		@include widget-icon-label(clock);
 	}
 }

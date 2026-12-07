@@ -62,6 +62,11 @@ format = "bytes"
 show = "free"
 mount = "/"
 
+[widgets.clock]
+icon = ""
+interval = "1s"
+format = "%H:%M"
+
 [notifications]
 enabled = true
 monitor = ""
@@ -78,4 +83,3 @@ sizeBody = 12
 
 [polling]
 default = 2000
-clock = 1000

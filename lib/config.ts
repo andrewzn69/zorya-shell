@@ -12,8 +12,17 @@ const ALLOWED_VALUES = new Map<string, readonly string[]>([
 	["config.widgets.disk.show", ["free", "used"]],
 ]);
 
+const DATE_FORMATS = new Set(["config.widgets.clock.format"]);
+
 function isPlainObject(x: unknown): x is Record<string, unknown> {
 	return typeof x === "object" && x !== null && !Array.isArray(x);
+}
+
+function isDateFormat(value: unknown): value is string {
+	return (
+		typeof value === "string" &&
+		typeof GLib.DateTime.new_now_local()?.format(value) === "string"
+	);
 }
 
 function typeName(value: unknown): string {
@@ -60,6 +69,13 @@ function deepMerge<T>(base: T, override: unknown, path = "config"): T {
 	if (allowed && !allowed.includes(override as string)) {
 		console.warn(
 			`zorya: ${path} should be one of ${allowed.join(", ")}, not ${JSON.stringify(override)}, using default`,
+		);
+		return base;
+	}
+
+	if (DATE_FORMATS.has(path) && !isDateFormat(override)) {
+		console.warn(
+			`zorya: ${path} should be a GLib date format like %H:%M, not ${JSON.stringify(override)}, using default`,
 		);
 		return base;
 	}

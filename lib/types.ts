@@ -89,12 +89,19 @@ export interface DiskConfig extends WidgetStyle {
 	mount: string;
 }
 
+export interface ClockConfig extends WidgetStyle {
+	icon: string;
+	interval: string;
+	format: string;
+}
+
 export interface WidgetsConfig {
 	[widget: string]: WidgetStyle;
 	"*": WidgetStyle;
 	cpu: CpuConfig;
 	ram: RamConfig;
 	disk: DiskConfig;
+	clock: ClockConfig;
 }
 
 export type Corner = "top-left" | "top-right" | "bottom-left" | "bottom-right";
