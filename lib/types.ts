@@ -95,6 +95,13 @@ export interface ClockConfig extends WidgetStyle {
 	format: string;
 }
 
+export interface NetworkConfig extends WidgetStyle {
+	icon: {
+		upload: string;
+		download: string;
+	};
+}
+
 export interface WidgetsConfig {
 	[widget: string]: WidgetStyle;
 	"*": WidgetStyle;
@@ -102,7 +109,7 @@ export interface WidgetsConfig {
 	ram: RamConfig;
 	disk: DiskConfig;
 	clock: ClockConfig;
-	network: WidgetStyle;
+	network: NetworkConfig;
 }
 
 export type Corner = "top-left" | "top-right" | "bottom-left" | "bottom-right";

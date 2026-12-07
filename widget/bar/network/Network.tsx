@@ -1,6 +1,6 @@
 import GLib from "gi://GLib";
 import Gtk from "gi://Gtk?version=4.0";
-import { pollInterval } from "@lib/config";
+import { config, pollInterval } from "@lib/config";
 import { createPoll } from "@lib/poll";
 import { formatBytes } from "@lib/units";
 import { IconLabel } from "@widget/IconLabel";
@@ -79,6 +79,7 @@ function formatSpeed(bytesPerSecond: number): string {
 }
 
 export function Network() {
+	const { icon } = config.widgets.network;
 	// a rate needs two samples a full interval apart, so the first poll only takes one
 	let previous: Sample | null = null;
 
@@ -111,13 +112,13 @@ export function Network() {
 		<Gtk.Box class="network-container">
 			<IconLabel
 				class="network-upload"
-				icon="󰜷"
+				icon={icon.upload}
 				label={speeds.as(({ upload }) => formatSpeed(upload))}
 				labelWidthChars={SPEED_WIDTH_CHARS}
 			/>
 			<IconLabel
 				class="network-download"
-				icon="󰜮"
+				icon={icon.download}
 				label={speeds.as(({ download }) => formatSpeed(download))}
 				labelWidthChars={SPEED_WIDTH_CHARS}
 			/>

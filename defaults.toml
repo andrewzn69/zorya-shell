@@ -68,6 +68,8 @@ interval = "1s"
 format = "%H:%M"
 
 [widgets.network]
+icon.upload = "󰜷"
+icon.download = "󰜮"
 
 [notifications]
 enabled = true
