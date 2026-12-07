@@ -15,8 +15,8 @@
 	font-size: widget($name, fonts, size);
 	color: widget($name, colors, primary);
 	background-color: widget($name, colors, background);
-	border: widget($name, border, width) solid
-		widget($name, colors, border);
+	border: widget($name, border, width) solid widget($name, colors, border);
+	border-radius: widget($name, border, radius);
 }
 
 @mixin widget-icon-label($name) {
