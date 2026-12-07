@@ -13,7 +13,7 @@
 	margin: widget($name, spacing, margin);
 	font-family: widget($name, fonts, family);
 	font-size: widget($name, fonts, size);
-	color: widget($name, colors, primary);
+	color: widget($name, colors, text);
 	background-color: widget($name, colors, background);
 	border: widget($name, border, width) solid widget($name, colors, border);
 	border-radius: widget($name, border, radius);
