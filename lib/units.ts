@@ -1,14 +1,18 @@
-const KIB = 1024;
-const MIB = KIB * KIB;
-const GIB = MIB * KIB;
-const TIB = GIB * KIB;
+import type { DataUnit, UnitPrefix } from "@lib/types";
 
-const UNITS = [
-	{ suffix: "TiB", scale: TIB },
-	{ suffix: "GiB", scale: GIB },
-	{ suffix: "MiB", scale: MIB },
-	{ suffix: "KiB", scale: KIB },
-];
+const KIB = 1024;
+const KILO = 1000;
+const BITS_PER_BYTE = 8;
+
+const DATA_UNITS: Record<DataUnit, { symbol: string; perByte: number }> = {
+	bytes: { symbol: "B", perByte: 1 },
+	bits: { symbol: "bit", perByte: BITS_PER_BYTE },
+};
+
+const PREFIXES: Record<UnitPrefix, { base: number; symbols: string[] }> = {
+	binary: { base: KIB, symbols: ["", "Ki", "Mi", "Gi", "Ti"] },
+	decimal: { base: KILO, symbols: ["", "k", "M", "G", "T"] },
+};
 
 const SECOND_MS = 1000;
 const MINUTE_MS = 60 * SECOND_MS;
@@ -23,13 +27,23 @@ const DURATION_UNITS: Record<string, number> = {
 	h: HOUR_MS,
 };
 
-export function formatBytes(bytes: number, decimals = 1): string {
-	for (const u of UNITS) {
-		if (bytes >= u.scale) {
-			return `${(bytes / u.scale).toFixed(decimals)} ${u.suffix}`;
-		}
+export function formatBytes(
+	bytes: number,
+	decimals = 1,
+	unit: DataUnit = "bytes",
+	prefix: UnitPrefix = "binary",
+): string {
+	const { symbol, perByte } = DATA_UNITS[unit];
+	const { base, symbols } = PREFIXES[prefix];
+	let value = bytes * perByte;
+	let power = 0;
+
+	while (value >= base && power < symbols.length - 1) {
+		value /= base;
+		power += 1;
 	}
-	return `${bytes.toFixed(decimals)} B`;
+
+	return `${value.toFixed(decimals)} ${symbols[power]}${symbol}`;
 }
 
 export function isDuration(value: unknown): value is string {

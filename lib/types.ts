@@ -95,6 +95,9 @@ export interface ClockConfig extends WidgetStyle {
 	format: string;
 }
 
+export type DataUnit = "bytes" | "bits";
+export type UnitPrefix = "binary" | "decimal";
+
 export interface NetworkConfig extends WidgetStyle {
 	icon: {
 		upload: string;
