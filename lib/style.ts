@@ -37,7 +37,7 @@ function widgetEntry(
 	const spacing = { ...theme.spacing, ...shared.spacing, ...own.spacing };
 	const border = { ...theme.border, ...shared.border, ...own.border };
 	return sassMap({
-		colors: sassMap(colors),
+		colors: sassMap({ ...colors, icon: colors.icon ?? colors.primary }),
 		fonts: sassMap(mapValues(fonts, fontValue)),
 		spacing: sassMap(mapValues(spacing, px)),
 		border: sassMap(mapValues(border, px)),

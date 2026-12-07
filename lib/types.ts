@@ -9,6 +9,10 @@ export interface Palette {
 	tertiary: string;
 }
 
+export interface ThemeColors extends Palette {
+	icon?: string;
+}
+
 export interface Fonts {
 	family: string;
 	size: number;
@@ -25,7 +29,7 @@ export interface Border {
 }
 
 export interface Theme {
-	colors: Palette;
+	colors: ThemeColors;
 	fonts: Fonts;
 	spacing: Spacing;
 	border: Border;
@@ -64,7 +68,7 @@ export interface WidgetSpacing extends Spacing {
 }
 
 export interface WidgetStyle {
-	colors?: Partial<Palette>;
+	colors?: Partial<ThemeColors>;
 	fonts?: Partial<WidgetFonts>;
 	spacing?: Partial<WidgetSpacing>;
 	border?: Partial<Border>;
