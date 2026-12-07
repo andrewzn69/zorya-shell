@@ -5,6 +5,7 @@ import {
 	type Accessor,
 	bind,
 	computed,
+	createState,
 	effect,
 	type GnimNode,
 	onCleanup,
@@ -64,6 +65,19 @@ function scrollBackAndForth(scroller: Gtk.ScrolledWindow): void {
 	});
 }
 
+function contentWidth(scroller: Gtk.ScrolledWindow): number {
+	const content = scroller.get_child();
+
+	if (!content) {
+		return 0;
+	}
+
+	return Math.min(
+		content.measure(Gtk.Orientation.HORIZONTAL, -1)[1],
+		config.widgets.player.spacing.maxWidth,
+	);
+}
+
 export function TextScroller({
 	track,
 	hovered,
@@ -75,8 +89,6 @@ export function TextScroller({
 }) {
 	const scroller = new Gtk.ScrolledWindow({
 		hscrollbarPolicy: Gtk.PolicyType.EXTERNAL,
-		maxContentWidth: config.widgets.player.spacing.maxWidth,
-		propagateNaturalWidth: true,
 		vscrollbarPolicy: Gtk.PolicyType.NEVER,
 	});
 	const adjustment = scroller.hadjustment;
@@ -84,6 +96,7 @@ export function TextScroller({
 		() => bind(adjustment, "upper")() > bind(adjustment, "page-size")(),
 	);
 	const fades = computed(() => overflows() && !hovered());
+	const [width, setWidth] = createState(0);
 
 	effect(() => {
 		// new text starts scrolling from its start
@@ -93,9 +106,24 @@ export function TextScroller({
 		}
 	});
 
+	effect(() => {
+		track();
+
+		scroller.add_tick_callback(() => {
+			setWidth(contentWidth(scroller));
+			return GLib.SOURCE_REMOVE;
+		});
+	});
+
 	return (
 		<Gtk.Overlay>
-			<Gtk.ScrolledWindow construct={scroller}>{children}</Gtk.ScrolledWindow>
+			<Gtk.ScrolledWindow
+				class="player-scroller"
+				construct={scroller}
+				css={width.as((px) => `min-width: ${px}px;`)}
+			>
+				{children}
+			</Gtk.ScrolledWindow>
 			<Gtk.Box
 				canTarget={false}
 				class="player-fade"

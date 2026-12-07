@@ -1,7 +1,7 @@
 import Gtk from "gi://Gtk?version=4.0";
 import { config, iconLabelSettings } from "@lib/config";
 import { IconLabel } from "@widget/IconLabel";
-import { type Accessor, computed, createState } from "gnim";
+import { computed, createState } from "gnim";
 import {
 	activePlayer,
 	isPaused,
@@ -9,22 +9,8 @@ import {
 	playerProgress,
 	playerTrack,
 	sameTrack,
-	type Track,
 } from "./players";
-import { TextScroller } from "./TextScroller";
-
-function TrackText({ track }: { track: Accessor<Track> }) {
-	return (
-		<Gtk.Box>
-			<Gtk.Label class="player-title" label={track.as(({ title }) => title)} />
-			<Gtk.Label
-				class="player-artist"
-				label={track.as(({ artist }) => artist)}
-				visible={track.as(({ artist }) => artist !== "")}
-			/>
-		</Gtk.Box>
-	);
-}
+import { TrackView } from "./TrackView";
 
 export function Player() {
 	const settings = iconLabelSettings(config.widgets.player);
@@ -49,9 +35,7 @@ export function Player() {
 				icon={icon}
 				settings={settings}
 			>
-				<TextScroller hovered={hovered} track={track}>
-					<TrackText track={track} />
-				</TextScroller>
+				<TrackView hovered={hovered} track={track} />
 			</IconLabel>
 			<Gtk.ProgressBar
 				canTarget={false}
