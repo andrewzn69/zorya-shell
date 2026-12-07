@@ -22,6 +22,7 @@
 @mixin widget-icon-label($name) {
 	.icon-label-icon {
 		font-family: widget($name, fonts, iconFamily);
+		color: widget($name, colors, icon);
 	}
 
 	.icon-label-text.after-icon {
