@@ -1,11 +1,12 @@
 import Gio from "gi://Gio?version=2.0";
 import GLib from "gi://GLib";
-import type { Config } from "@lib/types";
+import type { Config, IconLabelSettings } from "@lib/types";
 import { isDuration } from "@lib/units";
 import { parse } from "smol-toml";
 import defaultsFile from "../defaults.toml?file";
 
 const ALLOWED_VALUES = new Map<string, readonly string[]>([
+	["config.widgets.*.iconPosition", ["start", "end"]],
 	["config.widgets.ram.format", ["bytes", "percent"]],
 	["config.widgets.ram.show", ["used", "available"]],
 	["config.widgets.disk.format", ["bytes", "percent"]],
@@ -122,3 +123,12 @@ function loadConfig(): Config {
 }
 
 export const config = loadConfig();
+
+export function iconLabelSettings(
+	own: Partial<IconLabelSettings>,
+): IconLabelSettings {
+	const shared = config.widgets["*"];
+	return {
+		iconPosition: own.iconPosition ?? shared.iconPosition,
+	};
+}

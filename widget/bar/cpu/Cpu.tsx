@@ -1,5 +1,5 @@
 import GLib from "gi://GLib";
-import { config } from "@lib/config";
+import { config, iconLabelSettings } from "@lib/config";
 import { parseDuration } from "@lib/units";
 import { SysInfo } from "@widget/SysInfo";
 
@@ -48,6 +48,7 @@ export function Cpu() {
 			initial="0%"
 			interval={parseDuration(config.widgets.cpu.interval)}
 			poll={poll}
+			settings={iconLabelSettings(config.widgets.cpu)}
 		/>
 	);
 }

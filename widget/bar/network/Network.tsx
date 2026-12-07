@@ -1,6 +1,6 @@
 import GLib from "gi://GLib";
 import Gtk from "gi://Gtk?version=4.0";
-import { config } from "@lib/config";
+import { config, iconLabelSettings } from "@lib/config";
 import { createPoll } from "@lib/poll";
 import type { DataUnit, UnitPrefix } from "@lib/types";
 import { formatBytes, parseDuration } from "@lib/units";
@@ -86,6 +86,7 @@ function formatSpeed(
 
 export function Network() {
 	const { icon, interval, unit, prefix } = config.widgets.network;
+	const settings = iconLabelSettings(config.widgets.network);
 	// a rate needs two samples a full interval apart, so the first poll only takes one
 	let previous: Sample | null = null;
 
@@ -120,11 +121,13 @@ export function Network() {
 				class="network-upload"
 				icon={icon.upload}
 				label={speeds.as(({ upload }) => formatSpeed(upload, unit, prefix))}
+				settings={settings}
 			/>
 			<IconLabel
 				class="network-download"
 				icon={icon.download}
 				label={speeds.as(({ download }) => formatSpeed(download, unit, prefix))}
+				settings={settings}
 			/>
 		</Gtk.Box>
 	);

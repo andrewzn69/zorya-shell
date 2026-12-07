@@ -24,7 +24,11 @@
 		font-family: widget($name, fonts, iconFamily);
 	}
 
-	.icon-label-icon + .icon-label-text {
+	.icon-label-text.after-icon {
 		margin-left: widget($name, spacing, gap);
+	}
+
+	.icon-label-text.before-icon {
+		margin-right: widget($name, spacing, gap);
 	}
 }
