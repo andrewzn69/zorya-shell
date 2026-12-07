@@ -40,9 +40,6 @@ export interface BarLayout {
 export interface BarSpacing {
 	padding: number;
 	paddingLarge: number;
-	workspaceSpacing: number;
-	workspaceSize: number;
-	workspacePillWidth: number;
 }
 
 export interface BarColors {
@@ -113,9 +110,19 @@ export interface NetworkConfig extends WidgetStyle {
 	prefix: UnitPrefix;
 }
 
+export interface HyprlandWorkspacesSpacing extends Partial<WidgetSpacing> {
+	buttonSize: number;
+	activeWidth: number;
+}
+
+export interface HyprlandWorkspacesConfig extends WidgetStyle {
+	spacing: HyprlandWorkspacesSpacing;
+}
+
 export interface WidgetsConfig {
 	[widget: string]: WidgetStyle;
 	"*": WidgetStyle;
+	"hyprland-workspaces": HyprlandWorkspacesConfig;
 	cpu: CpuConfig;
 	ram: RamConfig;
 	disk: DiskConfig;
