@@ -122,7 +122,3 @@ function loadConfig(): Config {
 }
 
 export const config = loadConfig();
-
-export function pollInterval(name: string): number {
-	return config.polling[name] ?? config.polling.default;
-}

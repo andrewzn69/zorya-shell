@@ -152,16 +152,10 @@ export interface NotifConfig {
 	border?: Partial<Border>;
 }
 
-export interface PollingConfig {
-	default: number;
-	[widget: string]: number;
-}
-
 export interface Config {
 	version: number;
 	theme: Theme;
 	bar: BarConfig;
 	widgets: WidgetsConfig;
 	notifications: NotifConfig;
-	polling: PollingConfig;
 }
