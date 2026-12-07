@@ -100,6 +100,7 @@ export interface NetworkConfig extends WidgetStyle {
 		upload: string;
 		download: string;
 	};
+	interval: string;
 }
 
 export interface WidgetsConfig {

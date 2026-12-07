@@ -1,8 +1,8 @@
 import GLib from "gi://GLib";
 import Gtk from "gi://Gtk?version=4.0";
-import { config, pollInterval } from "@lib/config";
+import { config } from "@lib/config";
 import { createPoll } from "@lib/poll";
-import { formatBytes } from "@lib/units";
+import { formatBytes, parseDuration } from "@lib/units";
 import { IconLabel } from "@widget/IconLabel";
 
 const RX_BYTES_FIELD = 1;
@@ -79,7 +79,7 @@ function formatSpeed(bytesPerSecond: number): string {
 }
 
 export function Network() {
-	const { icon } = config.widgets.network;
+	const { icon, interval } = config.widgets.network;
 	// a rate needs two samples a full interval apart, so the first poll only takes one
 	let previous: Sample | null = null;
 
@@ -104,7 +104,7 @@ export function Network() {
 
 	const speeds = createPoll<Speeds>(
 		{ upload: 0, download: 0 },
-		pollInterval("network"),
+		parseDuration(interval),
 		poll,
 	);
 

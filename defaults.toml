@@ -70,6 +70,7 @@ format = "%H:%M"
 [widgets.network]
 icon.upload = "󰜷"
 icon.download = "󰜮"
+interval = "2s"
 
 [notifications]
 enabled = true
