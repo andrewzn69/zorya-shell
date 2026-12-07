@@ -102,6 +102,7 @@ export interface WidgetsConfig {
 	ram: RamConfig;
 	disk: DiskConfig;
 	clock: ClockConfig;
+	network: WidgetStyle;
 }
 
 export type Corner = "top-left" | "top-right" | "bottom-left" | "bottom-right";

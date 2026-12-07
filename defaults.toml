@@ -67,6 +67,8 @@ icon = ""
 interval = "1s"
 format = "%H:%M"
 
+[widgets.network]
+
 [notifications]
 enabled = true
 monitor = ""
