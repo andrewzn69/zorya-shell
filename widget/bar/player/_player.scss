@@ -1,0 +1,29 @@
+@use "styles/widgets" as *;
+
+$text: widget(player, colors, text);
+$dim: color-mix(in srgb, $text 67%, transparent);
+$dimmer: color-mix(in srgb, $text 45%, transparent);
+
+window.Bar {
+	.player-container {
+		@include widget-box(player);
+		@include widget-icon-label(player);
+	}
+
+	.player-artist {
+		margin-left: widget(player, spacing, gap);
+		font-weight: normal;
+		color: $dim;
+	}
+
+	.player.paused {
+		.icon-label-icon,
+		.player-artist {
+			color: $dimmer;
+		}
+
+		.player-title {
+			color: $dim;
+		}
+	}
+}

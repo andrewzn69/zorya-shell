@@ -87,6 +87,14 @@ interval = "2s"
 unit = "bytes"
 prefix = "binary"
 
+[widgets.player]
+icon.default = "󰝚"
+icon.paused = "󰏤"
+icon.spotify = "󰓇"
+icon.firefox = "󰖟"
+icon.mpv = "󰐍"
+spacing.maxWidth = 300
+
 [notifications]
 enabled = true
 monitor = ""

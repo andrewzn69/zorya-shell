@@ -118,6 +118,22 @@ export interface NetworkConfig extends WidgetStyle, Partial<IconLabelSettings> {
 	prefix: UnitPrefix;
 }
 
+export interface PlayerIcons {
+	// name of player's desktop entry
+	[entry: string]: string;
+	default: string;
+	paused: string;
+}
+
+export interface PlayerSpacing extends Partial<WidgetSpacing> {
+	maxWidth: number;
+}
+
+export interface PlayerConfig extends WidgetStyle, Partial<IconLabelSettings> {
+	icon: PlayerIcons;
+	spacing: PlayerSpacing;
+}
+
 export interface HyprlandWorkspacesSpacing extends Partial<WidgetSpacing> {
 	buttonSize: number;
 	activeWidth: number;
@@ -136,6 +152,7 @@ export interface WidgetsConfig {
 	disk: DiskConfig;
 	clock: ClockConfig;
 	network: NetworkConfig;
+	player: PlayerConfig;
 }
 
 export type Corner = "top-left" | "top-right" | "bottom-left" | "bottom-right";
