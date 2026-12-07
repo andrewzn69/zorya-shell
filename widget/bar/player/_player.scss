@@ -1,0 +1,134 @@
+@use "styles/widgets" as *;
+
+$text: widget(player, colors, text);
+$dim: color-mix(in srgb, $text 67%, transparent);
+$dimmer: color-mix(in srgb, $text 45%, transparent);
+$dimmer-opaque: color-mix(
+	in srgb,
+	$text 45%,
+	widget(player, colors, background)
+);
+
+$wipe-cover: 0.336s;
+$wipe-hold: 0.08s;
+$wipe-uncover: 0.384s;
+$wipe-easing: cubic-bezier(0.7, 0, 0.3, 1);
+
+@mixin wipe-keyframes($name) {
+	@keyframes #{$name}-cover {
+		0% {
+			transform: scaleX(0);
+			transform-origin: left center;
+		}
+
+		100% {
+			transform: scaleX(1);
+			transform-origin: left center;
+		}
+	}
+
+	@keyframes #{$name}-uncover {
+		0% {
+			transform: scaleX(1);
+			transform-origin: right center;
+		}
+
+		100% {
+			transform: scaleX(0);
+			transform-origin: right center;
+		}
+	}
+}
+
+@mixin wipe-animation($name) {
+	animation:
+		#{$name}-cover $wipe-cover $wipe-easing forwards,
+		#{$name}-uncover $wipe-uncover $wipe-easing ($wipe-cover + $wipe-hold)
+			forwards;
+}
+
+@include wipe-keyframes(player-wipe-a);
+@include wipe-keyframes(player-wipe-b);
+
+window.Bar {
+	.player-container {
+		@include widget-box(player);
+		@include widget-icon-label(player);
+	}
+
+	.player-artist {
+		margin-left: widget(player, spacing, gap);
+		font-weight: normal;
+		color: $dim;
+	}
+
+	.player-fade {
+		background-image: linear-gradient(
+			to right,
+			transparent 82%,
+			widget(player, colors, background)
+		);
+	}
+
+	.player-scroller {
+		transition: min-width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+	}
+
+	.player-track.wiping .player-scroller {
+		transition: min-width 0.3s $wipe-easing;
+	}
+
+	.player-wipe {
+		margin: 1px 0;
+		background-color: widget(player, colors, primary);
+		transform: scaleX(0);
+
+		&.wipe-a {
+			@include wipe-animation(player-wipe-a);
+		}
+
+		&.wipe-b {
+			@include wipe-animation(player-wipe-b);
+		}
+	}
+
+	.player-progress {
+		margin: 0 widget(player, spacing, margin) widget(player, spacing, margin);
+
+		&,
+		trough,
+		progress {
+			min-width: 0;
+			min-height: widget(player, border, width);
+			border: none;
+			border-radius: 0;
+		}
+
+		trough {
+			background-color: widget(player, colors, border);
+		}
+
+		progress {
+			background-color: widget(player, colors, primary);
+		}
+	}
+
+	.player.paused {
+		.icon-label-icon,
+		.player-artist {
+			color: $dimmer;
+		}
+
+		.player-title {
+			color: $dim;
+		}
+
+		.player-progress progress {
+			background-color: $dimmer;
+		}
+
+		.player-wipe {
+			background-color: $dimmer-opaque;
+		}
+	}
+}

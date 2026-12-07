@@ -54,10 +54,6 @@ function widgetsMap(theme: Theme, widgets: WidgetsConfig): string {
 function sassVariables(config: Config): Record<string, string> {
 	const { theme, bar, widgets, notifications } = config;
 	const barColors = { ...theme.colors, ...bar.colors };
-	const widgetColors = { ...theme.colors, ...widgets["*"].colors };
-	const widgetFonts = { ...theme.fonts, ...widgets["*"].fonts };
-	const widgetSpacing = { ...theme.spacing, ...widgets["*"].spacing };
-	const widgetBorder = { ...theme.border, ...widgets["*"].border };
 	const notifColors = { ...theme.colors, ...notifications.colors };
 	const notifSpacing = { ...theme.spacing, ...notifications.spacing };
 	const notifBorder = { ...theme.border, ...notifications.border };
@@ -66,15 +62,6 @@ function sassVariables(config: Config): Record<string, string> {
 		"$bar-window-border": barColors.border,
 		"$bar-window-border-width": px(bar.border.width),
 		"$bar-window-padding": px(bar.spacing.padding),
-		"$bar-bg": widgetColors.background,
-		"$bar-border": widgetColors.border,
-		"$bar-text": widgetColors.primary,
-		"$bar-font-family": `"${widgetFonts.family}"`,
-		"$bar-font-size": px(widgetFonts.size),
-		"$bar-margin": px(widgetSpacing.margin),
-		"$bar-padding": px(widgetSpacing.padding),
-		"$bar-padding-large": px(bar.spacing.paddingLarge),
-		"$bar-border-width": px(widgetBorder.width),
 		$widgets: widgetsMap(theme, widgets),
 		"$notif-bg": notifColors.background,
 		"$notif-border": notifColors.border,
