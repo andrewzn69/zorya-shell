@@ -4,7 +4,7 @@ import { type Accessor, createState } from "gnim";
 
 interface IconLabelProps {
 	class: string;
-	icon?: string;
+	icon?: string | Accessor<string>;
 	label: string | Accessor<string>;
 	labelWidthChars?: number;
 	settings: IconLabelSettings;
