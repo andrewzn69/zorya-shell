@@ -41,6 +41,7 @@ width = 0
 background = "transparent"
 
 [widgets."*"]
+label = "always"
 iconPosition = "start"
 
 [widgets."*".fonts]

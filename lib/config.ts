@@ -6,6 +6,7 @@ import { parse } from "smol-toml";
 import defaultsFile from "../defaults.toml?file";
 
 const ALLOWED_VALUES = new Map<string, readonly string[]>([
+	["config.widgets.*.label", ["always", "hover"]],
 	["config.widgets.*.iconPosition", ["start", "end"]],
 	["config.widgets.ram.format", ["bytes", "percent"]],
 	["config.widgets.ram.show", ["used", "available"]],
@@ -129,6 +130,7 @@ export function iconLabelSettings(
 ): IconLabelSettings {
 	const shared = config.widgets["*"];
 	return {
+		label: own.label ?? shared.label,
 		iconPosition: own.iconPosition ?? shared.iconPosition,
 	};
 }

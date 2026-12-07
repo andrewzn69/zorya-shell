@@ -5,6 +5,7 @@ import { createPoll } from "@lib/poll";
 import type { DataUnit, UnitPrefix } from "@lib/types";
 import { formatBytes, parseDuration } from "@lib/units";
 import { IconLabel } from "@widget/IconLabel";
+import { createState } from "gnim";
 
 const RX_BYTES_FIELD = 1;
 const TX_BYTES_FIELD = 9;
@@ -87,6 +88,7 @@ function formatSpeed(
 export function Network() {
 	const { icon, interval, unit, prefix } = config.widgets.network;
 	const settings = iconLabelSettings(config.widgets.network);
+	const [hovered, setHovered] = createState(false);
 	// a rate needs two samples a full interval apart, so the first poll only takes one
 	let previous: Sample | null = null;
 
@@ -117,14 +119,19 @@ export function Network() {
 
 	return (
 		<Gtk.Box class="network-container">
+			<Gtk.EventControllerMotion
+				onNotifyContainsPointer={(self) => setHovered(self.containsPointer)}
+			/>
 			<IconLabel
 				class="network-upload"
+				hovered={hovered}
 				icon={icon.upload}
 				label={speeds.as(({ upload }) => formatSpeed(upload, unit, prefix))}
 				settings={settings}
 			/>
 			<IconLabel
 				class="network-download"
+				hovered={hovered}
 				icon={icon.download}
 				label={speeds.as(({ download }) => formatSpeed(download, unit, prefix))}
 				settings={settings}
