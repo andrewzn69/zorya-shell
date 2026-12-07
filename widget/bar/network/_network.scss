@@ -3,5 +3,10 @@
 window.Bar {
 	.network-container {
 		@include widget-box(network);
+		@include widget-icon-label(network);
+
+		.network-download {
+			margin-left: widget(network, spacing, gap);
+		}
 	}
 }

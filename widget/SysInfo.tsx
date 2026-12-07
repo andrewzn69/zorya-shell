@@ -7,7 +7,6 @@ interface SysInfoProps {
 	poll: () => string; // produces the display string
 	icon?: string; // optional glyph rendered before the value
 	interval?: number; // poll interval in ms, default 2000
-	valueWidth?: number; // fixed char width for the value, avoids width jitter
 }
 
 export function SysInfo({
@@ -16,16 +15,8 @@ export function SysInfo({
 	poll,
 	icon,
 	interval = 2000,
-	valueWidth,
 }: SysInfoProps) {
 	const value = createPoll(initial, interval, poll);
 
-	return (
-		<IconLabel
-			class={cls}
-			icon={icon}
-			label={value}
-			labelWidthChars={valueWidth}
-		/>
-	);
+	return <IconLabel class={cls} icon={icon} label={value} />;
 }
