@@ -3,7 +3,7 @@ import Gtk from "gi://Gtk?version=4.0";
 import { config } from "@lib/config";
 import { createPoll } from "@lib/poll";
 import type { DataUnit, UnitPrefix } from "@lib/types";
-import { formatBytes, formatBytesMaxLength, parseDuration } from "@lib/units";
+import { formatBytes, parseDuration } from "@lib/units";
 import { IconLabel } from "@widget/IconLabel";
 
 const RX_BYTES_FIELD = 1;
@@ -86,8 +86,6 @@ function formatSpeed(
 
 export function Network() {
 	const { icon, interval, unit, prefix } = config.widgets.network;
-	const speedWidthChars =
-		formatBytesMaxLength(SPEED_DECIMALS, unit, prefix) + PER_SECOND.length;
 	// a rate needs two samples a full interval apart, so the first poll only takes one
 	let previous: Sample | null = null;
 
@@ -122,13 +120,11 @@ export function Network() {
 				class="network-upload"
 				icon={icon.upload}
 				label={speeds.as(({ upload }) => formatSpeed(upload, unit, prefix))}
-				labelWidthChars={speedWidthChars}
 			/>
 			<IconLabel
 				class="network-download"
 				icon={icon.download}
 				label={speeds.as(({ download }) => formatSpeed(download, unit, prefix))}
-				labelWidthChars={speedWidthChars}
 			/>
 		</Gtk.Box>
 	);

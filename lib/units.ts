@@ -46,18 +46,6 @@ export function formatBytes(
 	return `${value.toFixed(decimals)} ${symbols[power]}${symbol}`;
 }
 
-export function formatBytesMaxLength(
-	decimals: number,
-	unit: DataUnit,
-	prefix: UnitPrefix,
-): number {
-	const { symbol } = DATA_UNITS[unit];
-	const { base, symbols } = PREFIXES[prefix];
-	const prefixLength = Math.max(...symbols.map((s) => s.length));
-
-	return `${base.toFixed(decimals)} `.length + prefixLength + symbol.length;
-}
-
 export function isDuration(value: unknown): value is string {
 	return typeof value === "string" && DURATION.test(value);
 }
