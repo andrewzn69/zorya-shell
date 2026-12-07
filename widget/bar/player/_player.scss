@@ -16,6 +16,27 @@ window.Bar {
 		color: $dim;
 	}
 
+	.player-progress {
+		margin: 0 widget(player, spacing, margin) widget(player, spacing, margin);
+
+		&,
+		trough,
+		progress {
+			min-width: 0;
+			min-height: widget(player, border, width);
+			border: none;
+			border-radius: 0;
+		}
+
+		trough {
+			background-color: widget(player, colors, border);
+		}
+
+		progress {
+			background-color: widget(player, colors, primary);
+		}
+	}
+
 	.player.paused {
 		.icon-label-icon,
 		.player-artist {
@@ -24,6 +45,10 @@ window.Bar {
 
 		.player-title {
 			color: $dim;
+		}
+
+		.player-progress progress {
+			background-color: $dimmer;
 		}
 	}
 }

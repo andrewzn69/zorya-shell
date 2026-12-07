@@ -6,6 +6,7 @@ import {
 	activePlayer,
 	isPaused,
 	playerIcon,
+	playerProgress,
 	playerTrack,
 	sameTrack,
 	type Track,
@@ -43,9 +44,10 @@ export function Player() {
 	const paused = computed(() => isPaused(active()));
 	const icon = computed(() => playerIcon(active()));
 	const track = computed(() => playerTrack(active()), { equals: sameTrack });
+	const progress = computed(() => playerProgress(active()));
 
 	return (
-		<Gtk.Box
+		<Gtk.Overlay
 			class={paused.as((isPausedNow) => ["player", isPausedNow && "paused"])}
 			visible={active.as((player) => player !== null)}
 		>
@@ -54,6 +56,13 @@ export function Player() {
 					<TrackText track={track} />
 				</TextScroller>
 			</IconLabel>
-		</Gtk.Box>
+			<Gtk.ProgressBar
+				canTarget={false}
+				class="player-progress"
+				fraction={progress}
+				slot="overlay"
+				valign={Gtk.Align.END}
+			/>
+		</Gtk.Overlay>
 	);
 }

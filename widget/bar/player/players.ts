@@ -83,3 +83,17 @@ export function playerTrack(player: Mpris.Player | null): Track {
 export function sameTrack(a: Track, b: Track): boolean {
 	return a.title === b.title && a.artist === b.artist;
 }
+
+export function playerProgress(player: Mpris.Player | null): number {
+	if (!player) {
+		return 0;
+	}
+
+	const length = bind(player, "length")();
+
+	if (length <= 0) {
+		return 0;
+	}
+
+	return Math.min(Math.max(bind(player, "position")() / length, 0), 1);
+}
