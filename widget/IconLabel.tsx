@@ -1,15 +1,25 @@
 import Gtk from "gi://Gtk?version=4.0";
 import type { IconLabelSettings, IconPosition } from "@lib/types";
-import { type Accessor, createState } from "gnim";
+import { type Accessor, createState, type GnimNode } from "gnim";
 
-interface IconLabelProps {
+interface SharedProps {
 	class: string;
 	icon?: string | Accessor<string>;
-	label: string | Accessor<string>;
-	labelWidthChars?: number;
 	settings: IconLabelSettings;
 	hovered?: Accessor<boolean>;
 }
+
+interface LabelProps extends SharedProps {
+	label: string | Accessor<string>;
+	labelWidthChars?: number;
+}
+
+// for text that plain label can't show
+interface ChildProps extends SharedProps {
+	children: GnimNode;
+}
+
+type IconLabelProps = LabelProps | ChildProps;
 
 function textClass(hasIcon: boolean, iconPosition: IconPosition): string {
 	if (!hasIcon) {
@@ -30,14 +40,23 @@ function slideTransition(
 	return Gtk.RevealerTransitionType.SLIDE_RIGHT;
 }
 
-export function IconLabel({
-	class: cls,
-	icon,
-	label,
-	labelWidthChars,
-	settings,
-	hovered,
-}: IconLabelProps) {
+function textContent(props: IconLabelProps, className: string) {
+	if ("children" in props) {
+		return <Gtk.Box class={className}>{props.children}</Gtk.Box>;
+	}
+	return (
+		<Gtk.Label
+			class={className}
+			label={props.label}
+			maxWidthChars={props.labelWidthChars ?? -1}
+			widthChars={props.labelWidthChars ?? -1}
+			xalign={0}
+		/>
+	);
+}
+
+export function IconLabel(props: IconLabelProps) {
+	const { class: cls, icon, settings, hovered } = props;
 	const hasIcon = Boolean(icon);
 	const [pointerInside, setPointerInside] = createState(false);
 
@@ -45,15 +64,7 @@ export function IconLabel({
 		<Gtk.Label class="icon-label-icon" label={icon} />
 	);
 
-	const text = (
-		<Gtk.Label
-			class={textClass(hasIcon, settings.iconPosition)}
-			label={label}
-			maxWidthChars={labelWidthChars ?? -1}
-			widthChars={labelWidthChars ?? -1}
-			xalign={0}
-		/>
-	);
+	const text = textContent(props, textClass(hasIcon, settings.iconPosition));
 
 	let textWidget = text;
 
