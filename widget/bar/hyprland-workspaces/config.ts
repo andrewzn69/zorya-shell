@@ -1,5 +1,5 @@
 import type { WidgetSpacing, WidgetStyle } from "@lib/types";
-import type { WidgetDefaults } from "@widget/defineWidget";
+import type { WidgetChecks, WidgetDefaults } from "@widget/defineWidget";
 
 export interface HyprlandWorkspacesSpacing extends Partial<WidgetSpacing> {
 	buttonSize: number;
@@ -16,3 +16,5 @@ export const defaults: WidgetDefaults<HyprlandWorkspacesConfig> = {
 		activeWidth: 36,
 	},
 };
+
+export const checks: WidgetChecks<HyprlandWorkspacesConfig> = {};

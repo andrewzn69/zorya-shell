@@ -1,5 +1,6 @@
+import { oneOf } from "@lib/checks";
 import type { IconLabelSettings, WidgetStyle } from "@lib/types";
-import type { WidgetDefaults } from "@widget/defineWidget";
+import type { WidgetChecks, WidgetDefaults } from "@widget/defineWidget";
 
 export interface DiskConfig extends WidgetStyle, IconLabelSettings {
 	icon: string;
@@ -15,4 +16,9 @@ export const defaults: WidgetDefaults<DiskConfig> = {
 	format: "bytes",
 	show: "free",
 	mount: "/",
+};
+
+export const checks: WidgetChecks<DiskConfig> = {
+	format: oneOf("bytes", "percent"),
+	show: oneOf("free", "used"),
 };

@@ -1,5 +1,6 @@
+import { oneOf } from "@lib/checks";
 import type { IconLabelSettings, WidgetStyle } from "@lib/types";
-import type { WidgetDefaults } from "@widget/defineWidget";
+import type { WidgetChecks, WidgetDefaults } from "@widget/defineWidget";
 
 export interface RamConfig extends WidgetStyle, IconLabelSettings {
 	icon: string;
@@ -13,4 +14,9 @@ export const defaults: WidgetDefaults<RamConfig> = {
 	interval: "2s",
 	format: "bytes",
 	show: "used",
+};
+
+export const checks: WidgetChecks<RamConfig> = {
+	format: oneOf("bytes", "percent"),
+	show: oneOf("used", "available"),
 };

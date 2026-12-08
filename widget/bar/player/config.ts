@@ -1,5 +1,5 @@
 import type { IconLabelSettings, WidgetSpacing, WidgetStyle } from "@lib/types";
-import type { WidgetDefaults } from "@widget/defineWidget";
+import type { WidgetChecks, WidgetDefaults } from "@widget/defineWidget";
 
 export interface PlayerIcons {
 	// name of player's desktop entry
@@ -29,3 +29,5 @@ export const defaults: WidgetDefaults<PlayerConfig> = {
 		maxWidth: 300,
 	},
 };
+
+export const checks: WidgetChecks<PlayerConfig> = {};

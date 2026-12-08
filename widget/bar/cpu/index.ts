@@ -1,5 +1,5 @@
 import { defineWidget } from "@widget/defineWidget";
 import { Cpu } from "./Cpu";
-import { defaults } from "./config";
+import { checks, defaults } from "./config";
 
-export const cpu = defineWidget({ component: Cpu, defaults });
+export const cpu = defineWidget({ component: Cpu, defaults, checks });

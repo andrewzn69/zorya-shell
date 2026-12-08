@@ -1,10 +1,11 @@
+import { oneOf } from "@lib/checks";
 import type {
 	DataUnit,
 	IconLabelSettings,
 	UnitPrefix,
 	WidgetStyle,
 } from "@lib/types";
-import type { WidgetDefaults } from "@widget/defineWidget";
+import type { WidgetChecks, WidgetDefaults } from "@widget/defineWidget";
 
 export interface NetworkConfig extends WidgetStyle, IconLabelSettings {
 	icon: {
@@ -24,4 +25,9 @@ export const defaults: WidgetDefaults<NetworkConfig> = {
 	interval: "2s",
 	unit: "bytes",
 	prefix: "binary",
+};
+
+export const checks: WidgetChecks<NetworkConfig> = {
+	unit: oneOf("bytes", "bits"),
+	prefix: oneOf("binary", "decimal"),
 };

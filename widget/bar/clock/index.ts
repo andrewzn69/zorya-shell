@@ -1,5 +1,5 @@
 import { defineWidget } from "@widget/defineWidget";
 import { Clock } from "./Clock";
-import { defaults } from "./config";
+import { checks, defaults } from "./config";
 
-export const clock = defineWidget({ component: Clock, defaults });
+export const clock = defineWidget({ component: Clock, defaults, checks });

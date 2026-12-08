@@ -1,5 +1,5 @@
 import { defineWidget } from "@widget/defineWidget";
-import { defaults } from "./config";
+import { checks, defaults } from "./config";
 import { Ram } from "./Ram";
 
-export const ram = defineWidget({ component: Ram, defaults });
+export const ram = defineWidget({ component: Ram, defaults, checks });
