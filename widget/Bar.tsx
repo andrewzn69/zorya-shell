@@ -3,20 +3,28 @@ import type Gdk from "gi://Gdk?version=4.0";
 import Gtk from "gi://Gtk?version=4.0";
 import { app } from "@lib/app";
 import { config } from "@lib/config";
+import type { BarLayout } from "@lib/types";
 import { isWidgetName, registry } from "./bar/registry";
 
 export function Bar(gdkmonitor: Gdk.Monitor) {
 	const { TOP, LEFT, RIGHT } = Astal.WindowAnchor;
 	const connector = gdkmonitor.get_connector() ?? "";
 
-	const layout = config.bar.layouts[connector] ?? config.bar.layouts["*"];
+	let layoutKey = "*";
+	if (Object.hasOwn(config.bar.layouts, connector)) {
+		layoutKey = connector;
+	}
+	const layout = config.bar.layouts[layoutKey];
 	if (!layout) {
 		return null;
 	}
 
-	const renderSlot = (names: string[]) =>
-		names.flatMap((name) => {
+	const renderSlot = (slot: keyof BarLayout) =>
+		layout[slot].flatMap((name) => {
 			if (!isWidgetName(name)) {
+				console.warn(
+					`zorya: config.bar.layouts.${layoutKey}.${slot} has unknown widget "${name}", skipping it`,
+				);
 				return [];
 			}
 			const { component: Widget } = registry[name];
@@ -34,9 +42,9 @@ export function Bar(gdkmonitor: Gdk.Monitor) {
 			visible={true}
 		>
 			<Gtk.CenterBox>
-				<Gtk.Box slot="start">{renderSlot(layout.left)}</Gtk.Box>
-				<Gtk.Box slot="center">{renderSlot(layout.center)}</Gtk.Box>
-				<Gtk.Box slot="end">{renderSlot(layout.right)}</Gtk.Box>
+				<Gtk.Box slot="start">{renderSlot("left")}</Gtk.Box>
+				<Gtk.Box slot="center">{renderSlot("center")}</Gtk.Box>
+				<Gtk.Box slot="end">{renderSlot("right")}</Gtk.Box>
 			</Gtk.CenterBox>
 		</Astal.Window>
 	);
