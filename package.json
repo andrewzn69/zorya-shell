@@ -1,6 +1,6 @@
 {
 	"scripts": {
-		"schema": "ts-json-schema-generator --path lib/types.ts --type Config --out schema.json"
+		"schema": "gnim types --alias && ts-json-schema-generator --path lib/types.ts --type Config --out schema.json"
 	},
 	"dependencies": {
 		"@gnim-js/gtk4": "^2.0.0",
