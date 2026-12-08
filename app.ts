@@ -3,12 +3,15 @@ import GLib from "gi://GLib";
 import Gtk from "gi://Gtk?version=4.0";
 import { render } from "@gnim-js/gtk4";
 import { app } from "@lib/app";
-import { config } from "@lib/config";
+import { loadConfig } from "@lib/config";
 import { loadStyle } from "@lib/style";
 import { Bar } from "@widget/Bar";
+import { registry } from "@widget/bar/registry";
 import { Notifications } from "@widget/Notifications";
 import type { GnimNode } from "gnim";
 import { programArgs, programInvocationName } from "system";
+
+const config = loadConfig(registry);
 
 function applyStyle(display: Gdk.Display) {
 	const provider = new Gtk.CssProvider();

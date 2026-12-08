@@ -1,4 +1,5 @@
 import type { IconLabelSettings, WidgetSpacing, WidgetStyle } from "@lib/types";
+import type { WidgetDefaults } from "@widget/defineWidget";
 
 export interface PlayerIcons {
 	// name of player's desktop entry
@@ -15,3 +16,16 @@ export interface PlayerConfig extends WidgetStyle, IconLabelSettings {
 	icon: PlayerIcons;
 	spacing: PlayerSpacing;
 }
+
+export const defaults: WidgetDefaults<PlayerConfig> = {
+	icon: {
+		default: "󰝚",
+		paused: "󰏤",
+		spotify: "󰓇",
+		firefox: "󰖟",
+		mpv: "󰐍",
+	},
+	spacing: {
+		maxWidth: 300,
+	},
+};

@@ -1,4 +1,5 @@
 import type { IconLabelSettings, WidgetStyle } from "@lib/types";
+import type { WidgetDefaults } from "@widget/defineWidget";
 
 export interface DiskConfig extends WidgetStyle, IconLabelSettings {
 	icon: string;
@@ -7,3 +8,11 @@ export interface DiskConfig extends WidgetStyle, IconLabelSettings {
 	show: "free" | "used";
 	mount: string;
 }
+
+export const defaults: WidgetDefaults<DiskConfig> = {
+	icon: "󰋊",
+	interval: "2s",
+	format: "bytes",
+	show: "free",
+	mount: "/",
+};

@@ -2,6 +2,7 @@ import Gio from "gi://Gio?version=2.0";
 import GLib from "gi://GLib";
 import type { Config, WidgetsConfig } from "@lib/types";
 import { isDuration } from "@lib/units";
+import type { Registry } from "@widget/bar/registry";
 import { parse } from "smol-toml";
 import defaultsFile from "../defaults.toml?file";
 
@@ -103,9 +104,23 @@ function readToml(file: Gio.File): unknown {
 	});
 }
 
-const defaults = readToml(defaultsFile) as Config;
+interface FileDefaults extends Omit<Config, "widgets"> {
+	widgets: Pick<WidgetsConfig, "*">;
+}
 
-function loadConfig(): Config {
+const fileDefaults = readToml(defaultsFile) as FileDefaults;
+
+function buildDefaults(registry: Registry): Config {
+	const widgets: Record<string, unknown> = { "*": fileDefaults.widgets["*"] };
+
+	for (const [name, { defaults }] of Object.entries(registry)) {
+		widgets[name] = defaults;
+	}
+
+	return { ...fileDefaults, widgets: widgets as WidgetsConfig };
+}
+
+function mergeUserConfig(defaults: Config): Config {
 	const path = GLib.build_filenamev([
 		GLib.get_user_config_dir(),
 		"zorya",
@@ -132,4 +147,6 @@ function fillLabelSettings(loaded: Config): Config {
 	return { ...loaded, widgets };
 }
 
-export const config = fillLabelSettings(loadConfig());
+export function loadConfig(registry: Registry): Config {
+	return fillLabelSettings(mergeUserConfig(buildDefaults(registry)));
+}
