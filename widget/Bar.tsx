@@ -3,13 +3,7 @@ import type Gdk from "gi://Gdk?version=4.0";
 import Gtk from "gi://Gtk?version=4.0";
 import { app } from "@lib/app";
 import { config } from "@lib/config";
-import { Clock } from "./bar/clock/Clock";
-import { Cpu } from "./bar/cpu/Cpu";
-import { Disk } from "./bar/disk/Disk";
-import { HyprlandWorkspaces } from "./bar/hyprland-workspaces/HyprlandWorkspaces";
-import { Network } from "./bar/network/Network";
-import { Player } from "./bar/player/Player";
-import { Ram } from "./bar/ram/Ram";
+import { isWidgetName, registry } from "./bar/registry";
 
 export function Bar(gdkmonitor: Gdk.Monitor) {
 	const { TOP, LEFT, RIGHT } = Astal.WindowAnchor;
@@ -22,24 +16,11 @@ export function Bar(gdkmonitor: Gdk.Monitor) {
 
 	const renderSlot = (names: string[]) =>
 		names.flatMap((name) => {
-			switch (name) {
-				case "hyprland-workspaces":
-					return [<HyprlandWorkspaces monitorConnector={connector} />];
-				case "clock":
-					return [<Clock />];
-				case "player":
-					return [<Player />];
-				case "cpu":
-					return [<Cpu />];
-				case "ram":
-					return [<Ram />];
-				case "disk":
-					return [<Disk />];
-				case "network":
-					return [<Network />];
-				default:
-					return [];
+			if (!isWidgetName(name)) {
+				return [];
 			}
+			const { component: Widget } = registry[name];
+			return [<Widget monitorConnector={connector} />];
 		});
 
 	return (
