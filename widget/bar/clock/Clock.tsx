@@ -1,5 +1,5 @@
 import GLib from "gi://GLib";
-import { config, iconLabelSettings } from "@lib/config";
+import { config } from "@lib/config";
 import { createPoll } from "@lib/poll";
 import { parseDuration } from "@lib/units";
 import { IconLabel } from "@widget/IconLabel";
@@ -16,7 +16,7 @@ export function Clock() {
 			class="clock-container"
 			icon={icon}
 			label={time}
-			settings={iconLabelSettings(config.widgets.clock)}
+			settings={config.widgets.clock}
 		/>
 	);
 }

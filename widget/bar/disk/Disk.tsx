@@ -1,6 +1,6 @@
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
-import { config, iconLabelSettings } from "@lib/config";
+import { config } from "@lib/config";
 import { formatBytes, parseDuration } from "@lib/units";
 import { SysInfo } from "@widget/SysInfo";
 
@@ -78,7 +78,7 @@ export function Disk() {
 			initial={poll()}
 			interval={parseDuration(interval)}
 			poll={poll}
-			settings={iconLabelSettings(config.widgets.disk)}
+			settings={config.widgets.disk}
 		/>
 	);
 }

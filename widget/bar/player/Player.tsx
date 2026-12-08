@@ -1,5 +1,5 @@
 import Gtk from "gi://Gtk?version=4.0";
-import { config, iconLabelSettings } from "@lib/config";
+import { config } from "@lib/config";
 import { IconLabel } from "@widget/IconLabel";
 import { computed, createState } from "gnim";
 import {
@@ -13,7 +13,6 @@ import {
 import { TrackView } from "./TrackView";
 
 export function Player() {
-	const settings = iconLabelSettings(config.widgets.player);
 	const active = activePlayer();
 	const paused = computed(() => isPaused(active()));
 	const icon = computed(() => playerIcon(active()));
@@ -33,7 +32,7 @@ export function Player() {
 				class="player-container"
 				hovered={hovered}
 				icon={icon}
-				settings={settings}
+				settings={config.widgets.player}
 			>
 				<TrackView hovered={hovered} track={track} />
 			</IconLabel>

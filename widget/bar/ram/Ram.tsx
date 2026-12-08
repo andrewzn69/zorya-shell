@@ -1,5 +1,5 @@
 import GLib from "gi://GLib";
-import { config, iconLabelSettings } from "@lib/config";
+import { config } from "@lib/config";
 import { formatBytes, KIB, parseDuration } from "@lib/units";
 import { SysInfo } from "@widget/SysInfo";
 
@@ -46,7 +46,7 @@ export function Ram() {
 			initial={poll()}
 			interval={parseDuration(interval)}
 			poll={poll}
-			settings={iconLabelSettings(config.widgets.ram)}
+			settings={config.widgets.ram}
 		/>
 	);
 }
