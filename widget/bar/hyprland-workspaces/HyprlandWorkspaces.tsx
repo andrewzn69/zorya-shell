@@ -1,5 +1,7 @@
 import Hyprland from "gi://AstalHyprland";
 import Gtk from "gi://Gtk?version=4.0";
+import type { HyprlandWorkspacesConfig } from "@lib/types";
+import type { WidgetProps } from "@widget/defineWidget";
 import { type Accessor, bind, computed } from "gnim";
 
 const hyprland = Hyprland.get_default();
@@ -51,10 +53,9 @@ function WorkspaceButton({
 }
 
 export function HyprlandWorkspaces({
-	monitorConnector,
-}: {
-	monitorConnector: string;
-}) {
+	monitor,
+}: WidgetProps<HyprlandWorkspacesConfig>) {
+	const connector = monitor.get_connector() ?? "";
 	const workspaceRulesJson = hyprland.message("j/workspacerules");
 	let workspaceRules: WorkspaceRule[] = [];
 	try {
@@ -64,7 +65,7 @@ export function HyprlandWorkspaces({
 	}
 
 	const assignedWorkspaces = workspaceRules
-		.filter((rule) => rule.monitor === monitorConnector)
+		.filter((rule) => rule.monitor === connector)
 		.filter((rule) => numberedWorkspace.test(rule.workspaceString))
 		.map((rule) => Number.parseInt(rule.workspaceString, 10))
 		.sort((a, b) => a - b);

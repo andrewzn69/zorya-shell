@@ -1,6 +1,6 @@
 import Gio from "gi://Gio?version=2.0";
 import GLib from "gi://GLib";
-import type { Config, IconLabelSettings } from "@lib/types";
+import type { Config, WidgetsConfig } from "@lib/types";
 import { isDuration } from "@lib/units";
 import { parse } from "smol-toml";
 import defaultsFile from "../defaults.toml?file";
@@ -123,14 +123,13 @@ function loadConfig(): Config {
 	}
 }
 
-export const config = loadConfig();
-
-export function iconLabelSettings(
-	own: Partial<IconLabelSettings>,
-): IconLabelSettings {
-	const shared = config.widgets["*"];
-	return {
-		label: own.label ?? shared.label,
-		iconPosition: own.iconPosition ?? shared.iconPosition,
-	};
+function fillLabelSettings(loaded: Config): Config {
+	const { label, iconPosition } = loaded.widgets["*"];
+	const widgets: WidgetsConfig = { ...loaded.widgets };
+	for (const name of Object.keys(widgets)) {
+		widgets[name] = { label, iconPosition, ...widgets[name] };
+	}
+	return { ...loaded, widgets };
 }
+
+export const config = fillLabelSettings(loadConfig());

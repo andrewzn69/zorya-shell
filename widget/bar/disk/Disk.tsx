@@ -1,7 +1,8 @@
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
-import { config, iconLabelSettings } from "@lib/config";
+import type { DiskConfig } from "@lib/types";
 import { formatBytes, parseDuration } from "@lib/units";
+import type { WidgetProps } from "@widget/defineWidget";
 import { SysInfo } from "@widget/SysInfo";
 
 const MAX_PERCENT = 100;
@@ -26,8 +27,8 @@ function readDiskSpace(path: string): DiskSpace {
 	};
 }
 
-export function Disk() {
-	const { format, icon, interval, mount, show } = config.widgets.disk;
+export function Disk({ config }: WidgetProps<DiskConfig>) {
+	const { format, icon, interval, mount, show } = config;
 	let failing = false;
 
 	const formatSpace = ({ free, used }: DiskSpace) => {
@@ -78,7 +79,7 @@ export function Disk() {
 			initial={poll()}
 			interval={parseDuration(interval)}
 			poll={poll}
-			settings={iconLabelSettings(config.widgets.disk)}
+			settings={config}
 		/>
 	);
 }

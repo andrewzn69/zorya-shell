@@ -2,13 +2,27 @@ import Astal from "gi://Astal?version=4.0";
 import type Gdk from "gi://Gdk?version=4.0";
 import Gtk from "gi://Gtk?version=4.0";
 import { app } from "@lib/app";
-import { config } from "@lib/config";
-import type { BarLayout } from "@lib/types";
-import { isWidgetName, registry } from "./bar/registry";
+import type { BarLayout, Config, WidgetsConfig } from "@lib/types";
+import { isWidgetName, registry, type WidgetName } from "./bar/registry";
 
-export function Bar(gdkmonitor: Gdk.Monitor) {
+function renderWidget<K extends WidgetName>(
+	name: K,
+	widgets: WidgetsConfig,
+	monitor: Gdk.Monitor,
+) {
+	const { component: Widget } = registry[name];
+	return <Widget config={widgets[name]} monitor={monitor} />;
+}
+
+export function Bar({
+	config,
+	monitor,
+}: {
+	config: Config;
+	monitor: Gdk.Monitor;
+}) {
 	const { TOP, LEFT, RIGHT } = Astal.WindowAnchor;
-	const connector = gdkmonitor.get_connector() ?? "";
+	const connector = monitor.get_connector() ?? "";
 
 	let layoutKey = "*";
 	if (Object.hasOwn(config.bar.layouts, connector)) {
@@ -27,8 +41,7 @@ export function Bar(gdkmonitor: Gdk.Monitor) {
 				);
 				return [];
 			}
-			const { component: Widget } = registry[name];
-			return [<Widget monitorConnector={connector} />];
+			return [renderWidget(name, config.widgets, monitor)];
 		});
 
 	return (
@@ -37,7 +50,7 @@ export function Bar(gdkmonitor: Gdk.Monitor) {
 			application={app}
 			class="Bar"
 			exclusivity={Astal.Exclusivity.EXCLUSIVE}
-			gdkmonitor={gdkmonitor}
+			gdkmonitor={monitor}
 			name={`bar-${connector}`}
 			visible={true}
 		>

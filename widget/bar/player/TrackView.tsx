@@ -88,9 +88,11 @@ function TrackText({ track }: { track: Accessor<Track> }) {
 export function TrackView({
 	track,
 	hovered,
+	maxWidth,
 }: {
 	track: Accessor<Track>;
 	hovered: Accessor<boolean>;
+	maxWidth: number;
 }) {
 	const { shown, wipe } = trackSwap(track);
 
@@ -98,7 +100,7 @@ export function TrackView({
 		<Gtk.Overlay
 			class={wipe.as((name) => ["player-track", name !== null && "wiping"])}
 		>
-			<TextScroller hovered={hovered} track={shown}>
+			<TextScroller hovered={hovered} maxWidth={maxWidth} track={shown}>
 				<TrackText track={shown} />
 			</TextScroller>
 			<Gtk.Box

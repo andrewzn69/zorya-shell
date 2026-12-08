@@ -82,19 +82,19 @@ export interface IconLabelSettings {
 	iconPosition: IconPosition;
 }
 
-export interface CpuConfig extends WidgetStyle, Partial<IconLabelSettings> {
+export interface CpuConfig extends WidgetStyle, IconLabelSettings {
 	icon: string;
 	interval: string;
 }
 
-export interface RamConfig extends WidgetStyle, Partial<IconLabelSettings> {
+export interface RamConfig extends WidgetStyle, IconLabelSettings {
 	icon: string;
 	interval: string;
 	format: "bytes" | "percent";
 	show: "used" | "available";
 }
 
-export interface DiskConfig extends WidgetStyle, Partial<IconLabelSettings> {
+export interface DiskConfig extends WidgetStyle, IconLabelSettings {
 	icon: string;
 	interval: string;
 	format: "bytes" | "percent";
@@ -102,7 +102,7 @@ export interface DiskConfig extends WidgetStyle, Partial<IconLabelSettings> {
 	mount: string;
 }
 
-export interface ClockConfig extends WidgetStyle, Partial<IconLabelSettings> {
+export interface ClockConfig extends WidgetStyle, IconLabelSettings {
 	icon: string;
 	interval: string;
 	format: string;
@@ -111,7 +111,7 @@ export interface ClockConfig extends WidgetStyle, Partial<IconLabelSettings> {
 export type DataUnit = "bytes" | "bits";
 export type UnitPrefix = "binary" | "decimal";
 
-export interface NetworkConfig extends WidgetStyle, Partial<IconLabelSettings> {
+export interface NetworkConfig extends WidgetStyle, IconLabelSettings {
 	icon: {
 		upload: string;
 		download: string;
@@ -132,7 +132,7 @@ export interface PlayerSpacing extends Partial<WidgetSpacing> {
 	maxWidth: number;
 }
 
-export interface PlayerConfig extends WidgetStyle, Partial<IconLabelSettings> {
+export interface PlayerConfig extends WidgetStyle, IconLabelSettings {
 	icon: PlayerIcons;
 	spacing: PlayerSpacing;
 }
@@ -147,7 +147,7 @@ export interface HyprlandWorkspacesConfig extends WidgetStyle {
 }
 
 export interface WidgetsConfig {
-	[widget: string]: WidgetStyle;
+	[widget: string]: WidgetStyle & Partial<IconLabelSettings>;
 	"*": WidgetStyle & IconLabelSettings;
 	"hyprland-workspaces": HyprlandWorkspacesConfig;
 	cpu: CpuConfig;

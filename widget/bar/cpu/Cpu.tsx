@@ -1,6 +1,7 @@
 import GLib from "gi://GLib";
-import { config, iconLabelSettings } from "@lib/config";
+import type { CpuConfig } from "@lib/types";
 import { parseDuration } from "@lib/units";
+import type { WidgetProps } from "@widget/defineWidget";
 import { SysInfo } from "@widget/SysInfo";
 
 const IDLE_FIELD = 3;
@@ -26,7 +27,7 @@ function readSample(): Sample {
 	};
 }
 
-export function Cpu() {
+export function Cpu({ config }: WidgetProps<CpuConfig>) {
 	let previous: Sample | null = null;
 
 	const poll = () => {
@@ -44,11 +45,11 @@ export function Cpu() {
 	return (
 		<SysInfo
 			class="cpu-container"
-			icon={config.widgets.cpu.icon}
+			icon={config.icon}
 			initial="0%"
-			interval={parseDuration(config.widgets.cpu.interval)}
+			interval={parseDuration(config.interval)}
 			poll={poll}
-			settings={iconLabelSettings(config.widgets.cpu)}
+			settings={config}
 		/>
 	);
 }
