@@ -100,11 +100,12 @@ interface FileDefaults extends Omit<Config, "widgets"> {
 
 const fileDefaults = readToml(defaultsFile) as FileDefaults;
 
-function buildDefaults(registry: Registry): Config {
-	const widgets: Record<string, unknown> = { "*": fileDefaults.widgets["*"] };
+function buildDefaults(registry: Registry, shared: WidgetsConfig["*"]): Config {
+	const { label, iconPosition } = shared;
+	const widgets: Record<string, unknown> = { "*": shared };
 
 	for (const [name, { defaults }] of Object.entries(registry)) {
-		widgets[name] = defaults;
+		widgets[name] = { ...defaults, label, iconPosition };
 	}
 
 	return { ...fileDefaults, widgets: widgets as WidgetsConfig };
@@ -120,16 +121,13 @@ function checksByPath(registry: Registry): Partial<Record<string, Check>> {
 
 	add("*", labelChecks);
 	for (const [name, { checks }] of Object.entries(registry)) {
-		add(name, checks);
+		add(name, { ...labelChecks, ...checks });
 	}
 
 	return byPath;
 }
 
-function mergeUserConfig(
-	defaults: Config,
-	checks: Partial<Record<string, Check>>,
-): Config {
+function readUserConfig(): unknown {
 	const path = GLib.build_filenamev([
 		GLib.get_user_config_dir(),
 		"zorya",
@@ -137,27 +135,36 @@ function mergeUserConfig(
 	]);
 	const file = Gio.File.new_for_path(path);
 	if (!file.query_exists(null)) {
-		return defaults;
+		return {};
 	}
 	try {
-		return deepMerge(defaults, readToml(file), checks);
+		return readToml(file);
 	} catch (e) {
 		console.error(`zorya: cannot load config at ${path}, using defaults:`, e);
-		return defaults;
+		return {};
 	}
-}
-
-function fillLabelSettings(loaded: Config): Config {
-	const { label, iconPosition } = loaded.widgets["*"];
-	const widgets: WidgetsConfig = { ...loaded.widgets };
-	for (const name of Object.keys(widgets)) {
-		widgets[name] = { label, iconPosition, ...widgets[name] };
-	}
-	return { ...loaded, widgets };
 }
 
 export function loadConfig(registry: Registry): Config {
-	const defaults = buildDefaults(registry);
 	const checks = checksByPath(registry);
-	return fillLabelSettings(mergeUserConfig(defaults, checks));
+	const user = readUserConfig();
+
+	if (!(isPlainObject(user) && isPlainObject(user.widgets))) {
+		return deepMerge(
+			buildDefaults(registry, fileDefaults.widgets["*"]),
+			user,
+			checks,
+		);
+	}
+
+	// shared block merges first, its label settings become each widget's defaults
+	const { "*": userShared, ...userOwn } = user.widgets;
+	const shared = deepMerge(
+		fileDefaults.widgets["*"],
+		userShared,
+		checks,
+		"config.widgets.*",
+	);
+	const defaults = buildDefaults(registry, shared);
+	return deepMerge(defaults, { ...user, widgets: userOwn }, checks);
 }
