@@ -1,5 +1,5 @@
 import Mpris from "gi://AstalMpris";
-import { config } from "@lib/config";
+import type { PlayerIcons } from "@lib/types";
 import { type Accessor, bind, computed } from "gnim";
 
 const mpris = Mpris.get_default();
@@ -55,18 +55,19 @@ export function isPaused(player: Mpris.Player | null): boolean {
 	return player !== null && !isPlaying(player);
 }
 
-export function playerIcon(player: Mpris.Player | null): string {
-	const { icon } = config.widgets.player;
-
+export function playerIcon(
+	player: Mpris.Player | null,
+	icons: PlayerIcons,
+): string {
 	if (!player) {
-		return icon.default;
+		return icons.default;
 	}
 
 	if (!isPlaying(player)) {
-		return icon.paused;
+		return icons.paused;
 	}
 
-	return icon[bind(player, "entry")()] ?? icon.default;
+	return icons[bind(player, "entry")()] ?? icons.default;
 }
 
 export function playerTrack(player: Mpris.Player | null): Track {

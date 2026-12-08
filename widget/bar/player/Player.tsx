@@ -1,5 +1,6 @@
 import Gtk from "gi://Gtk?version=4.0";
-import { config } from "@lib/config";
+import type { PlayerConfig } from "@lib/types";
+import type { WidgetProps } from "@widget/defineWidget";
 import { IconLabel } from "@widget/IconLabel";
 import { computed, createState } from "gnim";
 import {
@@ -12,10 +13,10 @@ import {
 } from "./players";
 import { TrackView } from "./TrackView";
 
-export function Player() {
+export function Player({ config }: WidgetProps<PlayerConfig>) {
 	const active = activePlayer();
 	const paused = computed(() => isPaused(active()));
-	const icon = computed(() => playerIcon(active()));
+	const icon = computed(() => playerIcon(active(), config.icon));
 	const track = computed(() => playerTrack(active()), { equals: sameTrack });
 	const progress = computed(() => playerProgress(active()));
 	const [hovered, setHovered] = createState(false);
@@ -32,9 +33,13 @@ export function Player() {
 				class="player-container"
 				hovered={hovered}
 				icon={icon}
-				settings={config.widgets.player}
+				settings={config}
 			>
-				<TrackView hovered={hovered} track={track} />
+				<TrackView
+					hovered={hovered}
+					maxWidth={config.spacing.maxWidth}
+					track={track}
+				/>
 			</IconLabel>
 			<Gtk.ProgressBar
 				canTarget={false}

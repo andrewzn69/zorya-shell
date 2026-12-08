@@ -1,13 +1,15 @@
+import type Gdk from "gi://Gdk?version=4.0";
 import type { GnimNode } from "gnim";
 
-export interface WidgetProps {
-	monitorConnector: string;
+export interface WidgetProps<C> {
+	config: C;
+	monitor: Gdk.Monitor;
 }
 
-export interface WidgetDef {
-	component: (props: WidgetProps) => GnimNode;
+export interface WidgetDef<C> {
+	component: (props: WidgetProps<C>) => GnimNode;
 }
 
-export function defineWidget(def: WidgetDef) {
+export function defineWidget<C>(def: WidgetDef<C>) {
 	return def;
 }

@@ -1,6 +1,5 @@
 import GLib from "gi://GLib";
 import Gtk from "gi://Gtk?version=4.0";
-import { config } from "@lib/config";
 import {
 	type Accessor,
 	bind,
@@ -65,26 +64,25 @@ function scrollBackAndForth(scroller: Gtk.ScrolledWindow): void {
 	});
 }
 
-function contentWidth(scroller: Gtk.ScrolledWindow): number {
+function contentWidth(scroller: Gtk.ScrolledWindow, maxWidth: number): number {
 	const content = scroller.get_child();
 
 	if (!content) {
 		return 0;
 	}
 
-	return Math.min(
-		content.measure(Gtk.Orientation.HORIZONTAL, -1)[1],
-		config.widgets.player.spacing.maxWidth,
-	);
+	return Math.min(content.measure(Gtk.Orientation.HORIZONTAL, -1)[1], maxWidth);
 }
 
 export function TextScroller({
 	track,
 	hovered,
+	maxWidth,
 	children,
 }: {
 	track: Accessor<Track>;
 	hovered: Accessor<boolean>;
+	maxWidth: number;
 	children: GnimNode;
 }) {
 	const scroller = new Gtk.ScrolledWindow({
@@ -110,7 +108,7 @@ export function TextScroller({
 		track();
 
 		scroller.add_tick_callback(() => {
-			setWidth(contentWidth(scroller));
+			setWidth(contentWidth(scroller, maxWidth));
 			return GLib.SOURCE_REMOVE;
 		});
 	});

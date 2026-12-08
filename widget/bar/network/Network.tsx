@@ -1,9 +1,9 @@
 import GLib from "gi://GLib";
 import Gtk from "gi://Gtk?version=4.0";
-import { config } from "@lib/config";
 import { createPoll } from "@lib/poll";
-import type { DataUnit, UnitPrefix } from "@lib/types";
+import type { DataUnit, NetworkConfig, UnitPrefix } from "@lib/types";
 import { formatBytes, parseDuration } from "@lib/units";
+import type { WidgetProps } from "@widget/defineWidget";
 import { IconLabel } from "@widget/IconLabel";
 import { createState } from "gnim";
 
@@ -85,8 +85,8 @@ function formatSpeed(
 	return `${formatBytes(bytesPerSecond, SPEED_DECIMALS, unit, prefix)}${PER_SECOND}`;
 }
 
-export function Network() {
-	const { icon, interval, unit, prefix } = config.widgets.network;
+export function Network({ config }: WidgetProps<NetworkConfig>) {
+	const { icon, interval, unit, prefix } = config;
 	const [hovered, setHovered] = createState(false);
 	// a rate needs two samples a full interval apart, so the first poll only takes one
 	let previous: Sample | null = null;
@@ -126,14 +126,14 @@ export function Network() {
 				hovered={hovered}
 				icon={icon.upload}
 				label={speeds.as(({ upload }) => formatSpeed(upload, unit, prefix))}
-				settings={config.widgets.network}
+				settings={config}
 			/>
 			<IconLabel
 				class="network-download"
 				hovered={hovered}
 				icon={icon.download}
 				label={speeds.as(({ download }) => formatSpeed(download, unit, prefix))}
-				settings={config.widgets.network}
+				settings={config}
 			/>
 		</Gtk.Box>
 	);

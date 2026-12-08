@@ -35,7 +35,7 @@ function listMonitors(display: Gdk.Display): Gdk.Monitor[] {
 function windows(monitors: Gdk.Monitor[]): GnimNode[] {
 	const result: GnimNode[] = [];
 	if (config.bar.enabled) {
-		result.push(...monitors.map(Bar));
+		result.push(...monitors.map((monitor) => Bar({ config, monitor })));
 	}
 	if (config.notifications.enabled) {
 		const connector = config.notifications.monitor;

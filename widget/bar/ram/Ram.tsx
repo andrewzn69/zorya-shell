@@ -1,6 +1,7 @@
 import GLib from "gi://GLib";
-import { config } from "@lib/config";
+import type { RamConfig } from "@lib/types";
 import { formatBytes, KIB, parseDuration } from "@lib/units";
+import type { WidgetProps } from "@widget/defineWidget";
 import { SysInfo } from "@widget/SysInfo";
 
 const MAX_PERCENT = 100;
@@ -21,8 +22,8 @@ function readMemInfo(): MemInfo {
 	return { total: get("MemTotal"), available: get("MemAvailable") };
 }
 
-export function Ram() {
-	const { format, icon, interval, show } = config.widgets.ram;
+export function Ram({ config }: WidgetProps<RamConfig>) {
+	const { format, icon, interval, show } = config;
 
 	const poll = () => {
 		const { total, available } = readMemInfo();
@@ -46,7 +47,7 @@ export function Ram() {
 			initial={poll()}
 			interval={parseDuration(interval)}
 			poll={poll}
-			settings={config.widgets.ram}
+			settings={config}
 		/>
 	);
 }

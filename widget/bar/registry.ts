@@ -1,3 +1,4 @@
+import type { WidgetsConfig } from "@lib/types";
 import type { WidgetDef } from "@widget/defineWidget";
 import { clock } from "./clock";
 import { cpu } from "./cpu";
@@ -7,7 +8,7 @@ import { network } from "./network";
 import { player } from "./player";
 import { ram } from "./ram";
 
-export const registry = {
+const widgets = {
 	"hyprland-workspaces": hyprlandWorkspaces,
 	clock,
 	player,
@@ -15,9 +16,12 @@ export const registry = {
 	ram,
 	disk,
 	network,
-} satisfies Record<string, WidgetDef>;
+};
 
-export type WidgetName = keyof typeof registry;
+export type WidgetName = keyof typeof widgets;
+
+export const registry: { [K in WidgetName]: WidgetDef<WidgetsConfig[K]> } =
+	widgets;
 
 export function isWidgetName(name: string): name is WidgetName {
 	return Object.hasOwn(registry, name);

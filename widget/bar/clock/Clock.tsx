@@ -1,11 +1,12 @@
 import GLib from "gi://GLib";
-import { config } from "@lib/config";
 import { createPoll } from "@lib/poll";
+import type { ClockConfig } from "@lib/types";
 import { parseDuration } from "@lib/units";
+import type { WidgetProps } from "@widget/defineWidget";
 import { IconLabel } from "@widget/IconLabel";
 
-export function Clock() {
-	const { format, icon, interval } = config.widgets.clock;
+export function Clock({ config }: WidgetProps<ClockConfig>) {
+	const { format, icon, interval } = config;
 
 	const formatTime = () => GLib.DateTime.new_now_local()?.format(format) ?? "";
 
@@ -16,7 +17,7 @@ export function Clock() {
 			class="clock-container"
 			icon={icon}
 			label={time}
-			settings={config.widgets.clock}
+			settings={config}
 		/>
 	);
 }
