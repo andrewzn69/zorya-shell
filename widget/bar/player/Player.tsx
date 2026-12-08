@@ -1,8 +1,8 @@
 import Gtk from "gi://Gtk?version=4.0";
-import type { PlayerConfig } from "@lib/types";
 import type { WidgetProps } from "@widget/defineWidget";
 import { IconLabel } from "@widget/IconLabel";
 import { computed, createState } from "gnim";
+import type { PlayerConfig } from "./config";
 import {
 	activePlayer,
 	isPaused,

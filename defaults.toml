@@ -53,47 +53,6 @@ paddingX = 16
 [widgets."*".border]
 radius = 0
 
-[widgets."hyprland-workspaces".spacing]
-buttonSize = 14
-activeWidth = 36
-
-[widgets.cpu]
-icon = ""
-interval = "2s"
-
-[widgets.ram]
-icon = ""
-interval = "2s"
-format = "bytes"
-show = "used"
-
-[widgets.disk]
-icon = "󰋊"
-interval = "2s"
-format = "bytes"
-show = "free"
-mount = "/"
-
-[widgets.clock]
-icon = ""
-interval = "1s"
-format = "%H:%M"
-
-[widgets.network]
-icon.upload = "󰜷"
-icon.download = "󰜮"
-interval = "2s"
-unit = "bytes"
-prefix = "binary"
-
-[widgets.player]
-icon.default = "󰝚"
-icon.paused = "󰏤"
-icon.spotify = "󰓇"
-icon.firefox = "󰖟"
-icon.mpv = "󰐍"
-spacing.maxWidth = 300
-
 [notifications]
 enabled = true
 monitor = ""

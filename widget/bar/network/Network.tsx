@@ -1,11 +1,12 @@
 import GLib from "gi://GLib";
 import Gtk from "gi://Gtk?version=4.0";
 import { createPoll } from "@lib/poll";
-import type { DataUnit, NetworkConfig, UnitPrefix } from "@lib/types";
+import type { DataUnit, UnitPrefix } from "@lib/types";
 import { formatBytes, parseDuration } from "@lib/units";
 import type { WidgetProps } from "@widget/defineWidget";
 import { IconLabel } from "@widget/IconLabel";
 import { createState } from "gnim";
+import type { NetworkConfig } from "./config";
 
 const RX_BYTES_FIELD = 1;
 const TX_BYTES_FIELD = 9;

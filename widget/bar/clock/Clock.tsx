@@ -1,9 +1,9 @@
 import GLib from "gi://GLib";
 import { createPoll } from "@lib/poll";
-import type { ClockConfig } from "@lib/types";
 import { parseDuration } from "@lib/units";
 import type { WidgetProps } from "@widget/defineWidget";
 import { IconLabel } from "@widget/IconLabel";
+import type { ClockConfig } from "./config";
 
 export function Clock({ config }: WidgetProps<ClockConfig>) {
 	const { format, icon, interval } = config;

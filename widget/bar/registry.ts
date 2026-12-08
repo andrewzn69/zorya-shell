@@ -20,8 +20,9 @@ const widgets = {
 
 export type WidgetName = keyof typeof widgets;
 
-export const registry: { [K in WidgetName]: WidgetDef<WidgetsConfig[K]> } =
-	widgets;
+export type Registry = { [K in WidgetName]: WidgetDef<WidgetsConfig[K]> };
+
+export const registry: Registry = widgets;
 
 export function isWidgetName(name: string): name is WidgetName {
 	return Object.hasOwn(registry, name);
