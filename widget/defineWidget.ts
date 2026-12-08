@@ -1,7 +1,9 @@
 import type Gdk from "gi://Gdk?version=4.0";
 import type { Check } from "@lib/checks";
-import type { IconLabelSettings } from "@lib/types";
+import type { IconLabelSettings, WidgetStyle } from "@lib/types";
 import type { GnimNode } from "gnim";
+
+export type BaseWidgetConfig = WidgetStyle & Partial<IconLabelSettings>;
 
 export interface WidgetProps<C> {
 	config: C;
@@ -12,12 +14,12 @@ export type WidgetDefaults<C> = Omit<C, keyof IconLabelSettings>;
 
 export type WidgetChecks<C> = Partial<Record<keyof C, Check>>;
 
-export interface WidgetDef<C> {
+export interface WidgetDef<C extends BaseWidgetConfig> {
 	component: (props: WidgetProps<C>) => GnimNode;
 	defaults: WidgetDefaults<C>;
 	checks: WidgetChecks<C>;
 }
 
-export function defineWidget<C>(def: WidgetDef<C>) {
+export function defineWidget<C extends BaseWidgetConfig>(def: WidgetDef<C>) {
 	return def;
 }

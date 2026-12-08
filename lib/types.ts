@@ -1,10 +1,4 @@
-import type { ClockConfig } from "@widget/bar/clock/config";
-import type { CpuConfig } from "@widget/bar/cpu/config";
-import type { DiskConfig } from "@widget/bar/disk/config";
-import type { HyprlandWorkspacesConfig } from "@widget/bar/hyprland-workspaces/config";
-import type { NetworkConfig } from "@widget/bar/network/config";
-import type { PlayerConfig } from "@widget/bar/player/config";
-import type { RamConfig } from "@widget/bar/ram/config";
+import type { ConfigByWidget } from "@widget/bar/configs";
 
 export interface Palette {
 	background: string;
@@ -93,17 +87,9 @@ export interface IconLabelSettings {
 export type DataUnit = "bytes" | "bits";
 export type UnitPrefix = "binary" | "decimal";
 
-export interface WidgetsConfig {
-	[widget: string]: WidgetStyle & Partial<IconLabelSettings>;
+export type WidgetsConfig = ConfigByWidget & {
 	"*": WidgetStyle & IconLabelSettings;
-	"hyprland-workspaces": HyprlandWorkspacesConfig;
-	cpu: CpuConfig;
-	ram: RamConfig;
-	disk: DiskConfig;
-	clock: ClockConfig;
-	network: NetworkConfig;
-	player: PlayerConfig;
-}
+};
 
 export type Corner = "top-left" | "top-right" | "bottom-left" | "bottom-right";
 
