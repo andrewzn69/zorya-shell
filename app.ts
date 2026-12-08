@@ -43,7 +43,12 @@ function windows(monitors: Gdk.Monitor[]): GnimNode[] {
 		if (!monitor) {
 			console.warn(`monitor "${connector}" not found, falling back to primary`);
 		}
-		result.push(Notifications(monitor ?? monitors[0]));
+		result.push(
+			Notifications({
+				config: config.notifications,
+				monitor: monitor ?? monitors[0],
+			}),
+		);
 	}
 	return result;
 }

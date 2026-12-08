@@ -4,12 +4,10 @@ import type Gdk from "gi://Gdk?version=4.0";
 import GLib from "gi://GLib";
 import Gtk from "gi://Gtk?version=4.0";
 import { app } from "@lib/app";
-import { config } from "@lib/config";
-import type { Corner } from "@lib/types";
+import type { Corner, NotifConfig } from "@lib/types";
 import { createState, For, onCleanup } from "gnim";
 
 const notifd = Notifd.get_default();
-const cfg = config.notifications;
 
 const { VERTICAL } = Gtk.Orientation;
 const { TOP, BOTTOM, LEFT, RIGHT } = Astal.WindowAnchor;
@@ -42,18 +40,20 @@ function urgency(n: Notifd.Notification) {
 function Notification({
 	n,
 	dismiss,
+	config,
 }: {
 	n: Notifd.Notification;
 	dismiss: () => void;
+	config: NotifConfig;
 }) {
-	const timer = setTimeout(dismiss, cfg.duration);
+	const timer = setTimeout(dismiss, config.duration);
 	onCleanup(() => clearTimeout(timer));
 
 	return (
 		<Gtk.Box
 			class={`Notification ${urgency(n)}`}
 			orientation={VERTICAL}
-			widthRequest={cfg.width}
+			widthRequest={config.width}
 		>
 			<Gtk.Button class="notif-click" onClicked={dismiss}>
 				<Gtk.Box orientation={VERTICAL}>
@@ -80,7 +80,7 @@ function Notification({
 								<Gtk.Label
 									class="body"
 									label={n.body}
-									maxWidthChars={cfg.maxChars}
+									maxWidthChars={config.maxChars}
 									useMarkup={true}
 									wrap={true}
 									xalign={0}
@@ -103,7 +103,13 @@ function Notification({
 	);
 }
 
-export function Notifications(monitor: Gdk.Monitor) {
+export function Notifications({
+	config,
+	monitor,
+}: {
+	config: NotifConfig;
+	monitor: Gdk.Monitor;
+}) {
 	const [notifications, setNotifications] = createState<Notifd.Notification[]>(
 		[],
 	);
@@ -147,7 +153,7 @@ export function Notifications(monitor: Gdk.Monitor) {
 
 	return (
 		<Astal.Window
-			anchor={CORNER[cfg.corner].anchor}
+			anchor={CORNER[config.corner].anchor}
 			application={app}
 			class="Notifications"
 			exclusivity={Astal.Exclusivity.NORMAL}
@@ -159,11 +165,11 @@ export function Notifications(monitor: Gdk.Monitor) {
 			<Gtk.Box
 				orientation={VERTICAL}
 				spacing={8}
-				valign={CORNER[cfg.corner].valign}
+				valign={CORNER[config.corner].valign}
 			>
 				<For each={notifications}>
 					{(n: Notifd.Notification) => (
-						<Notification dismiss={() => dismiss(n)} n={n} />
+						<Notification config={config} dismiss={() => dismiss(n)} n={n} />
 					)}
 				</For>
 			</Gtk.Box>
