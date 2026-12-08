@@ -10,7 +10,6 @@
 		"jsxImportSource": "gnim",
 		"types": ["gi", "gnim"],
 		"typeRoots": ["./.gnim/types"],
-		"baseUrl": ".",
 		"paths": {
 			"@lib/*": ["./lib/*"],
 			"@widget/*": ["./widget/*"],
