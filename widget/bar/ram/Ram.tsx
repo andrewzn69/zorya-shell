@@ -1,8 +1,8 @@
 import GLib from "gi://GLib";
-import type { RamConfig } from "@lib/types";
 import { formatBytes, KIB, parseDuration } from "@lib/units";
 import type { WidgetProps } from "@widget/defineWidget";
 import { SysInfo } from "@widget/SysInfo";
+import type { RamConfig } from "./config";
 
 const MAX_PERCENT = 100;
 

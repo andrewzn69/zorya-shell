@@ -1,8 +1,8 @@
 import GLib from "gi://GLib";
-import type { CpuConfig } from "@lib/types";
 import { parseDuration } from "@lib/units";
 import type { WidgetProps } from "@widget/defineWidget";
 import { SysInfo } from "@widget/SysInfo";
+import type { CpuConfig } from "./config";
 
 const IDLE_FIELD = 3;
 const IOWAIT_FIELD = 4;

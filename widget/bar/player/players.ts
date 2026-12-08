@@ -1,6 +1,6 @@
 import Mpris from "gi://AstalMpris";
-import type { PlayerIcons } from "@lib/types";
 import { type Accessor, bind, computed } from "gnim";
+import type { PlayerIcons } from "./config";
 
 const mpris = Mpris.get_default();
 

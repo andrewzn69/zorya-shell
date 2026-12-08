@@ -1,8 +1,8 @@
 import Hyprland from "gi://AstalHyprland";
 import Gtk from "gi://Gtk?version=4.0";
-import type { HyprlandWorkspacesConfig } from "@lib/types";
 import type { WidgetProps } from "@widget/defineWidget";
 import { type Accessor, bind, computed } from "gnim";
+import type { HyprlandWorkspacesConfig } from "./config";
 
 const hyprland = Hyprland.get_default();
 const numberedWorkspace = /^\d+$/u;

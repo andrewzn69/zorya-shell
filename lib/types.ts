@@ -1,3 +1,11 @@
+import type { ClockConfig } from "@widget/bar/clock/config";
+import type { CpuConfig } from "@widget/bar/cpu/config";
+import type { DiskConfig } from "@widget/bar/disk/config";
+import type { HyprlandWorkspacesConfig } from "@widget/bar/hyprland-workspaces/config";
+import type { NetworkConfig } from "@widget/bar/network/config";
+import type { PlayerConfig } from "@widget/bar/player/config";
+import type { RamConfig } from "@widget/bar/ram/config";
+
 export interface Palette {
 	background: string;
 	surface: string;
@@ -82,69 +90,8 @@ export interface IconLabelSettings {
 	iconPosition: IconPosition;
 }
 
-export interface CpuConfig extends WidgetStyle, IconLabelSettings {
-	icon: string;
-	interval: string;
-}
-
-export interface RamConfig extends WidgetStyle, IconLabelSettings {
-	icon: string;
-	interval: string;
-	format: "bytes" | "percent";
-	show: "used" | "available";
-}
-
-export interface DiskConfig extends WidgetStyle, IconLabelSettings {
-	icon: string;
-	interval: string;
-	format: "bytes" | "percent";
-	show: "free" | "used";
-	mount: string;
-}
-
-export interface ClockConfig extends WidgetStyle, IconLabelSettings {
-	icon: string;
-	interval: string;
-	format: string;
-}
-
 export type DataUnit = "bytes" | "bits";
 export type UnitPrefix = "binary" | "decimal";
-
-export interface NetworkConfig extends WidgetStyle, IconLabelSettings {
-	icon: {
-		upload: string;
-		download: string;
-	};
-	interval: string;
-	unit: DataUnit;
-	prefix: UnitPrefix;
-}
-
-export interface PlayerIcons {
-	// name of player's desktop entry
-	[entry: string]: string;
-	default: string;
-	paused: string;
-}
-
-export interface PlayerSpacing extends Partial<WidgetSpacing> {
-	maxWidth: number;
-}
-
-export interface PlayerConfig extends WidgetStyle, IconLabelSettings {
-	icon: PlayerIcons;
-	spacing: PlayerSpacing;
-}
-
-export interface HyprlandWorkspacesSpacing extends Partial<WidgetSpacing> {
-	buttonSize: number;
-	activeWidth: number;
-}
-
-export interface HyprlandWorkspacesConfig extends WidgetStyle {
-	spacing: HyprlandWorkspacesSpacing;
-}
 
 export interface WidgetsConfig {
 	[widget: string]: WidgetStyle & Partial<IconLabelSettings>;

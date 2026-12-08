@@ -1,9 +1,9 @@
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
-import type { DiskConfig } from "@lib/types";
 import { formatBytes, parseDuration } from "@lib/units";
 import type { WidgetProps } from "@widget/defineWidget";
 import { SysInfo } from "@widget/SysInfo";
+import type { DiskConfig } from "./config";
 
 const MAX_PERCENT = 100;
 const UNREADABLE = "?";

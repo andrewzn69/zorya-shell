@@ -1,0 +1,17 @@
+import type { IconLabelSettings, WidgetSpacing, WidgetStyle } from "@lib/types";
+
+export interface PlayerIcons {
+	// name of player's desktop entry
+	[entry: string]: string;
+	default: string;
+	paused: string;
+}
+
+export interface PlayerSpacing extends Partial<WidgetSpacing> {
+	maxWidth: number;
+}
+
+export interface PlayerConfig extends WidgetStyle, IconLabelSettings {
+	icon: PlayerIcons;
+	spacing: PlayerSpacing;
+}
