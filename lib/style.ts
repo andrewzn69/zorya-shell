@@ -95,5 +95,8 @@ export function loadStyle(config: Config): string {
 	if (!sass.get_successful()) {
 		throw new Error(`sass failed:\n${errors}`);
 	}
+	if (css === null) {
+		throw new Error("sass stdout isn't piped");
+	}
 	return css;
 }
