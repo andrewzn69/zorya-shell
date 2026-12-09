@@ -47,14 +47,24 @@ function widgetEntry(
 	});
 }
 
-function widgetsMap(theme: Theme, widgets: WidgetsConfig): string {
-	const entries = mapValues(widgets, (own) =>
+function widgetsMap(
+	theme: Theme,
+	widgets: WidgetsConfig,
+	registry: Registry,
+): string {
+	const registered = Object.entries(widgets).filter(([name]) =>
+		Object.hasOwn(registry, name),
+	);
+	const entries = mapValues(Object.fromEntries(registered), (own) =>
 		widgetEntry(theme, widgets["*"], own),
 	);
 	return sassMap(entries);
 }
 
-function sassVariables(config: Config): Record<string, string> {
+function sassVariables(
+	config: Config,
+	registry: Registry,
+): Record<string, string> {
 	const { theme, bar, widgets, notifications } = config;
 	const barColors = { ...theme.colors, ...bar.colors };
 	const notifColors = { ...theme.colors, ...notifications.colors };
@@ -65,7 +75,7 @@ function sassVariables(config: Config): Record<string, string> {
 		"$bar-window-border": barColors.border,
 		"$bar-window-border-width": px(bar.border.width),
 		"$bar-window-padding": px(bar.spacing.padding),
-		$widgets: widgetsMap(theme, widgets),
+		$widgets: widgetsMap(theme, widgets, registry),
 		"$notif-bg": notifColors.background,
 		"$notif-border": notifColors.border,
 		"$notif-fg": notifColors.text,
@@ -84,7 +94,7 @@ function sassVariables(config: Config): Record<string, string> {
 export function loadStyle(config: Config, registry: Registry): string {
 	const styleDir = GLib.getenv("ZORYA_STYLE_DIR") ?? GLib.get_current_dir();
 
-	const variables = Object.entries(sassVariables(config))
+	const variables = Object.entries(sassVariables(config, registry))
 		.map(([name, value]) => `${name}: ${value}`)
 		.join(", ");
 	const widgetUses = Object.keys(registry).map(
