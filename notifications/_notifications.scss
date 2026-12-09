@@ -1,4 +1,12 @@
+@use "sass:map";
 @use "lib/variables" as *;
+
+@function notification($group, $key) {
+	@if not map.has-key($notifications, $group, $key) {
+		@error "no #{$group} #{$key} in style for notifications";
+	}
+	@return map.get($notifications, $group, $key);
+}
 
 window.Notifications {
 	all: unset;
@@ -6,9 +14,9 @@ window.Notifications {
 
 .Notification {
 	margin: 0.5rem 1rem 0.5rem 1rem;
-	background-color: $notif-bg;
-	border: $notif-border-width solid $notif-border;
-	border-radius: $notif-radius;
+	background-color: notification(colors, background);
+	border: notification(border, width) solid notification(colors, border);
+	border-radius: notification(border, radius);
 	box-shadow: 2px 3px 8px 0 rgba(black, 0.4);
 
 	.notif-click {
@@ -17,7 +25,7 @@ window.Notifications {
 
 	.header {
 		padding: 0.5rem;
-		color: rgba($notif-fg, 0.5);
+		color: rgba(notification(colors, text), 0.5);
 
 		.app-icon {
 			margin: 0 0.4rem;
@@ -25,7 +33,7 @@ window.Notifications {
 
 		.app-name {
 			margin-right: 0.3rem;
-			font-size: $notif-font-size-app;
+			font-size: notification(fonts, sizeApp);
 			font-weight: bold;
 
 			&:first-child {
@@ -35,7 +43,7 @@ window.Notifications {
 
 		.time {
 			margin: 0 0.4rem;
-			font-size: $notif-font-size-app;
+			font-size: notification(fonts, sizeApp);
 			font-weight: bold;
 		}
 	}
@@ -43,7 +51,7 @@ window.Notifications {
 	.separator {
 		min-height: 1px;
 		margin: 0 0.4rem;
-		background-color: rgba($notif-fg, 0.1);
+		background-color: rgba(notification(colors, text), 0.1);
 	}
 
 	.content {
@@ -51,14 +59,14 @@ window.Notifications {
 		margin-top: 0.5rem;
 
 		.summary {
-			font-size: $notif-font-size-summary;
-			color: $notif-fg;
+			font-size: notification(fonts, sizeSummary);
+			color: notification(colors, text);
 		}
 
 		.body {
 			margin-top: 0.5rem;
-			font-size: $notif-font-size-body;
-			color: rgba($notif-fg, 0.8);
+			font-size: notification(fonts, sizeBody);
+			color: rgba(notification(colors, text), 0.8);
 		}
 
 		.image {
@@ -67,7 +75,7 @@ window.Notifications {
 			margin-right: 0.5rem;
 			background-position: center;
 			background-size: cover;
-			border: 1px solid rgba($notif-fg, 0.02);
+			border: 1px solid rgba(notification(colors, text), 0.02);
 			border-radius: 9px;
 		}
 	}
@@ -90,15 +98,16 @@ window.Notifications {
 	}
 
 	&.critical {
-		border: $notif-border-width solid rgba($notif-critical, 0.4);
+		border: notification(border, width) solid
+			rgba(notification(colors, primary), 0.4);
 
 		.header {
 			.app-name {
-				color: rgba($notif-critical, 0.8);
+				color: rgba(notification(colors, primary), 0.8);
 			}
 
 			.app-icon {
-				color: rgba($notif-critical, 0.6);
+				color: rgba(notification(colors, primary), 0.6);
 			}
 		}
 	}
