@@ -5,15 +5,16 @@ import GLib from "gi://GLib";
 import Gtk from "gi://Gtk?version=4.0";
 import Pango from "gi://Pango";
 import { createPoll } from "@lib/poll";
-import { type Accessor, createState } from "gnim";
+import { type Accessor, computed, createState } from "gnim";
 import type { NotifConfig } from "./config";
-import { createCountdown } from "./countdown";
+import { type Countdown, createCountdown } from "./countdown";
 import { toastTimeout } from "./timeouts";
 
 const { VERTICAL } = Gtk.Orientation;
 const { END } = Pango.EllipsizeMode;
 
 const MINUTE_MS = GLib.TIME_SPAN_MINUTE / GLib.TIME_SPAN_MILLISECOND;
+const RESULT_MS = 2200;
 
 // notification spec uses this id for a click on toast itself
 const DEFAULT_ACTION = "default";
@@ -161,43 +162,59 @@ function ToastContent({
 }
 
 function ToastActions({
-	n,
 	actions,
 	gap,
+	visible,
+	onAction,
 }: {
-	n: Notifd.Notification;
 	actions: Notifd.Action[];
 	gap: number;
+	visible: Accessor<boolean>;
+	onAction: (action: Notifd.Action) => void;
 }) {
 	return (
-		<Gtk.Box class="toast-actions" spacing={gap}>
-			{actions.map(({ label, id }) => (
-				<Gtk.Button hexpand={true} onClicked={() => n.invoke(id)}>
-					<Gtk.Label ellipsize={END} label={label} />
+		<Gtk.Box class="toast-actions" spacing={gap} visible={visible}>
+			{actions.map((action) => (
+				<Gtk.Button hexpand={true} onClicked={() => onAction(action)}>
+					<Gtk.Label ellipsize={END} label={action.label} />
 				</Gtk.Button>
 			))}
 		</Gtk.Box>
 	);
 }
 
-function CountdownBar({
-	ms,
-	paused,
-	dismiss,
+function ToastResult({
+	text,
+	gap,
 }: {
-	ms: number;
-	paused: Accessor<boolean>;
-	dismiss: () => void;
+	text: Accessor<string | null>;
+	gap: number;
 }) {
-	const left = createCountdown(ms, paused, dismiss);
+	return (
+		<Gtk.Box
+			class="toast-result"
+			spacing={gap}
+			visible={text.as((value) => value !== null)}
+		>
+			<Gtk.Image iconName="object-select-symbolic" />
+			<Gtk.Label
+				ellipsize={END}
+				label={text.as((value) => value ?? "")}
+				xalign={0}
+			/>
+		</Gtk.Box>
+	);
+}
 
+function CountdownBar({ countdown }: { countdown: Countdown }) {
 	return (
 		<Gtk.ProgressBar
 			canTarget={false}
 			class="toast-timer"
-			fraction={left}
+			fraction={countdown.left}
 			slot="overlay"
 			valign={Gtk.Align.END}
+			visible={countdown.running}
 		/>
 	);
 }
@@ -211,10 +228,14 @@ export function Toast({
 	dismiss: () => void;
 	config: NotifConfig;
 }) {
-	const timeout = toastTimeout(n, config.timeouts);
 	const [hovered, setHovered] = createState(false);
-	// only toasts that close by themselves have a countdown to pause
-	const paused = hovered.as((isHovered) => isHovered && timeout !== null);
+	const [result, setResult] = createState<string | null>(null);
+	const countdown = createCountdown(
+		toastTimeout(n, config.timeouts),
+		hovered,
+		dismiss,
+	);
+	const paused = computed(() => hovered() && countdown.running());
 
 	const hasDefault = n.actions.some(({ id }) => id === DEFAULT_ACTION);
 	const buttons = n.actions.filter(({ id }) => id !== DEFAULT_ACTION);
@@ -225,6 +246,13 @@ export function Toast({
 		}
 
 		dismiss();
+	};
+
+	// result line closes toast even when it had no countdown before
+	const act = (action: Notifd.Action) => {
+		n.invoke(action.id);
+		setResult(action.label);
+		countdown.restart(RESULT_MS);
 	};
 
 	return (
@@ -247,12 +275,16 @@ export function Toast({
 					<ToastContent config={config} n={n} />
 				</Gtk.Button>
 				{buttons.length > 0 && (
-					<ToastActions actions={buttons} gap={config.spacing.gap} n={n} />
+					<ToastActions
+						actions={buttons}
+						gap={config.spacing.gap}
+						onAction={act}
+						visible={result.as((text) => text === null)}
+					/>
 				)}
+				<ToastResult gap={config.spacing.gap} text={result} />
 			</Gtk.Box>
-			{timeout !== null && (
-				<CountdownBar dismiss={dismiss} ms={timeout} paused={paused} />
-			)}
+			<CountdownBar countdown={countdown} />
 		</Gtk.Overlay>
 	);
 }

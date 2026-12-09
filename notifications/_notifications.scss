@@ -159,3 +159,9 @@ window.Notifications {
 		}
 	}
 }
+
+.toast-result {
+	padding: $padding $padding 0;
+	font-size: notification(fonts, sizeBody);
+	color: rgba($text, 0.8);
+}

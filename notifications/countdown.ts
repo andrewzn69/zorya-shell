@@ -8,17 +8,34 @@ function nowMs() {
 	return GLib.get_monotonic_time() / GLib.TIME_SPAN_MILLISECOND;
 }
 
-// returns share of time left
+export interface Countdown {
+	// share of time left
+	left: Accessor<number>;
+	running: Accessor<boolean>;
+	restart: (ms: number) => void;
+}
+
+// waits for restart when there's no start time
 export function createCountdown(
-	totalMs: number,
+	startMs: number | null,
 	paused: Accessor<boolean>,
 	onDone: () => void,
-): Accessor<number> {
+): Countdown {
 	const [left, setLeft] = createState(1);
-	let remaining = totalMs;
-	let last = nowMs();
+	const [running, setRunning] = createState(false);
+	let total = 0;
+	let remaining = 0;
+	let last = 0;
+	let timer: ReturnType<typeof setInterval> | null = null;
 
-	const timer = setInterval(() => {
+	const clear = () => {
+		if (timer !== null) {
+			clearInterval(timer);
+			timer = null;
+		}
+	};
+
+	const tick = () => {
 		const now = nowMs();
 
 		if (!paused.peek()) {
@@ -26,15 +43,30 @@ export function createCountdown(
 		}
 
 		last = now;
-		setLeft(Math.max(0, remaining / totalMs));
+		setLeft(Math.max(0, remaining / total));
 
 		if (remaining <= 0) {
-			clearInterval(timer);
+			clear();
+			setRunning(false);
 			onDone();
 		}
-	}, TICK_MS);
+	};
 
-	onCleanup(() => clearInterval(timer));
+	const restart = (ms: number) => {
+		clear();
+		total = ms;
+		remaining = ms;
+		last = nowMs();
+		setLeft(1);
+		setRunning(true);
+		timer = setInterval(tick, TICK_MS);
+	};
 
-	return left;
+	if (startMs !== null) {
+		restart(startMs);
+	}
+
+	onCleanup(clear);
+
+	return { left, running, restart };
 }
