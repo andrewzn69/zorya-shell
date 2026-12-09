@@ -15,6 +15,9 @@ const { END } = Pango.EllipsizeMode;
 
 const MINUTE_MS = GLib.TIME_SPAN_MINUTE / GLib.TIME_SPAN_MILLISECOND;
 
+// notification spec uses this id for a click on toast itself
+const DEFAULT_ACTION = "default";
+
 function fileExists(path: string) {
 	return GLib.file_test(path, GLib.FileTest.EXISTS);
 }
@@ -157,10 +160,18 @@ function ToastContent({
 	);
 }
 
-function ToastActions({ n, gap }: { n: Notifd.Notification; gap: number }) {
+function ToastActions({
+	n,
+	actions,
+	gap,
+}: {
+	n: Notifd.Notification;
+	actions: Notifd.Action[];
+	gap: number;
+}) {
 	return (
 		<Gtk.Box class="toast-actions" spacing={gap}>
-			{n.actions.map(({ label, id }) => (
+			{actions.map(({ label, id }) => (
 				<Gtk.Button hexpand={true} onClicked={() => n.invoke(id)}>
 					<Gtk.Label ellipsize={END} label={label} />
 				</Gtk.Button>
@@ -205,6 +216,17 @@ export function Toast({
 	// only toasts that close by themselves have a countdown to pause
 	const paused = hovered.as((isHovered) => isHovered && timeout !== null);
 
+	const hasDefault = n.actions.some(({ id }) => id === DEFAULT_ACTION);
+	const buttons = n.actions.filter(({ id }) => id !== DEFAULT_ACTION);
+
+	const clickBody = () => {
+		if (hasDefault) {
+			n.invoke(DEFAULT_ACTION);
+		}
+
+		dismiss();
+	};
+
 	return (
 		<Gtk.Overlay
 			class={`toast ${urgency(n)}`}
@@ -221,11 +243,11 @@ export function Toast({
 					n={n}
 					paused={paused}
 				/>
-				<Gtk.Button class="toast-click" onClicked={dismiss}>
+				<Gtk.Button class="toast-click" onClicked={clickBody}>
 					<ToastContent config={config} n={n} />
 				</Gtk.Button>
-				{n.actions.length > 0 && (
-					<ToastActions gap={config.spacing.gap} n={n} />
+				{buttons.length > 0 && (
+					<ToastActions actions={buttons} gap={config.spacing.gap} n={n} />
 				)}
 			</Gtk.Box>
 			{timeout !== null && (
