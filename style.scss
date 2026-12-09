@@ -1,16 +1,10 @@
-@use "styles/variables" as *;
-@use "styles/icon-label";
-@use "widget/bar/hyprland-workspaces/hyprland-workspaces";
-@use "widget/bar/clock/clock";
-@use "widget/bar/player/player";
-@use "widget/bar/cpu/cpu";
-@use "widget/bar/ram/ram";
-@use "widget/bar/disk/disk";
-@use "widget/bar/network/network";
-@use "styles/notifications";
-
-window.Bar {
-  padding: $bar-window-padding;
-	background-color: $bar-window-bg;
-  border: $bar-window-border-width solid $bar-window-border;
-}
+@use "components/icon-label/icon-label";
+@use "bar/widgets/hyprland-workspaces/hyprland-workspaces";
+@use "bar/widgets/clock/clock";
+@use "bar/widgets/player/player";
+@use "bar/widgets/cpu/cpu";
+@use "bar/widgets/ram/ram";
+@use "bar/widgets/disk/disk";
+@use "bar/widgets/network/network";
+@use "notifications/notifications";
+@use "bar/bar";
