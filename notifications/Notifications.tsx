@@ -6,6 +6,7 @@ import Gtk from "gi://Gtk?version=4.0";
 import { app } from "@lib/app";
 import { createState, For, onCleanup } from "gnim";
 import type { Corner, NotifConfig } from "./config";
+import { toastTimeout } from "./timeouts";
 
 const notifd = Notifd.get_default();
 
@@ -46,8 +47,12 @@ function Notification({
 	dismiss: () => void;
 	config: NotifConfig;
 }) {
-	const timer = setTimeout(dismiss, config.duration);
-	onCleanup(() => clearTimeout(timer));
+	const timeout = toastTimeout(n, config.timeouts);
+
+	if (timeout !== null) {
+		const timer = setTimeout(dismiss, timeout);
+		onCleanup(() => clearTimeout(timer));
+	}
 
 	return (
 		<Gtk.Box
@@ -103,13 +108,10 @@ function Notification({
 	);
 }
 
-export function Notifications({
-	config,
-	monitor,
-}: {
-	config: NotifConfig;
-	monitor: Gdk.Monitor;
-}) {
+function createToastList() {
+	// daemon would otherwise resolve notifications when their app's timeout ends
+	notifd.ignoreTimeout = true;
+
 	const [notifications, setNotifications] = createState<Notifd.Notification[]>(
 		[],
 	);
@@ -150,6 +152,18 @@ export function Notifications({
 		notifd.disconnect(notifiedHandler);
 		notifd.disconnect(resolvedHandler);
 	});
+
+	return { notifications, dismiss };
+}
+
+export function Notifications({
+	config,
+	monitor,
+}: {
+	config: NotifConfig;
+	monitor: Gdk.Monitor;
+}) {
+	const { notifications, dismiss } = createToastList();
 
 	return (
 		<Astal.Window

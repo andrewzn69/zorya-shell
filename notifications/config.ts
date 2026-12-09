@@ -16,11 +16,19 @@ export interface NotifFonts {
 	sizeBody: number;
 }
 
+export interface NotifTimeouts {
+	plain: string;
+	image: string;
+	actions: string;
+	reply: string;
+	progress: string;
+}
+
 export interface NotifConfig {
 	enabled: boolean;
 	monitor: string;
 	corner: Corner;
-	duration: number;
+	timeouts: NotifTimeouts;
 	width: number;
 	imageSize: number;
 	maxChars: number;
@@ -34,7 +42,13 @@ export const defaults: NotifConfig = {
 	enabled: true,
 	monitor: "",
 	corner: "top-right",
-	duration: 5000,
+	timeouts: {
+		plain: "6s",
+		image: "8s",
+		actions: "10s",
+		reply: "15s",
+		progress: "5s",
+	},
 	width: 240,
 	imageSize: 64,
 	maxChars: 30,
