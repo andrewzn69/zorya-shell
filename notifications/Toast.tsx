@@ -5,7 +5,7 @@ import GLib from "gi://GLib";
 import Gtk from "gi://Gtk?version=4.0";
 import Pango from "gi://Pango";
 import { createPoll } from "@lib/poll";
-import { type Accessor, computed, createState } from "gnim";
+import { type Accessor, computed, createState, With } from "gnim";
 import type { NotifConfig } from "./config";
 import { type Countdown, createCountdown } from "./countdown";
 import { toastTimeout } from "./timeouts";
@@ -219,16 +219,17 @@ function CountdownBar({ countdown }: { countdown: Countdown }) {
 	);
 }
 
-export function Toast({
+function ToastCard({
 	n,
 	dismiss,
 	config,
+	hovered,
 }: {
 	n: Notifd.Notification;
 	dismiss: () => void;
 	config: NotifConfig;
+	hovered: Accessor<boolean>;
 }) {
-	const [hovered, setHovered] = createState(false);
 	const [result, setResult] = createState<string | null>(null);
 	const countdown = createCountdown(
 		toastTimeout(n, config.timeouts),
@@ -261,9 +262,6 @@ export function Toast({
 			overflow={Gtk.Overflow.HIDDEN}
 			widthRequest={config.width}
 		>
-			<Gtk.EventControllerMotion
-				onNotifyContainsPointer={(self) => setHovered(self.containsPointer)}
-			/>
 			<Gtk.Box class="toast-main" orientation={VERTICAL}>
 				<ToastHeader
 					dismiss={dismiss}
@@ -286,5 +284,36 @@ export function Toast({
 			</Gtk.Box>
 			<CountdownBar countdown={countdown} />
 		</Gtk.Overlay>
+	);
+}
+
+// hover state outlives card, which is rebuilt on each replace
+export function Toast({
+	n,
+	dismiss,
+	config,
+}: {
+	n: Accessor<Notifd.Notification>;
+	dismiss: () => void;
+	config: NotifConfig;
+}) {
+	const [hovered, setHovered] = createState(false);
+
+	return (
+		<Gtk.Box>
+			<Gtk.EventControllerMotion
+				onNotifyContainsPointer={(self) => setHovered(self.containsPointer)}
+			/>
+			<With value={n}>
+				{(current: Notifd.Notification) => (
+					<ToastCard
+						config={config}
+						dismiss={dismiss}
+						hovered={hovered}
+						n={current}
+					/>
+				)}
+			</With>
+		</Gtk.Box>
 	);
 }

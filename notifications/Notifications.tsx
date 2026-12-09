@@ -3,7 +3,13 @@ import Notifd from "gi://AstalNotifd";
 import type Gdk from "gi://Gdk?version=4.0";
 import Gtk from "gi://Gtk?version=4.0";
 import { app } from "@lib/app";
-import { createState, For, type GnimNode, onCleanup } from "gnim";
+import {
+	type Accessor,
+	createState,
+	For,
+	type GnimNode,
+	onCleanup,
+} from "gnim";
 import type { Corner, NotifConfig } from "./config";
 import { Toast } from "./Toast";
 
@@ -28,6 +34,19 @@ const CORNER: Record<Corner, CornerLayout> = {
 };
 
 const WIPE_MS = 300;
+
+// stays in list while its app replaces notification
+interface ToastEntry {
+	id: number;
+	n: Accessor<Notifd.Notification>;
+	replace: (n: Notifd.Notification) => void;
+}
+
+function createEntry(n: Notifd.Notification): ToastEntry {
+	const [current, setCurrent] = createState(n);
+
+	return { id: n.id, n: current, replace: setCurrent };
+}
 
 // child stays pinned to screen edge while revealer grows away from it
 function wipeTransition(halign: Gtk.Align) {
@@ -64,21 +83,19 @@ function createToastList(maxVisible: number) {
 	// daemon would otherwise resolve notifications when their app's timeout ends
 	notifd.ignoreTimeout = true;
 
-	const [notifications, setNotifications] = createState<Notifd.Notification[]>(
-		[],
-	);
+	const [entries, setEntries] = createState<ToastEntry[]>([]);
 
-	const dismiss = (n: Notifd.Notification) => {
-		setNotifications((ns) => ns.filter((x) => x.id !== n.id));
-		n.dismiss();
+	const dismiss = (entry: ToastEntry) => {
+		setEntries((es) => es.filter((x) => x !== entry));
+		entry.n.peek().dismiss();
 	};
 
 	const show = (n: Notifd.Notification) => {
-		const shown = [...notifications.peek(), n];
-		setNotifications(shown.slice(-maxVisible));
+		const shown = [...entries.peek(), createEntry(n)];
+		setEntries(shown.slice(-maxVisible));
 
 		for (const old of shown.slice(0, -maxVisible)) {
-			old.dismiss();
+			old.n.peek().dismiss();
 		}
 	};
 
@@ -89,32 +106,28 @@ function createToastList(maxVisible: number) {
 			if (!n) {
 				return;
 			}
-			if (replaced && notifications.peek().some((x) => x.id === id)) {
-				setNotifications((ns) =>
-					ns.map((x) => {
-						if (x.id === id) {
-							return n;
-						}
-						return x;
-					}),
-				);
+			const entry = entries.peek().find((x) => x.id === id);
+			if (replaced && entry) {
+				entry.replace(n);
 			} else {
 				show(n);
 			}
 		},
 	);
+
 	const resolvedHandler = notifd.connect(
 		"resolved",
 		(_: Notifd.Notifd, id: number) => {
-			setNotifications((ns) => ns.filter((x) => x.id !== id));
+			setEntries((es) => es.filter((x) => x.id !== id));
 		},
 	);
+
 	onCleanup(() => {
 		notifd.disconnect(notifiedHandler);
 		notifd.disconnect(resolvedHandler);
 	});
 
-	return { notifications, dismiss };
+	return { entries, dismiss };
 }
 
 export function Notifications({
@@ -124,16 +137,16 @@ export function Notifications({
 	config: NotifConfig;
 	monitor: Gdk.Monitor;
 }) {
-	const { notifications, dismiss } = createToastList(config.maxVisible);
+	const { entries, dismiss } = createToastList(config.maxVisible);
 
 	// newest toast sits farthest from corner
 	const fromBottom = CORNER[config.corner].valign === END;
-	const toasts = notifications.as((ns) => {
+	const toasts = entries.as((es) => {
 		if (fromBottom) {
-			return [...ns].reverse();
+			return [...es].reverse();
 		}
 
-		return ns;
+		return es;
 	});
 
 	return (
@@ -145,7 +158,7 @@ export function Notifications({
 			gdkmonitor={monitor}
 			layer={Astal.Layer.OVERLAY}
 			name="notifications"
-			visible={notifications.as((ns) => ns.length > 0)}
+			visible={entries.as((es) => es.length > 0)}
 		>
 			<Gtk.Box
 				class="toast-stack"
@@ -154,9 +167,13 @@ export function Notifications({
 				valign={CORNER[config.corner].valign}
 			>
 				<For each={toasts}>
-					{(n: Notifd.Notification) => (
+					{(entry: ToastEntry) => (
 						<WipeIn halign={CORNER[config.corner].halign}>
-							<Toast config={config} dismiss={() => dismiss(n)} n={n} />
+							<Toast
+								config={config}
+								dismiss={() => dismiss(entry)}
+								n={entry.n}
+							/>
 						</WipeIn>
 					)}
 				</For>
