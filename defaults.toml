@@ -52,17 +52,3 @@ paddingX = 16
 
 [widgets."*".border]
 radius = 0
-
-[notifications]
-enabled = true
-monitor = ""
-corner = "top-right"
-duration = 5000
-width = 240
-imageSize = 64
-maxChars = 30
-
-[notifications.fonts]
-sizeApp = 10
-sizeSummary = 14
-sizeBody = 12

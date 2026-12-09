@@ -6,7 +6,11 @@ import type { IconLabelSettings } from "@components/icon-label/types";
 import { type Check, oneOf } from "@lib/checks";
 import type { Theme } from "@lib/theme";
 import { isDuration } from "@lib/units";
-import type { NotifConfig } from "@notifications/types";
+import {
+	type NotifConfig,
+	checks as notifChecks,
+	defaults as notifDefaults,
+} from "@notifications/config";
 import { parse } from "smol-toml";
 import defaultsFile from "../defaults.toml?file";
 
@@ -97,7 +101,7 @@ function readToml(file: Gio.File): unknown {
 	});
 }
 
-interface FileDefaults extends Omit<Config, "widgets"> {
+interface FileDefaults extends Omit<Config, "widgets" | "notifications"> {
 	widgets: Pick<WidgetsConfig, "*">;
 }
 
@@ -111,21 +115,26 @@ function buildDefaults(registry: Registry, shared: WidgetsConfig["*"]): Config {
 		widgets[name] = { ...defaults, label, iconPosition };
 	}
 
-	return { ...fileDefaults, widgets: widgets as WidgetsConfig };
+	return {
+		...fileDefaults,
+		notifications: notifDefaults,
+		widgets: widgets as WidgetsConfig,
+	};
 }
 
 function checksByPath(registry: Registry): Partial<Record<string, Check>> {
 	const byPath: Partial<Record<string, Check>> = {};
-	const add = (name: string, block: Partial<Record<string, Check>>) => {
+	const add = (prefix: string, block: Partial<Record<string, Check>>) => {
 		for (const [key, check] of Object.entries(block)) {
-			byPath[`config.widgets.${name}.${key}`] = check;
+			byPath[`${prefix}.${key}`] = check;
 		}
 	};
 
-	add("*", labelChecks);
+	add("config.widgets.*", labelChecks);
 	for (const [name, { checks }] of Object.entries(registry)) {
-		add(name, { ...labelChecks, ...checks });
+		add(`config.widgets.${name}`, { ...labelChecks, ...checks });
 	}
+	add("config.notifications", notifChecks);
 
 	return byPath;
 }

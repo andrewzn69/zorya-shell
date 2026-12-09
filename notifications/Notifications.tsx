@@ -5,7 +5,7 @@ import GLib from "gi://GLib";
 import Gtk from "gi://Gtk?version=4.0";
 import { app } from "@lib/app";
 import { createState, For, onCleanup } from "gnim";
-import type { Corner, NotifConfig } from "./types";
+import type { Corner, NotifConfig } from "./config";
 
 const notifd = Notifd.get_default();
 
