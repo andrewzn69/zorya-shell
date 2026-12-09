@@ -3,20 +3,62 @@ import Notifd from "gi://AstalNotifd";
 import type Gdk from "gi://Gdk?version=4.0";
 import Gtk from "gi://Gtk?version=4.0";
 import { app } from "@lib/app";
-import { createState, For, onCleanup } from "gnim";
+import { createState, For, type GnimNode, onCleanup } from "gnim";
 import type { Corner, NotifConfig } from "./config";
 import { Toast } from "./Toast";
 
 const notifd = Notifd.get_default();
 
 const { VERTICAL } = Gtk.Orientation;
+const { START, END } = Gtk.Align;
+const { SLIDE_LEFT, SLIDE_RIGHT } = Gtk.RevealerTransitionType;
 const { TOP, BOTTOM, LEFT, RIGHT } = Astal.WindowAnchor;
-const CORNER: Record<Corner, { anchor: number; valign: Gtk.Align }> = {
-	"top-left": { anchor: TOP | LEFT, valign: Gtk.Align.START },
-	"top-right": { anchor: TOP | RIGHT, valign: Gtk.Align.START },
-	"bottom-left": { anchor: BOTTOM | LEFT, valign: Gtk.Align.END },
-	"bottom-right": { anchor: BOTTOM | RIGHT, valign: Gtk.Align.END },
+
+interface CornerLayout {
+	anchor: number;
+	valign: Gtk.Align;
+	halign: Gtk.Align;
+}
+
+const CORNER: Record<Corner, CornerLayout> = {
+	"top-left": { anchor: TOP | LEFT, valign: START, halign: START },
+	"top-right": { anchor: TOP | RIGHT, valign: START, halign: END },
+	"bottom-left": { anchor: BOTTOM | LEFT, valign: END, halign: START },
+	"bottom-right": { anchor: BOTTOM | RIGHT, valign: END, halign: END },
 };
+
+const WIPE_MS = 300;
+
+// child stays pinned to screen edge while revealer grows away from it
+function wipeTransition(halign: Gtk.Align) {
+	if (halign === END) {
+		return SLIDE_RIGHT;
+	}
+
+	return SLIDE_LEFT;
+}
+
+function WipeIn({
+	halign,
+	children,
+}: {
+	halign: Gtk.Align;
+	children: GnimNode;
+}) {
+	// revealing before map would skip animation
+	return (
+		<Gtk.Revealer
+			halign={halign}
+			onMap={(self) => {
+				self.revealChild = true;
+			}}
+			transitionDuration={WIPE_MS}
+			transitionType={wipeTransition(halign)}
+		>
+			{children}
+		</Gtk.Revealer>
+	);
+}
 
 function createToastList(maxVisible: number) {
 	// daemon would otherwise resolve notifications when their app's timeout ends
@@ -85,7 +127,7 @@ export function Notifications({
 	const { notifications, dismiss } = createToastList(config.maxVisible);
 
 	// newest toast sits farthest from corner
-	const fromBottom = CORNER[config.corner].valign === Gtk.Align.END;
+	const fromBottom = CORNER[config.corner].valign === END;
 	const toasts = notifications.as((ns) => {
 		if (fromBottom) {
 			return [...ns].reverse();
@@ -113,7 +155,9 @@ export function Notifications({
 			>
 				<For each={toasts}>
 					{(n: Notifd.Notification) => (
-						<Toast config={config} dismiss={() => dismiss(n)} n={n} />
+						<WipeIn halign={CORNER[config.corner].halign}>
+							<Toast config={config} dismiss={() => dismiss(n)} n={n} />
+						</WipeIn>
 					)}
 				</For>
 			</Gtk.Box>
