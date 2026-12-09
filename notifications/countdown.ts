@@ -11,6 +11,7 @@ function nowMs() {
 // returns share of time left
 export function createCountdown(
 	totalMs: number,
+	paused: Accessor<boolean>,
 	onDone: () => void,
 ): Accessor<number> {
 	const [left, setLeft] = createState(1);
@@ -19,7 +20,11 @@ export function createCountdown(
 
 	const timer = setInterval(() => {
 		const now = nowMs();
-		remaining -= now - last;
+
+		if (!paused.peek()) {
+			remaining -= now - last;
+		}
+
 		last = now;
 		setLeft(Math.max(0, remaining / totalMs));
 
@@ -28,6 +33,7 @@ export function createCountdown(
 			onDone();
 		}
 	}, TICK_MS);
+
 	onCleanup(() => clearInterval(timer));
 
 	return left;

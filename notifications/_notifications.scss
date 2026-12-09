@@ -79,6 +79,11 @@ window.Notifications {
 	color: rgba($text, 0.5);
 }
 
+.toast-paused {
+	font-size: notification(fonts, sizeApp);
+	color: rgba($text, 0.5);
+}
+
 .toast-tag {
 	padding: 1px 6px;
 	font-size: notification(fonts, sizeApp);

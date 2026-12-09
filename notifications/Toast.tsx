@@ -5,6 +5,7 @@ import GLib from "gi://GLib";
 import Gtk from "gi://Gtk?version=4.0";
 import Pango from "gi://Pango";
 import { createPoll } from "@lib/poll";
+import { type Accessor, createState } from "gnim";
 import type { NotifConfig } from "./config";
 import { createCountdown } from "./countdown";
 import { toastTimeout } from "./timeouts";
@@ -70,10 +71,12 @@ function ToastHeader({
 	n,
 	dismiss,
 	gap,
+	paused,
 }: {
 	n: Notifd.Notification;
 	dismiss: () => void;
 	gap: number;
+	paused: Accessor<boolean>;
 }) {
 	const app = n.appName || "Unknown";
 	const ago = createPoll(timeAgo(n.time), MINUTE_MS, () => timeAgo(n.time));
@@ -88,6 +91,7 @@ function ToastHeader({
 				label={ago.as((text) => `${app} · ${text}`)}
 				xalign={0}
 			/>
+			<Gtk.Label class="toast-paused" label="Paused" visible={paused} />
 			{n.urgency === Notifd.Urgency.CRITICAL && (
 				<Gtk.Label class="toast-tag" label="Critical" />
 			)}
@@ -165,8 +169,16 @@ function ToastActions({ n, gap }: { n: Notifd.Notification; gap: number }) {
 	);
 }
 
-function CountdownBar({ ms, dismiss }: { ms: number; dismiss: () => void }) {
-	const left = createCountdown(ms, dismiss);
+function CountdownBar({
+	ms,
+	paused,
+	dismiss,
+}: {
+	ms: number;
+	paused: Accessor<boolean>;
+	dismiss: () => void;
+}) {
+	const left = createCountdown(ms, paused, dismiss);
 
 	return (
 		<Gtk.ProgressBar
@@ -189,6 +201,9 @@ export function Toast({
 	config: NotifConfig;
 }) {
 	const timeout = toastTimeout(n, config.timeouts);
+	const [hovered, setHovered] = createState(false);
+	// only toasts that close by themselves have a countdown to pause
+	const paused = hovered.as((isHovered) => isHovered && timeout !== null);
 
 	return (
 		<Gtk.Overlay
@@ -196,8 +211,16 @@ export function Toast({
 			overflow={Gtk.Overflow.HIDDEN}
 			widthRequest={config.width}
 		>
+			<Gtk.EventControllerMotion
+				onNotifyContainsPointer={(self) => setHovered(self.containsPointer)}
+			/>
 			<Gtk.Box class="toast-main" orientation={VERTICAL}>
-				<ToastHeader dismiss={dismiss} gap={config.spacing.gap} n={n} />
+				<ToastHeader
+					dismiss={dismiss}
+					gap={config.spacing.gap}
+					n={n}
+					paused={paused}
+				/>
 				<Gtk.Button class="toast-click" onClicked={dismiss}>
 					<ToastContent config={config} n={n} />
 				</Gtk.Button>
@@ -205,7 +228,9 @@ export function Toast({
 					<ToastActions gap={config.spacing.gap} n={n} />
 				)}
 			</Gtk.Box>
-			{timeout !== null && <CountdownBar dismiss={dismiss} ms={timeout} />}
+			{timeout !== null && (
+				<CountdownBar dismiss={dismiss} ms={timeout} paused={paused} />
+			)}
 		</Gtk.Overlay>
 	);
 }
