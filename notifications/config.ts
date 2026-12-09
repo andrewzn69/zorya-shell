@@ -1,4 +1,4 @@
-import { type Check, oneOf } from "@lib/checks";
+import { type Check, oneOf, positiveInt } from "@lib/checks";
 import type { Border, Palette, Spacing } from "@lib/theme";
 
 const CORNERS = [
@@ -29,6 +29,7 @@ export interface NotifConfig {
 	monitor: string;
 	corner: Corner;
 	timeouts: NotifTimeouts;
+	maxVisible: number;
 	width: number;
 	imageSize: number;
 	maxChars: number;
@@ -49,6 +50,7 @@ export const defaults: NotifConfig = {
 		reply: "15s",
 		progress: "5s",
 	},
+	maxVisible: 4,
 	width: 240,
 	imageSize: 64,
 	maxChars: 30,
@@ -61,4 +63,5 @@ export const defaults: NotifConfig = {
 
 export const checks: Partial<Record<keyof NotifConfig, Check>> = {
 	corner: oneOf(...CORNERS),
+	maxVisible: positiveInt,
 };

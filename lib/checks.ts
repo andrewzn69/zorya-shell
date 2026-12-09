@@ -23,3 +23,11 @@ export const dateFormat: Check = (value) => {
 
 	return "a GLib date format like %H:%M";
 };
+
+export const positiveInt: Check = (value) => {
+	if (typeof value === "number" && Number.isInteger(value) && value > 0) {
+		return null;
+	}
+
+	return "a whole number above 0";
+};

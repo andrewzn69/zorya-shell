@@ -108,7 +108,7 @@ function Notification({
 	);
 }
 
-function createToastList() {
+function createToastList(maxVisible: number) {
 	// daemon would otherwise resolve notifications when their app's timeout ends
 	notifd.ignoreTimeout = true;
 
@@ -119,6 +119,15 @@ function createToastList() {
 	const dismiss = (n: Notifd.Notification) => {
 		setNotifications((ns) => ns.filter((x) => x.id !== n.id));
 		n.dismiss();
+	};
+
+	const show = (n: Notifd.Notification) => {
+		const shown = [...notifications.peek(), n];
+		setNotifications(shown.slice(-maxVisible));
+
+		for (const old of shown.slice(0, -maxVisible)) {
+			old.dismiss();
+		}
 	};
 
 	const notifiedHandler = notifd.connect(
@@ -138,7 +147,7 @@ function createToastList() {
 					}),
 				);
 			} else {
-				setNotifications((ns) => [n, ...ns]);
+				show(n);
 			}
 		},
 	);
@@ -163,7 +172,17 @@ export function Notifications({
 	config: NotifConfig;
 	monitor: Gdk.Monitor;
 }) {
-	const { notifications, dismiss } = createToastList();
+	const { notifications, dismiss } = createToastList(config.maxVisible);
+
+	// newest toast sits farthest from corner
+	const fromBottom = CORNER[config.corner].valign === Gtk.Align.END;
+	const toasts = notifications.as((ns) => {
+		if (fromBottom) {
+			return [...ns].reverse();
+		}
+
+		return ns;
+	});
 
 	return (
 		<Astal.Window
@@ -181,7 +200,7 @@ export function Notifications({
 				spacing={8}
 				valign={CORNER[config.corner].valign}
 			>
-				<For each={notifications}>
+				<For each={toasts}>
 					{(n: Notifd.Notification) => (
 						<Notification config={config} dismiss={() => dismiss(n)} n={n} />
 					)}
