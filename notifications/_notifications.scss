@@ -24,7 +24,6 @@ window.Notifications {
 }
 
 .toast {
-	padding-bottom: $padding;
 	// keeps shadow inside revealer's area
 	margin: 0 $shadow-offset $shadow-offset 0;
 	font-family: notification(fonts, family);
@@ -38,6 +37,29 @@ window.Notifications {
 
 	&.critical {
 		border-color: $primary;
+	}
+}
+
+.toast-main {
+	padding-bottom: $padding;
+}
+
+.toast-timer {
+	&,
+	trough,
+	progress {
+		min-width: 0;
+		min-height: 2px;
+		border: none;
+		border-radius: 0;
+	}
+
+	trough {
+		background-color: notification(colors, muted);
+	}
+
+	progress {
+		background-color: $primary;
 	}
 }
 

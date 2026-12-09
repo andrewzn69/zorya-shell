@@ -5,8 +5,8 @@ import GLib from "gi://GLib";
 import Gtk from "gi://Gtk?version=4.0";
 import Pango from "gi://Pango";
 import { createPoll } from "@lib/poll";
-import { onCleanup } from "gnim";
 import type { NotifConfig } from "./config";
+import { createCountdown } from "./countdown";
 import { toastTimeout } from "./timeouts";
 
 const { VERTICAL } = Gtk.Orientation;
@@ -165,6 +165,20 @@ function ToastActions({ n, gap }: { n: Notifd.Notification; gap: number }) {
 	);
 }
 
+function CountdownBar({ ms, dismiss }: { ms: number; dismiss: () => void }) {
+	const left = createCountdown(ms, dismiss);
+
+	return (
+		<Gtk.ProgressBar
+			canTarget={false}
+			class="toast-timer"
+			fraction={left}
+			slot="overlay"
+			valign={Gtk.Align.END}
+		/>
+	);
+}
+
 export function Toast({
 	n,
 	dismiss,
@@ -176,22 +190,22 @@ export function Toast({
 }) {
 	const timeout = toastTimeout(n, config.timeouts);
 
-	if (timeout !== null) {
-		const timer = setTimeout(dismiss, timeout);
-		onCleanup(() => clearTimeout(timer));
-	}
-
 	return (
-		<Gtk.Box
+		<Gtk.Overlay
 			class={`toast ${urgency(n)}`}
-			orientation={VERTICAL}
+			overflow={Gtk.Overflow.HIDDEN}
 			widthRequest={config.width}
 		>
-			<ToastHeader dismiss={dismiss} gap={config.spacing.gap} n={n} />
-			<Gtk.Button class="toast-click" onClicked={dismiss}>
-				<ToastContent config={config} n={n} />
-			</Gtk.Button>
-			{n.actions.length > 0 && <ToastActions gap={config.spacing.gap} n={n} />}
-		</Gtk.Box>
+			<Gtk.Box class="toast-main" orientation={VERTICAL}>
+				<ToastHeader dismiss={dismiss} gap={config.spacing.gap} n={n} />
+				<Gtk.Button class="toast-click" onClicked={dismiss}>
+					<ToastContent config={config} n={n} />
+				</Gtk.Button>
+				{n.actions.length > 0 && (
+					<ToastActions gap={config.spacing.gap} n={n} />
+				)}
+			</Gtk.Box>
+			{timeout !== null && <CountdownBar dismiss={dismiss} ms={timeout} />}
+		</Gtk.Overlay>
 	);
 }
