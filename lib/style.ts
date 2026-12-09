@@ -1,6 +1,8 @@
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
-import type { Config, Theme, WidgetStyle, WidgetsConfig } from "@lib/types";
+import type { WidgetStyle, WidgetsConfig } from "@bar/types";
+import type { Config } from "@lib/config";
+import type { Theme } from "@lib/theme";
 
 const px = (v: number) => `${v}px`;
 
@@ -84,7 +86,7 @@ export function loadStyle(config: Config): string {
 	const variables = Object.entries(sassVariables(config))
 		.map(([name, value]) => `${name}: ${value}`)
 		.join(", ");
-	const entry = `@use "styles/variables" with (${variables});\n@use "style";`;
+	const entry = `@use "lib/variables" with (${variables});\n@use "style";`;
 
 	const { STDIN_PIPE, STDOUT_PIPE, STDERR_PIPE } = Gio.SubprocessFlags;
 	const sass = Gio.Subprocess.new(

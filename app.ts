@@ -1,13 +1,13 @@
 import Gdk from "gi://Gdk?version=4.0";
 import GLib from "gi://GLib";
 import Gtk from "gi://Gtk?version=4.0";
+import { Bar } from "@bar/Bar";
+import { registry } from "@bar/widgets/registry";
 import { render } from "@gnim-js/gtk4";
 import { app } from "@lib/app";
 import { loadConfig } from "@lib/config";
 import { loadStyle } from "@lib/style";
-import { Bar } from "@widget/Bar";
-import { registry } from "@widget/bar/registry";
-import { Notifications } from "@widget/Notifications";
+import { Notifications } from "@notifications/Notifications";
 import type { GnimNode } from "gnim";
 import { programArgs, programInvocationName } from "system";
 

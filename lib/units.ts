@@ -1,5 +1,3 @@
-import type { DataUnit, UnitPrefix } from "@lib/types";
-
 const KIB = 1024;
 const KILO = 1000;
 const BITS_PER_BYTE = 8;
@@ -26,6 +24,9 @@ const DURATION_UNITS: Record<string, number> = {
 	m: MINUTE_MS,
 	h: HOUR_MS,
 };
+
+export type DataUnit = "bytes" | "bits";
+export type UnitPrefix = "binary" | "decimal";
 
 export function formatBytes(
 	bytes: number,

@@ -13,8 +13,9 @@
 		"typeRoots": ["./.gnim/types"],
 		"paths": {
 			"@lib/*": ["./lib/*"],
-			"@widget/*": ["./widget/*"],
-			"@styles/*": ["./styles/*"]
+			"@bar/*": ["./bar/*"],
+			"@components/*": ["./components/*"],
+			"@notifications/*": ["./notifications/*"]
 		}
 	}
 }

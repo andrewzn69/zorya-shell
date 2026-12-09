@@ -1,0 +1,7 @@
+@use "lib/variables" as *;
+
+window.Bar {
+	padding: $bar-window-padding;
+	background-color: $bar-window-bg;
+	border: $bar-window-border-width solid $bar-window-border;
+}

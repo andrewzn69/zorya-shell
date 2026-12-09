@@ -1,8 +1,0 @@
-@use "styles/widgets" as *;
-
-window.Bar {
-	.disk-container {
-		@include widget-box(disk);
-		@include widget-icon-label(disk);
-	}
-}

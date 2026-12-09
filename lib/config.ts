@@ -1,9 +1,12 @@
 import Gio from "gi://Gio?version=2.0";
 import GLib from "gi://GLib";
+import type { BarConfig, WidgetsConfig } from "@bar/types";
+import type { Registry } from "@bar/widgets/registry";
+import type { IconLabelSettings } from "@components/icon-label/types";
 import { type Check, oneOf } from "@lib/checks";
-import type { Config, IconLabelSettings, WidgetsConfig } from "@lib/types";
+import type { Theme } from "@lib/theme";
 import { isDuration } from "@lib/units";
-import type { Registry } from "@widget/bar/registry";
+import type { NotifConfig } from "@notifications/types";
 import { parse } from "smol-toml";
 import defaultsFile from "../defaults.toml?file";
 
@@ -143,6 +146,14 @@ function readUserConfig(): unknown {
 		console.error(`zorya: cannot load config at ${path}, using defaults:`, e);
 		return {};
 	}
+}
+
+export interface Config {
+	version: number;
+	theme: Theme;
+	bar: BarConfig;
+	widgets: WidgetsConfig;
+	notifications: NotifConfig;
 }
 
 export function loadConfig(registry: Registry): Config {
