@@ -1,6 +1,7 @@
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
 import type { WidgetStyle, WidgetsConfig } from "@bar/types";
+import type { Registry } from "@bar/widgets/registry";
 import type { Config } from "@lib/config";
 import type { Theme } from "@lib/theme";
 
@@ -80,13 +81,20 @@ function sassVariables(config: Config): Record<string, string> {
 	};
 }
 
-export function loadStyle(config: Config): string {
+export function loadStyle(config: Config, registry: Registry): string {
 	const styleDir = GLib.getenv("ZORYA_STYLE_DIR") ?? GLib.get_current_dir();
 
 	const variables = Object.entries(sassVariables(config))
 		.map(([name, value]) => `${name}: ${value}`)
 		.join(", ");
-	const entry = `@use "lib/variables" with (${variables});\n@use "style";`;
+	const widgetUses = Object.keys(registry).map(
+		(name) => `@use "bar/widgets/${name}/${name}";`,
+	);
+	const entry = [
+		`@use "lib/variables" with (${variables});`,
+		`@use "style";`,
+		...widgetUses,
+	].join("\n");
 
 	const { STDIN_PIPE, STDOUT_PIPE, STDERR_PIPE } = Gio.SubprocessFlags;
 	const sass = Gio.Subprocess.new(
