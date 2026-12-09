@@ -1,6 +1,7 @@
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
 import type { WidgetStyle, WidgetsConfig } from "@bar/types";
+import type { Registry } from "@bar/widgets/registry";
 import type { Config } from "@lib/config";
 import type { Theme } from "@lib/theme";
 
@@ -46,14 +47,24 @@ function widgetEntry(
 	});
 }
 
-function widgetsMap(theme: Theme, widgets: WidgetsConfig): string {
-	const entries = mapValues(widgets, (own) =>
+function widgetsMap(
+	theme: Theme,
+	widgets: WidgetsConfig,
+	registry: Registry,
+): string {
+	const registered = Object.entries(widgets).filter(([name]) =>
+		Object.hasOwn(registry, name),
+	);
+	const entries = mapValues(Object.fromEntries(registered), (own) =>
 		widgetEntry(theme, widgets["*"], own),
 	);
 	return sassMap(entries);
 }
 
-function sassVariables(config: Config): Record<string, string> {
+function sassVariables(
+	config: Config,
+	registry: Registry,
+): Record<string, string> {
 	const { theme, bar, widgets, notifications } = config;
 	const barColors = { ...theme.colors, ...bar.colors };
 	const notifColors = { ...theme.colors, ...notifications.colors };
@@ -64,7 +75,7 @@ function sassVariables(config: Config): Record<string, string> {
 		"$bar-window-border": barColors.border,
 		"$bar-window-border-width": px(bar.border.width),
 		"$bar-window-padding": px(bar.spacing.padding),
-		$widgets: widgetsMap(theme, widgets),
+		$widgets: widgetsMap(theme, widgets, registry),
 		"$notif-bg": notifColors.background,
 		"$notif-border": notifColors.border,
 		"$notif-fg": notifColors.text,
@@ -80,13 +91,20 @@ function sassVariables(config: Config): Record<string, string> {
 	};
 }
 
-export function loadStyle(config: Config): string {
+export function loadStyle(config: Config, registry: Registry): string {
 	const styleDir = GLib.getenv("ZORYA_STYLE_DIR") ?? GLib.get_current_dir();
 
-	const variables = Object.entries(sassVariables(config))
+	const variables = Object.entries(sassVariables(config, registry))
 		.map(([name, value]) => `${name}: ${value}`)
 		.join(", ");
-	const entry = `@use "lib/variables" with (${variables});\n@use "style";`;
+	const widgetUses = Object.keys(registry).map(
+		(name) => `@use "bar/widgets/${name}/${name}";`,
+	);
+	const entry = [
+		`@use "lib/variables" with (${variables});`,
+		`@use "style";`,
+		...widgetUses,
+	].join("\n");
 
 	const { STDIN_PIPE, STDOUT_PIPE, STDERR_PIPE } = Gio.SubprocessFlags;
 	const sass = Gio.Subprocess.new(

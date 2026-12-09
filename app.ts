@@ -15,7 +15,7 @@ const config = loadConfig(registry);
 
 function applyStyle(display: Gdk.Display) {
 	const provider = new Gtk.CssProvider();
-	provider.load_from_string(loadStyle(config));
+	provider.load_from_string(loadStyle(config, registry));
 	Gtk.StyleContext.add_provider_for_display(
 		display,
 		provider,
