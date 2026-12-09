@@ -8,106 +8,122 @@
 	@return map.get($notifications, $group, $key);
 }
 
+$text: notification(colors, text);
+$primary: notification(colors, primary);
+$background: notification(colors, background);
+$padding: notification(spacing, padding);
+$radius: notification(border, radius);
+
 window.Notifications {
 	all: unset;
 }
 
-.Notification {
-	margin: 0.5rem 1rem 0.5rem 1rem;
-	background-color: notification(colors, background);
+.toast-stack {
+	padding: notification(spacing, margin);
+}
+
+.toast {
+	padding-bottom: $padding;
+	font-family: notification(fonts, family);
+	font-size: notification(fonts, size);
+	color: $text;
+	background-color: $background;
 	border: notification(border, width) solid notification(colors, border);
-	border-radius: notification(border, radius);
-	box-shadow: 2px 3px 8px 0 rgba(black, 0.4);
-
-	.notif-click {
-		all: unset;
-	}
-
-	.header {
-		padding: 0.5rem;
-		color: rgba(notification(colors, text), 0.5);
-
-		.app-icon {
-			margin: 0 0.4rem;
-		}
-
-		.app-name {
-			margin-right: 0.3rem;
-			font-size: notification(fonts, sizeApp);
-			font-weight: bold;
-
-			&:first-child {
-				margin-left: 0.4rem;
-			}
-		}
-
-		.time {
-			margin: 0 0.4rem;
-			font-size: notification(fonts, sizeApp);
-			font-weight: bold;
-		}
-	}
-
-	.separator {
-		min-height: 1px;
-		margin: 0 0.4rem;
-		background-color: rgba(notification(colors, text), 0.1);
-	}
-
-	.content {
-		margin: 1rem;
-		margin-top: 0.5rem;
-
-		.summary {
-			font-size: notification(fonts, sizeSummary);
-			color: notification(colors, text);
-		}
-
-		.body {
-			margin-top: 0.5rem;
-			font-size: notification(fonts, sizeBody);
-			color: rgba(notification(colors, text), 0.8);
-		}
-
-		.image {
-			min-width: 100px;
-			min-height: 100px;
-			margin-right: 0.5rem;
-			background-position: center;
-			background-size: cover;
-			border: 1px solid rgba(notification(colors, text), 0.02);
-			border-radius: 9px;
-		}
-	}
-
-	.actions {
-		margin: 1rem;
-		margin-top: 0;
-
-		button {
-			margin: 0 0.3rem;
-
-			&:first-child {
-				margin-left: 0;
-			}
-
-			&:last-child {
-				margin-right: 0;
-			}
-		}
-	}
+	border-radius: $radius;
+	box-shadow: 4px 4px 0 0 color-mix(in srgb, $background 50%, black);
 
 	&.critical {
-		border: notification(border, width) solid
-			rgba(notification(colors, primary), 0.4);
+		border-color: $primary;
+	}
+}
 
-		.header {
-			.app-name {
-				color: rgba(notification(colors, primary), 0.8);
-			}
+.toast-header {
+	padding: $padding * 0.5;
+	padding-left: $padding;
+	border-bottom: 1px solid rgba($text, 0.08);
+}
 
-			.app-icon {
-				color: rgba(notification(colors, primary), 0.6);
+.toast-icon {
+	color: notification(colors, icon);
+}
+
+.toast-meta {
+	font-size: notification(fonts, sizeApp);
+	font-weight: bold;
+	color: rgba($text, 0.5);
+}
+
+.toast-tag {
+	padding: 1px 6px;
+	font-size: notification(fonts, sizeApp);
+	font-weight: 600;
+	color: $background;
+	background-color: $primary;
+	border-radius: $radius;
+}
+
+.toast-close {
+	all: unset;
+	min-width: 24px;
+	min-height: 24px;
+	color: rgba($text, 0.5);
+
+	&:hover {
+		color: $primary;
+	}
+}
+
+.toast-click {
+	all: unset;
+}
+
+.toast-content {
+	padding: $padding $padding 0;
+}
+
+.toast-summary {
+	font-size: notification(fonts, sizeSummary);
+	font-weight: 600;
+}
+
+.toast-body {
+	margin-top: 2px;
+	font-size: notification(fonts, sizeBody);
+	color: rgba($text, 0.8);
+}
+
+.toast-image {
+	border: 1px solid rgba($text, 0.05);
+	border-radius: $radius * 0.5;
+}
+
+.toast-actions {
+	padding: $padding $padding 0;
+
+	button {
+		min-height: 28px;
+		padding: 0 $padding;
+		font-size: notification(fonts, size);
+		font-weight: bold;
+		color: $text;
+		background: none;
+		border: notification(border, width) solid notification(colors, border);
+		border-radius: $radius * 0.5;
+		box-shadow: none;
+
+		&:hover {
+			border-color: $primary;
+		}
+
+		// last action gets filled as main one
+		&:last-child {
+			color: $background;
+			background-color: $primary;
+			border-color: $primary;
+
+			&:hover {
+				background-color: color-mix(in srgb, $primary 85%, $text);
+				border-color: color-mix(in srgb, $primary 85%, $text);
 			}
 		}
 	}

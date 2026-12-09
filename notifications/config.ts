@@ -1,5 +1,5 @@
 import { type Check, oneOf, positiveInt } from "@lib/checks";
-import type { Border, Palette, Spacing } from "@lib/theme";
+import type { Border, Fonts, Palette, Spacing } from "@lib/theme";
 
 const CORNERS = [
 	"top-left",
@@ -10,10 +10,14 @@ const CORNERS = [
 
 export type Corner = (typeof CORNERS)[number];
 
-export interface NotifFonts {
+export interface NotifFonts extends Partial<Fonts> {
 	sizeApp: number;
 	sizeSummary: number;
 	sizeBody: number;
+}
+
+export interface NotifSpacing extends Partial<Spacing> {
+	gap: number;
 }
 
 export interface NotifTimeouts {
@@ -35,7 +39,7 @@ export interface NotifConfig {
 	maxChars: number;
 	fonts: NotifFonts;
 	colors?: Partial<Palette>;
-	spacing?: Partial<Spacing>;
+	spacing: NotifSpacing;
 	border?: Partial<Border>;
 }
 
@@ -52,16 +56,20 @@ export const defaults: NotifConfig = {
 	},
 	maxVisible: 4,
 	width: 240,
-	imageSize: 64,
+	imageSize: 48,
 	maxChars: 30,
 	fonts: {
 		sizeApp: 10,
 		sizeSummary: 14,
 		sizeBody: 12,
 	},
+	spacing: {
+		gap: 8,
+	},
 };
 
 export const checks: Partial<Record<keyof NotifConfig, Check>> = {
 	corner: oneOf(...CORNERS),
 	maxVisible: positiveInt,
+	imageSize: positiveInt,
 };

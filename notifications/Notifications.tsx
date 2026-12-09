@@ -1,12 +1,11 @@
 import Astal from "gi://Astal?version=4.0";
 import Notifd from "gi://AstalNotifd";
 import type Gdk from "gi://Gdk?version=4.0";
-import GLib from "gi://GLib";
 import Gtk from "gi://Gtk?version=4.0";
 import { app } from "@lib/app";
 import { createState, For, onCleanup } from "gnim";
 import type { Corner, NotifConfig } from "./config";
-import { toastTimeout } from "./timeouts";
+import { Toast } from "./Toast";
 
 const notifd = Notifd.get_default();
 
@@ -18,95 +17,6 @@ const CORNER: Record<Corner, { anchor: number; valign: Gtk.Align }> = {
 	"bottom-left": { anchor: BOTTOM | LEFT, valign: Gtk.Align.END },
 	"bottom-right": { anchor: BOTTOM | RIGHT, valign: Gtk.Align.END },
 };
-
-function time(unix: number, format = "%H:%M") {
-	return GLib.DateTime.new_from_unix_local(unix)?.format(format) ?? "";
-}
-
-function fileExists(path: string) {
-	return GLib.file_test(path, GLib.FileTest.EXISTS);
-}
-
-function urgency(n: Notifd.Notification) {
-	const { LOW, CRITICAL } = Notifd.Urgency;
-	if (n.urgency === LOW) {
-		return "low";
-	}
-	if (n.urgency === CRITICAL) {
-		return "critical";
-	}
-	return "normal";
-}
-
-function Notification({
-	n,
-	dismiss,
-	config,
-}: {
-	n: Notifd.Notification;
-	dismiss: () => void;
-	config: NotifConfig;
-}) {
-	const timeout = toastTimeout(n, config.timeouts);
-
-	if (timeout !== null) {
-		const timer = setTimeout(dismiss, timeout);
-		onCleanup(() => clearTimeout(timer));
-	}
-
-	return (
-		<Gtk.Box
-			class={`Notification ${urgency(n)}`}
-			orientation={VERTICAL}
-			widthRequest={config.width}
-		>
-			<Gtk.Button class="notif-click" onClicked={dismiss}>
-				<Gtk.Box orientation={VERTICAL}>
-					<Gtk.Box class="header">
-						{Boolean(n.appIcon) && (
-							<Gtk.Image class="app-icon" iconName={n.appIcon} />
-						)}
-						<Gtk.Label
-							class="app-name"
-							hexpand={true}
-							label={n.appName || "Unknown"}
-							xalign={0}
-						/>
-						<Gtk.Label class="time" label={time(n.time)} xalign={1} />
-					</Gtk.Box>
-					<Gtk.Box class="separator" />
-					<Gtk.Box class="content">
-						{Boolean(n.image) && fileExists(n.image) && (
-							<Gtk.Image class="image" file={n.image} />
-						)}
-						<Gtk.Box orientation={VERTICAL}>
-							<Gtk.Label class="summary" label={n.summary} xalign={0} />
-							{Boolean(n.body) && (
-								<Gtk.Label
-									class="body"
-									label={n.body}
-									maxWidthChars={config.maxChars}
-									useMarkup={true}
-									wrap={true}
-									xalign={0}
-								/>
-							)}
-						</Gtk.Box>
-					</Gtk.Box>
-				</Gtk.Box>
-			</Gtk.Button>
-			{n.actions.length > 0 && (
-				<Gtk.Box class="actions">
-					{n.actions.map(({ label, id }) => (
-						<Gtk.Button hexpand={true} onClicked={() => n.invoke(id)}>
-							<Gtk.Label hexpand={true} label={label} />
-						</Gtk.Button>
-					))}
-				</Gtk.Box>
-			)}
-		</Gtk.Box>
-	);
-}
 
 function createToastList(maxVisible: number) {
 	// daemon would otherwise resolve notifications when their app's timeout ends
@@ -196,13 +106,14 @@ export function Notifications({
 			visible={notifications.as((ns) => ns.length > 0)}
 		>
 			<Gtk.Box
+				class="toast-stack"
 				orientation={VERTICAL}
-				spacing={8}
+				spacing={config.spacing.gap}
 				valign={CORNER[config.corner].valign}
 			>
 				<For each={toasts}>
 					{(n: Notifd.Notification) => (
-						<Notification config={config} dismiss={() => dismiss(n)} n={n} />
+						<Toast config={config} dismiss={() => dismiss(n)} n={n} />
 					)}
 				</For>
 			</Gtk.Box>
