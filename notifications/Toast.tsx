@@ -8,6 +8,7 @@ import { createPoll } from "@lib/poll";
 import { type Accessor, computed, createState, With } from "gnim";
 import type { NotifConfig } from "./config";
 import { type Countdown, createCountdown } from "./countdown";
+import { PROGRESS_DONE, progressValue } from "./progress";
 import { toastTimeout } from "./timeouts";
 
 const { VERTICAL } = Gtk.Orientation;
@@ -161,6 +162,19 @@ function ToastContent({
 	);
 }
 
+function ProgressMeter({ value }: { value: number }) {
+	return (
+		<Gtk.Box class="toast-progress" orientation={VERTICAL}>
+			<Gtk.ProgressBar class="toast-meter" fraction={value / PROGRESS_DONE} />
+			<Gtk.Label
+				class="toast-progress-label"
+				label={`${Math.round(value)}%`}
+				xalign={0}
+			/>
+		</Gtk.Box>
+	);
+}
+
 function ToastActions({
 	actions,
 	gap,
@@ -237,6 +251,7 @@ function ToastCard({
 		dismiss,
 	);
 	const paused = computed(() => hovered() && countdown.running());
+	const progress = progressValue(n);
 
 	const hasDefault = n.actions.some(({ id }) => id === DEFAULT_ACTION);
 	const buttons = n.actions.filter(({ id }) => id !== DEFAULT_ACTION);
@@ -272,6 +287,7 @@ function ToastCard({
 				<Gtk.Button class="toast-click" onClicked={clickBody}>
 					<ToastContent config={config} n={n} />
 				</Gtk.Button>
+				{progress !== null && <ProgressMeter value={progress} />}
 				{buttons.length > 0 && (
 					<ToastActions
 						actions={buttons}

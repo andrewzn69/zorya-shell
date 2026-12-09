@@ -14,6 +14,7 @@ $background: notification(colors, background);
 $padding: notification(spacing, padding);
 $radius: notification(border, radius);
 $shadow-offset: 4px;
+$meter-height: 6px;
 
 window.Notifications {
 	all: unset;
@@ -126,6 +127,35 @@ window.Notifications {
 .toast-image {
 	border: 1px solid rgba($text, 0.05);
 	border-radius: $radius * 0.5;
+}
+
+.toast-progress {
+	padding: $padding $padding 0;
+}
+
+.toast-meter {
+	&,
+	trough,
+	progress {
+		min-width: 0;
+		min-height: $meter-height;
+		border: none;
+		border-radius: $meter-height * 0.5;
+	}
+
+	trough {
+		background-color: notification(colors, muted);
+	}
+
+	progress {
+		background-color: $primary;
+	}
+}
+
+.toast-progress-label {
+	margin-top: $padding * 0.5;
+	font-size: notification(fonts, sizeBody);
+	color: rgba($text, 0.5);
 }
 
 .toast-actions {

@@ -1,20 +1,9 @@
 import Notifd from "gi://AstalNotifd";
 import { parseDuration } from "@lib/units";
 import type { NotifTimeouts } from "./config";
-
-const PROGRESS_DONE = 100;
+import { PROGRESS_DONE, progressValue } from "./progress";
 
 type ToastType = keyof NotifTimeouts;
-
-function progressValue(n: Notifd.Notification): number | null {
-	const value: unknown = n.get_hint("value")?.unpack();
-
-	if (typeof value === "number") {
-		return value;
-	}
-
-	return null;
-}
 
 function toastTypes(n: Notifd.Notification): ToastType[] {
 	const ids = n.actions.map(({ id }) => id);
