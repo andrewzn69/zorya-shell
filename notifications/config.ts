@@ -1,7 +1,14 @@
-import type { Check } from "@lib/checks";
+import { type Check, oneOf } from "@lib/checks";
 import type { Border, Palette, Spacing } from "@lib/theme";
 
-export type Corner = "top-left" | "top-right" | "bottom-left" | "bottom-right";
+const CORNERS = [
+	"top-left",
+	"top-right",
+	"bottom-left",
+	"bottom-right",
+] as const;
+
+export type Corner = (typeof CORNERS)[number];
 
 export interface NotifFonts {
 	sizeApp: number;
@@ -38,4 +45,6 @@ export const defaults: NotifConfig = {
 	},
 };
 
-export const checks: Partial<Record<keyof NotifConfig, Check>> = {};
+export const checks: Partial<Record<keyof NotifConfig, Check>> = {
+	corner: oneOf(...CORNERS),
+};
