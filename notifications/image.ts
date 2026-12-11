@@ -1,6 +1,8 @@
 import type Notifd from "gi://AstalNotifd";
 import Gdk from "gi://Gdk?version=4.0";
+import Gio from "gi://Gio";
 import GLib from "gi://GLib";
+import Gtk from "gi://Gtk?version=4.0";
 
 const PIXELS_TYPE = "(iiibiiay)"; // struct of width, height, rowstride, has alpha, bits per sample, channels and pixel bytes
 const BITS_PER_SAMPLE = 8;
@@ -50,13 +52,22 @@ function fromPixels(n: Notifd.Notification, hint: string): Gdk.Texture | null {
 	return Gdk.MemoryTexture.new(width, height, format, data, rowstride);
 }
 
-function fromPath(path: string): Gdk.Texture | null {
-	if (!path) {
-		return null;
+// spec allows a file uri or an icon name, and apps also send plain paths
+function sourceFile(source: string): Gio.File | null {
+	if (GLib.path_is_absolute(source)) {
+		return Gio.File.new_for_path(source);
 	}
 
+	if (GLib.uri_peek_scheme(source) === "file") {
+		return Gio.File.new_for_uri(source);
+	}
+
+	return null;
+}
+
+function loadTexture(file: Gio.File): Gdk.Texture | null {
 	try {
-		return Gdk.Texture.new_from_filename(path);
+		return Gdk.Texture.new_from_file(file);
 	} catch (error) {
 		// app sent a missing file or one that is not an image
 		if (error instanceof GLib.Error) {
@@ -67,13 +78,42 @@ function fromPath(path: string): Gdk.Texture | null {
 	}
 }
 
+export function hasIcon(name: string) {
+	const display = Gdk.Display.get_default();
+
+	return (
+		display !== null && Gtk.IconTheme.get_for_display(display).has_icon(name)
+	);
+}
+
+// texture for a file, name for a theme icon, null when neither exists
+export function loadImage(source: string): Gdk.Texture | string | null {
+	if (!source) {
+		return null;
+	}
+
+	const file = sourceFile(source);
+
+	if (file) {
+		return loadTexture(file);
+	}
+
+	if (hasIcon(source)) {
+		return source;
+	}
+
+	return null;
+}
+
 // spec's order of precedence
-export function imageTexture(n: Notifd.Notification): Gdk.Texture | null {
+export function notificationImage(
+	n: Notifd.Notification,
+): Gdk.Texture | string | null {
 	return (
 		fromPixels(n, "image-data") ??
 		// older name of hint above
 		fromPixels(n, "image_data") ??
-		fromPath(n.image) ??
+		loadImage(n.image) ??
 		fromPixels(n, "icon_data")
 	);
 }
