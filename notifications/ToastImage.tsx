@@ -1,7 +1,7 @@
 import type Notifd from "gi://AstalNotifd";
 import type Gdk from "gi://Gdk?version=4.0";
 import Gtk from "gi://Gtk?version=4.0";
-import { imageTexture } from "./image";
+import { notificationImage } from "./image";
 
 // picture isn't measured as an overlay child and can't stretch toast
 function Thumbnail({
@@ -34,11 +34,22 @@ export function ToastImage({
 	n: Notifd.Notification;
 	size: number;
 }) {
-	const texture = imageTexture(n);
+	const image = notificationImage(n);
 
-	if (texture === null) {
+	if (image === null) {
 		return null;
 	}
 
-	return <Thumbnail paintable={texture} size={size} />;
+	if (typeof image === "string") {
+		return (
+			<Gtk.Image
+				class="toast-image"
+				iconName={image}
+				pixelSize={size}
+				valign={Gtk.Align.START}
+			/>
+		);
+	}
+
+	return <Thumbnail paintable={image} size={size} />;
 }
