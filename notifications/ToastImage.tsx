@@ -1,12 +1,8 @@
 import type Notifd from "gi://AstalNotifd";
 import Gdk from "gi://Gdk?version=4.0";
-import Gio from "gi://Gio";
 import GLib from "gi://GLib";
 import Gtk from "gi://Gtk?version=4.0";
-
-function fileExists(path: string) {
-	return GLib.file_test(path, GLib.FileTest.EXISTS);
-}
+import { imageTexture } from "./image";
 
 // symbolic icons take their color from css
 function iconName(name: string) {
@@ -21,7 +17,13 @@ function iconName(name: string) {
 }
 
 // picture isn't measured as an overlay child and can't stretch toast
-function Thumbnail({ path, size }: { path: string; size: number }) {
+function Thumbnail({
+	paintable,
+	size,
+}: {
+	paintable: Gdk.Paintable;
+	size: number;
+}) {
 	return (
 		<Gtk.Overlay
 			class="toast-image"
@@ -31,7 +33,7 @@ function Thumbnail({ path, size }: { path: string; size: number }) {
 			<Gtk.Box heightRequest={size} widthRequest={size} />
 			<Gtk.Picture
 				contentFit={Gtk.ContentFit.COVER}
-				file={Gio.File.new_for_path(path)}
+				paintable={paintable}
 				slot="overlay"
 			/>
 		</Gtk.Overlay>
@@ -53,9 +55,11 @@ export function ToastImage({
 	n: Notifd.Notification;
 	size: number;
 }) {
-	if (!(n.image && fileExists(n.image))) {
+	const texture = imageTexture(n);
+
+	if (texture === null) {
 		return null;
 	}
 
-	return <Thumbnail path={n.image} size={size} />;
+	return <Thumbnail paintable={texture} size={size} />;
 }

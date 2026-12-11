@@ -5,11 +5,13 @@ import { PROGRESS_DONE, progressValue } from "./progress";
 
 type ToastType = keyof NotifTimeouts;
 
+const PIXEL_HINTS = ["image-data", "image_data", "icon_data"];
+
 function toastTypes(n: Notifd.Notification): ToastType[] {
 	const ids = n.actions.map(({ id }) => id);
 	const types: ToastType[] = [];
 
-	if (n.image) {
+	if (n.image || PIXEL_HINTS.some((hint) => n.get_hint(hint) !== null)) {
 		types.push("image");
 	}
 
