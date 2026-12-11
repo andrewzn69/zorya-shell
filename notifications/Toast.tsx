@@ -4,6 +4,7 @@ import Gtk from "gi://Gtk?version=4.0";
 import Pango from "gi://Pango";
 import { createPoll } from "@lib/poll";
 import { type Accessor, computed, createState, With } from "gnim";
+import { AppIcon } from "./AppIcon";
 import { createActions } from "./actions";
 import type { NotifConfig } from "./config";
 import { type Countdown, createCountdown } from "./countdown";
@@ -11,7 +12,6 @@ import { ProgressMeter } from "./ProgressMeter";
 import { progressValue } from "./progress";
 import { ToastActions, ToastResult } from "./ToastActions";
 import { ToastContent } from "./ToastContent";
-import { AppIcon } from "./ToastImage";
 import { toastTimeout } from "./timeouts";
 
 const { VERTICAL } = Gtk.Orientation;
