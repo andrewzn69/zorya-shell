@@ -176,6 +176,12 @@ window.Notifications {
 			border-color: $primary;
 		}
 
+		&.clicked {
+			color: $background;
+			background-color: $primary;
+			border-color: $primary;
+		}
+
 		// last action gets filled as main one
 		&:last-child {
 			color: $background;
@@ -185,6 +191,11 @@ window.Notifications {
 			&:hover {
 				background-color: color-mix(in srgb, $primary 85%, $text);
 				border-color: color-mix(in srgb, $primary 85%, $text);
+			}
+
+			&.clicked {
+				background-color: $text;
+				border-color: $text;
 			}
 		}
 	}

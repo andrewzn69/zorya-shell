@@ -13,6 +13,7 @@ export interface Countdown {
 	left: Accessor<number>;
 	running: Accessor<boolean>;
 	restart: (ms: number) => void;
+	reset: () => void;
 }
 
 // waits for restart when there's no start time
@@ -62,11 +63,14 @@ export function createCountdown(
 		timer = setInterval(tick, TICK_MS);
 	};
 
-	if (startMs !== null) {
-		restart(startMs);
-	}
+	const reset = () => {
+		if (startMs !== null) {
+			restart(startMs);
+		}
+	};
 
+	reset();
 	onCleanup(clear);
 
-	return { left, running, restart };
+	return { left, running, restart, reset };
 }

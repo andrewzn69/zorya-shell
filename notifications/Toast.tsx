@@ -5,7 +5,7 @@ import Pango from "gi://Pango";
 import { createPoll } from "@lib/poll";
 import { type Accessor, computed, createState, With } from "gnim";
 import { AppIcon } from "./AppIcon";
-import { createActions } from "./actions";
+import { type Clicked, createActions, createClicked } from "./actions";
 import type { NotifConfig } from "./config";
 import { type Countdown, createCountdown } from "./countdown";
 import { ProgressMeter } from "./ProgressMeter";
@@ -102,11 +102,13 @@ function ToastCard({
 	dismiss,
 	config,
 	hovered,
+	clicked,
 }: {
 	n: Notifd.Notification;
 	dismiss: () => void;
 	config: NotifConfig;
 	hovered: Accessor<boolean>;
+	clicked: Clicked;
 }) {
 	const countdown = createCountdown(
 		toastTimeout(n, config.timeouts),
@@ -119,6 +121,7 @@ function ToastCard({
 		n,
 		countdown,
 		dismiss,
+		clicked,
 	);
 
 	return (
@@ -141,6 +144,7 @@ function ToastCard({
 				{buttons.length > 0 && (
 					<ToastActions
 						actions={buttons}
+						clicked={clicked.id}
 						gap={config.spacing.gap}
 						onAction={act}
 						visible={result.as((text) => text === null)}
@@ -153,7 +157,7 @@ function ToastCard({
 	);
 }
 
-// hover state outlives card, which is rebuilt on each replace
+// hover and click state outlive card, which is rebuilt on each replace
 export function Toast({
 	n,
 	dismiss,
@@ -164,6 +168,7 @@ export function Toast({
 	config: NotifConfig;
 }) {
 	const [hovered, setHovered] = createState(false);
+	const clicked = createClicked();
 
 	return (
 		<Gtk.Box>
@@ -173,6 +178,7 @@ export function Toast({
 			<With value={n}>
 				{(current: Notifd.Notification) => (
 					<ToastCard
+						clicked={clicked}
 						config={config}
 						dismiss={dismiss}
 						hovered={hovered}

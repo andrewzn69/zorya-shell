@@ -5,21 +5,35 @@ import type { Accessor } from "gnim";
 
 const { END } = Pango.EllipsizeMode;
 
+function clickedClasses(clicked: string | null, id: string) {
+	if (clicked === id) {
+		return ["clicked"];
+	}
+
+	return [];
+}
+
 export function ToastActions({
 	actions,
 	gap,
+	clicked,
 	visible,
 	onAction,
 }: {
 	actions: Notifd.Action[];
 	gap: number;
+	clicked: Accessor<string | null>;
 	visible: Accessor<boolean>;
 	onAction: (action: Notifd.Action) => void;
 }) {
 	return (
 		<Gtk.Box class="toast-actions" spacing={gap} visible={visible}>
 			{actions.map((action) => (
-				<Gtk.Button hexpand={true} onClicked={() => onAction(action)}>
+				<Gtk.Button
+					class={clicked.as((id) => clickedClasses(id, action.id))}
+					hexpand={true}
+					onClicked={() => onAction(action)}
+				>
 					<Gtk.Label ellipsize={END} label={action.label} />
 				</Gtk.Button>
 			))}
