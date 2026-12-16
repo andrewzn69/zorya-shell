@@ -5,7 +5,11 @@ import type { Registry } from "@bar/widgets/registry";
 import type { Config } from "@lib/config";
 import type { Theme, ThemeColors } from "@lib/theme";
 import { parseDuration } from "@lib/units";
-import type { NotifConfig, NotifShadow } from "@notifications/config";
+import type {
+	NotifConfig,
+	NotifShadow,
+	NotifUrgency,
+} from "@notifications/config";
 
 interface StyleGroups {
 	colors: ThemeColors;
@@ -85,13 +89,27 @@ function widgetsMap(
 	return sassMap(entries);
 }
 
-function shadowMap({ color, ...offsets }: NotifShadow): string {
+function shadowMap({ color, ...offsets }: Partial<NotifShadow>): string {
 	const values = mapValues(offsets, px);
 	// unset color falls back in stylesheet
 	if (color !== undefined) {
 		values.color = color;
 	}
 	return sassMap(values);
+}
+
+function urgencyMap({ colors, fonts, shadow }: NotifUrgency): string {
+	const { weightSummary, ...sizes } = fonts;
+	const weights: Record<string, string> = {};
+	if (weightSummary !== undefined) {
+		weights.summary = String(weightSummary);
+	}
+	return sassMap({
+		colors: sassMap({ ...colors }),
+		fonts: sassMap(mapValues(sizes, px)),
+		weights: sassMap(weights),
+		shadow: shadowMap(shadow),
+	});
 }
 
 function notificationsMap(theme: Theme, notifications: NotifConfig): string {
@@ -125,6 +143,10 @@ function notificationsMap(theme: Theme, notifications: NotifConfig): string {
 			enterTime: ms(enterTime),
 			updateTime: ms(updateTime),
 			slideDistance: px(slideDistance),
+		}),
+		urgency: sassMap({
+			low: urgencyMap(notifications.urgency.low),
+			critical: urgencyMap(notifications.urgency.critical),
 		}),
 	});
 }

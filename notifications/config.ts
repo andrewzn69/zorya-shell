@@ -98,6 +98,30 @@ export interface NotifMotion {
 	updateEase: string;
 }
 
+export interface NotifUrgencyColors {
+	background?: string;
+	border?: string;
+	muted?: string;
+	icon?: string;
+	iconTile?: string;
+	app?: string;
+	summary?: string;
+	body?: string;
+	timer?: string;
+}
+
+export interface NotifUrgencyFonts {
+	sizeSummary?: number;
+	sizeBody?: number;
+	weightSummary?: number;
+}
+
+export interface NotifUrgency {
+	colors: NotifUrgencyColors;
+	fonts: NotifUrgencyFonts;
+	shadow: Partial<NotifShadow>;
+}
+
 export interface NotifTimeouts {
 	plain: string;
 	image: string;
@@ -123,6 +147,10 @@ export interface NotifConfig {
 	image: NotifImage;
 	actions: NotifActions;
 	motion: NotifMotion;
+	urgency: {
+		low: NotifUrgency;
+		critical: NotifUrgency;
+	};
 }
 
 export const defaults: NotifConfig = {
@@ -181,6 +209,10 @@ export const defaults: NotifConfig = {
 		update: "sweep",
 		updateTime: "700ms",
 		updateEase: "cubic-bezier(0.7, 0, 0.3, 1)",
+	},
+	urgency: {
+		low: { colors: {}, fonts: {}, shadow: {} },
+		critical: { colors: {}, fonts: {}, shadow: {} },
 	},
 };
 

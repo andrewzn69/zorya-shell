@@ -1,3 +1,4 @@
+@use "sass:map";
 @use "sass:math";
 @use "notifications/values";
 
@@ -10,12 +11,110 @@ $shadow-color: values.notification(
 	color-mix(in srgb, values.$background 50%, black)
 );
 
+// used while urgency keys aren't set
+$critical-defaults: (
+	colors: (
+		border: values.$primary,
+	),
+);
+$low-defaults: (
+	colors: (
+		border: values.notification(colors, surface),
+		muted: values.notification(colors, surface),
+		icon: rgba(values.$text, 0.45),
+		app: rgba(values.$text, 0.45),
+		summary: rgba(values.$text, 0.88),
+		body: rgba(values.$text, 0.55),
+		timer: rgba(values.$text, 0.25),
+	),
+	fonts: (
+		sizeSummary: values.notification(fonts, sizeSummary) - 1px,
+	),
+	weights: (
+		summary: 500,
+	),
+	shadow: none,
+);
+
+@function urgency-value($urgency, $defaults, $group, $key) {
+	@return values.urgency(
+		$urgency,
+		$group,
+		$key,
+		map.get($defaults, $group, $key)
+	);
+}
+
+// keeps shadow inside revealer's area
+@mixin shadow($x, $y, $blur, $color) {
+	margin: math.max(0px, $blur - $y) math.max(0px, $blur + $x)
+		math.max(0px, $blur + $y) math.max(0px, $blur - $x);
+	box-shadow: $x $y $blur 0 $color;
+}
+
+// unset offsets and color come from normal toast's shadow
+@mixin urgency-shadow($urgency, $defaults) {
+	$x: values.urgency($urgency, shadow, x);
+	$y: values.urgency($urgency, shadow, y);
+	$blur: values.urgency($urgency, shadow, blur);
+	$color: values.urgency($urgency, shadow, color);
+
+	@if $x or $y or $blur or $color {
+		@include shadow(
+			$x or $shadow-x,
+			$y or $shadow-y,
+			$blur or $shadow-blur,
+			$color or $shadow-color
+		);
+	} @else if map.get($defaults, shadow) == none {
+		box-shadow: none;
+	}
+}
+
+@mixin urgency-rules($urgency, $defaults) {
+	&.#{$urgency} {
+		background-color: urgency-value($urgency, $defaults, colors, background);
+		border-color: urgency-value($urgency, $defaults, colors, border);
+		@include urgency-shadow($urgency, $defaults);
+
+		.toast-icon {
+			color: urgency-value($urgency, $defaults, colors, icon);
+		}
+
+		.toast-app-tile {
+			background-color: urgency-value($urgency, $defaults, colors, iconTile);
+		}
+
+		.toast-meta,
+		.toast-paused {
+			color: urgency-value($urgency, $defaults, colors, app);
+		}
+
+		.toast-summary {
+			font-size: urgency-value($urgency, $defaults, fonts, sizeSummary);
+			font-weight: urgency-value($urgency, $defaults, weights, summary);
+			color: urgency-value($urgency, $defaults, colors, summary);
+		}
+
+		.toast-body {
+			font-size: urgency-value($urgency, $defaults, fonts, sizeBody);
+			color: urgency-value($urgency, $defaults, colors, body);
+		}
+
+		.toast-timer {
+			trough {
+				background-color: urgency-value($urgency, $defaults, colors, muted);
+			}
+
+			progress {
+				background-color: urgency-value($urgency, $defaults, colors, timer);
+			}
+		}
+	}
+}
+
 .toast {
-	// keeps shadow inside revealer's area
-	margin: math.max(0px, $shadow-blur - $shadow-y)
-		math.max(0px, $shadow-blur + $shadow-x)
-		math.max(0px, $shadow-blur + $shadow-y)
-		math.max(0px, $shadow-blur - $shadow-x);
+	@include shadow($shadow-x, $shadow-y, $shadow-blur, $shadow-color);
 	font-family: values.notification(fonts, family);
 	font-size: values.notification(fonts, size);
 	color: values.$text;
@@ -23,41 +122,9 @@ $shadow-color: values.notification(
 	border: values.notification(border, width) solid
 		values.notification(colors, border);
 	border-radius: values.$radius;
-	box-shadow: $shadow-x $shadow-y $shadow-blur 0 $shadow-color;
 
-	&.critical {
-		border-color: values.$primary;
-	}
-
-	&.low {
-		border-color: values.notification(colors, surface);
-		box-shadow: none;
-
-		.toast-icon,
-		.toast-meta {
-			color: rgba(values.$text, 0.45);
-		}
-
-		.toast-summary {
-			font-size: values.notification(fonts, sizeSummary) - 1px;
-			font-weight: 500;
-			color: rgba(values.$text, 0.88);
-		}
-
-		.toast-body {
-			color: rgba(values.$text, 0.55);
-		}
-
-		.toast-timer {
-			trough {
-				background-color: values.notification(colors, surface);
-			}
-
-			progress {
-				background-color: rgba(values.$text, 0.25);
-			}
-		}
-	}
+	@include urgency-rules(critical, $critical-defaults);
+	@include urgency-rules(low, $low-defaults);
 }
 
 .toast-main {
