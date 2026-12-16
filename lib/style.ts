@@ -109,6 +109,7 @@ function notificationsMap(theme: Theme, notifications: NotifConfig): string {
 		}),
 		shadow: shadowMap(notifications.shadow),
 		icon: sassMap(mapValues({ ...notifications.icon }, px)),
+		image: sassMap(mapValues({ ...notifications.image }, px)),
 	});
 }
 

@@ -75,7 +75,7 @@ export function ToastContent({
 		<Gtk.Box class="toast-content" spacing={config.spacing.gap}>
 			{swept === null && <ToastText config={config} n={n} />}
 			{swept !== null && <SweepText config={config} n={n} swept={swept} />}
-			<ToastImage n={n} size={config.imageSize} />
+			<ToastImage config={config.image} n={n} />
 		</Gtk.Box>
 	);
 }

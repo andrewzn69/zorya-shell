@@ -1,8 +1,11 @@
 @use "notifications/values";
 
+$radius: values.notification(image, radius, values.$radius * 0.5);
+
 .toast-image {
-	border: 1px solid rgba(values.$text, 0.05);
-	border-radius: values.$radius * 0.5;
+	border: values.notification(image, border) solid
+		values.notification(colors, imageBorder, rgba(values.$text, 0.05));
+	border-radius: $radius;
 }
 
 .toast-icon-tile {
@@ -10,5 +13,5 @@
 	background-color: values.notification(colors, surface);
 	border: values.notification(border, width) solid
 		values.notification(colors, border);
-	border-radius: values.$radius * 0.5;
+	border-radius: $radius;
 }

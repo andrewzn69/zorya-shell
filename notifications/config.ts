@@ -27,6 +27,7 @@ export interface NotifColors extends Partial<Palette> {
 	timer?: string;
 	link?: string;
 	iconTile?: string;
+	imageBorder?: string;
 }
 
 export interface NotifSpacing extends Partial<Spacing> {
@@ -50,6 +51,13 @@ export interface NotifIcon {
 	radius: number;
 }
 
+export interface NotifImage {
+	width: number;
+	height: number;
+	radius?: number;
+	border: number;
+}
+
 export interface NotifTimeouts {
 	plain: string;
 	image: string;
@@ -65,7 +73,6 @@ export interface NotifConfig {
 	timeouts: NotifTimeouts;
 	maxVisible: number;
 	width: number;
-	imageSize: number;
 	maxChars: number;
 	fonts: NotifFonts;
 	colors?: NotifColors;
@@ -73,6 +80,7 @@ export interface NotifConfig {
 	border: NotifBorder;
 	shadow: NotifShadow;
 	icon: NotifIcon;
+	image: NotifImage;
 }
 
 export const defaults: NotifConfig = {
@@ -88,7 +96,6 @@ export const defaults: NotifConfig = {
 	},
 	maxVisible: 4,
 	width: 240,
-	imageSize: 48,
 	maxChars: 30,
 	fonts: {
 		sizeApp: 10,
@@ -113,10 +120,14 @@ export const defaults: NotifConfig = {
 		tile: 0,
 		radius: 0,
 	},
+	image: {
+		width: 48,
+		height: 48,
+		border: 1,
+	},
 };
 
 export const checks: Partial<Record<keyof NotifConfig, Check>> = {
 	corner: oneOf(...CORNERS),
 	maxVisible: positiveInt,
-	imageSize: positiveInt,
 };
