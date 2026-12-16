@@ -19,6 +19,11 @@ const { END } = Pango.EllipsizeMode;
 
 const MINUTE_MS = GLib.TIME_SPAN_MINUTE / GLib.TIME_SPAN_MILLISECOND;
 
+interface Shown {
+	n: Notifd.Notification;
+	swept: Notifd.Notification | null;
+}
+
 function urgency(n: Notifd.Notification) {
 	const { LOW, CRITICAL } = Notifd.Urgency;
 
@@ -45,6 +50,21 @@ function timeAgo(unix: number): string {
 	}
 
 	return `${Math.floor(elapsed / GLib.TIME_SPAN_HOUR)} h ago`;
+}
+
+function sweptNotification(
+	previous: Notifd.Notification | undefined,
+	next: Notifd.Notification,
+) {
+	if (previous === undefined || !next.resident) {
+		return null;
+	}
+
+	if (previous.summary === next.summary && previous.body === next.body) {
+		return null;
+	}
+
+	return previous;
 }
 
 function ToastHeader({
@@ -99,12 +119,14 @@ function CountdownBar({ countdown }: { countdown: Countdown }) {
 
 function ToastCard({
 	n,
+	swept,
 	dismiss,
 	config,
 	hovered,
 	clicked,
 }: {
 	n: Notifd.Notification;
+	swept: Notifd.Notification | null;
 	dismiss: () => void;
 	config: NotifConfig;
 	hovered: Accessor<boolean>;
@@ -138,7 +160,7 @@ function ToastCard({
 					paused={paused}
 				/>
 				<Gtk.Button class="toast-click" onClicked={clickBody}>
-					<ToastContent config={config} n={n} />
+					<ToastContent config={config} n={n} swept={swept} />
 				</Gtk.Button>
 				{progress !== null && <ProgressMeter value={progress} />}
 				{buttons.length > 0 && (
@@ -169,20 +191,26 @@ export function Toast({
 }) {
 	const [hovered, setHovered] = createState(false);
 	const clicked = createClicked();
+	const shown = computed<Shown>((previous) => {
+		const current = n();
+
+		return { n: current, swept: sweptNotification(previous?.n, current) };
+	});
 
 	return (
 		<Gtk.Box>
 			<Gtk.EventControllerMotion
 				onNotifyContainsPointer={(self) => setHovered(self.containsPointer)}
 			/>
-			<With value={n}>
-				{(current: Notifd.Notification) => (
+			<With value={shown}>
+				{(current: Shown) => (
 					<ToastCard
 						clicked={clicked}
 						config={config}
 						dismiss={dismiss}
 						hovered={hovered}
-						n={current}
+						n={current.n}
+						swept={current.swept}
 					/>
 				)}
 			</With>
