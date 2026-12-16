@@ -14,10 +14,33 @@ export interface NotifFonts extends Partial<Fonts> {
 	sizeApp: number;
 	sizeSummary: number;
 	sizeBody: number;
+	weightApp: number;
+	weightSummary: number;
+	weightBody: number;
+}
+
+export interface NotifColors extends Partial<Palette> {
+	app?: string;
+	summary?: string;
+	body?: string;
+	divider?: string;
+	timer?: string;
+	link?: string;
 }
 
 export interface NotifSpacing extends Partial<Spacing> {
 	gap: number;
+}
+
+export interface NotifBorder extends Partial<Border> {
+	divider: number;
+}
+
+export interface NotifShadow {
+	x: number;
+	y: number;
+	blur: number;
+	color?: string;
 }
 
 export interface NotifTimeouts {
@@ -38,9 +61,10 @@ export interface NotifConfig {
 	imageSize: number;
 	maxChars: number;
 	fonts: NotifFonts;
-	colors?: Partial<Palette>;
+	colors?: NotifColors;
 	spacing: NotifSpacing;
-	border?: Partial<Border>;
+	border: NotifBorder;
+	shadow: NotifShadow;
 }
 
 export const defaults: NotifConfig = {
@@ -62,9 +86,20 @@ export const defaults: NotifConfig = {
 		sizeApp: 10,
 		sizeSummary: 14,
 		sizeBody: 12,
+		weightApp: 700,
+		weightSummary: 600,
+		weightBody: 400,
 	},
 	spacing: {
 		gap: 8,
+	},
+	border: {
+		divider: 1,
+	},
+	shadow: {
+		x: 4,
+		y: 4,
+		blur: 0,
 	},
 };
 

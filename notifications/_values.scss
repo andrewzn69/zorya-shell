@@ -1,11 +1,14 @@
 @use "sass:map";
 @use "lib/variables" as *;
 
-@function notification($group, $key) {
-	@if not map.has-key($notifications, $group, $key) {
+@function notification($group, $key, $fallback: null) {
+	@if map.has-key($notifications, $group, $key) {
+		@return map.get($notifications, $group, $key);
+	}
+	@if not $fallback {
 		@error "no #{$group} #{$key} in style for notifications";
 	}
-	@return map.get($notifications, $group, $key);
+	@return $fallback;
 }
 
 $text: notification(colors, text);

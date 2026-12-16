@@ -4,7 +4,7 @@ import type { WidgetStyle, WidgetsConfig } from "@bar/types";
 import type { Registry } from "@bar/widgets/registry";
 import type { Config } from "@lib/config";
 import type { Theme, ThemeColors } from "@lib/theme";
-import type { NotifConfig } from "@notifications/config";
+import type { NotifConfig, NotifShadow } from "@notifications/config";
 
 interface StyleGroups {
 	colors: ThemeColors;
@@ -38,13 +38,18 @@ function fontValue(value: string | number): string {
 	return `"${value}"`;
 }
 
-function styleEntry({ colors, fonts, spacing, border }: StyleGroups): string {
-	return sassMap({
+function styleGroups({
+	colors,
+	fonts,
+	spacing,
+	border,
+}: StyleGroups): Record<string, string> {
+	return {
 		colors: sassMap({ ...colors, icon: colors.icon ?? colors.primary }),
 		fonts: sassMap(mapValues(fonts, fontValue)),
 		spacing: sassMap(mapValues(spacing, px)),
 		border: sassMap(mapValues(border, px)),
-	});
+	};
 }
 
 function widgetEntry(
@@ -52,12 +57,14 @@ function widgetEntry(
 	shared: WidgetStyle,
 	own: WidgetStyle,
 ): string {
-	return styleEntry({
-		colors: { ...theme.colors, ...shared.colors, ...own.colors },
-		fonts: { ...theme.fonts, ...shared.fonts, ...own.fonts },
-		spacing: { ...theme.spacing, ...shared.spacing, ...own.spacing },
-		border: { ...theme.border, ...shared.border, ...own.border },
-	});
+	return sassMap(
+		styleGroups({
+			colors: { ...theme.colors, ...shared.colors, ...own.colors },
+			fonts: { ...theme.fonts, ...shared.fonts, ...own.fonts },
+			spacing: { ...theme.spacing, ...shared.spacing, ...own.spacing },
+			border: { ...theme.border, ...shared.border, ...own.border },
+		}),
+	);
 }
 
 function widgetsMap(
@@ -74,12 +81,33 @@ function widgetsMap(
 	return sassMap(entries);
 }
 
+function shadowMap({ color, ...offsets }: NotifShadow): string {
+	const values = mapValues(offsets, px);
+	// unset color falls back in stylesheet
+	if (color !== undefined) {
+		values.color = color;
+	}
+	return sassMap(values);
+}
+
 function notificationsMap(theme: Theme, notifications: NotifConfig): string {
-	return styleEntry({
+	const { weightApp, weightSummary, weightBody, ...sizes } =
+		notifications.fonts;
+	const groups = styleGroups({
 		colors: { ...theme.colors, ...notifications.colors },
-		fonts: { ...theme.fonts, ...notifications.fonts },
+		fonts: { ...theme.fonts, ...sizes },
 		spacing: { ...theme.spacing, ...notifications.spacing },
 		border: { ...theme.border, ...notifications.border },
+	});
+	return sassMap({
+		...groups,
+		// weights take no unit, unlike font sizes
+		weights: sassMap({
+			app: String(weightApp),
+			summary: String(weightSummary),
+			body: String(weightBody),
+		}),
+		shadow: shadowMap(notifications.shadow),
 	});
 }
 

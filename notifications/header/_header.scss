@@ -1,9 +1,12 @@
 @use "notifications/values";
 
+$app: values.notification(colors, app, rgba(values.$text, 0.5));
+
 .toast-header {
 	padding: values.$padding * 0.5;
 	padding-left: values.$padding;
-	border-bottom: 1px solid rgba(values.$text, 0.08);
+	border-bottom: values.notification(border, divider) solid
+		values.notification(colors, divider, rgba(values.$text, 0.08));
 }
 
 .toast-icon {
@@ -12,19 +15,19 @@
 
 .toast-meta {
 	font-size: values.notification(fonts, sizeApp);
-	font-weight: bold;
-	color: rgba(values.$text, 0.5);
+	font-weight: values.notification(weights, app);
+	color: $app;
 }
 
 .toast-paused {
 	font-size: values.notification(fonts, sizeApp);
-	color: rgba(values.$text, 0.5);
+	color: $app;
 }
 
 .toast-tag {
 	padding: 1px 6px;
 	font-size: values.notification(fonts, sizeApp);
-	font-weight: 600;
+	font-weight: values.notification(weights, summary);
 	color: values.$background;
 	background-color: values.$primary;
 	border-radius: values.$radius;
@@ -34,7 +37,7 @@
 	all: unset;
 	min-width: 24px;
 	min-height: 24px;
-	color: rgba(values.$text, 0.5);
+	color: $app;
 
 	&:hover {
 		color: values.$primary;

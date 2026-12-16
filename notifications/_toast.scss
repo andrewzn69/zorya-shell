@@ -1,10 +1,21 @@
+@use "sass:math";
 @use "notifications/values";
 
-$shadow-offset: 4px;
+$shadow-x: values.notification(shadow, x);
+$shadow-y: values.notification(shadow, y);
+$shadow-blur: values.notification(shadow, blur);
+$shadow-color: values.notification(
+	shadow,
+	color,
+	color-mix(in srgb, values.$background 50%, black)
+);
 
 .toast {
 	// keeps shadow inside revealer's area
-	margin: 0 $shadow-offset $shadow-offset 0;
+	margin: math.max(0px, $shadow-blur - $shadow-y)
+		math.max(0px, $shadow-blur + $shadow-x)
+		math.max(0px, $shadow-blur + $shadow-y)
+		math.max(0px, $shadow-blur - $shadow-x);
 	font-family: values.notification(fonts, family);
 	font-size: values.notification(fonts, size);
 	color: values.$text;
@@ -12,8 +23,7 @@ $shadow-offset: 4px;
 	border: values.notification(border, width) solid
 		values.notification(colors, border);
 	border-radius: values.$radius;
-	box-shadow: $shadow-offset $shadow-offset 0 0
-		color-mix(in srgb, values.$background 50%, black);
+	box-shadow: $shadow-x $shadow-y $shadow-blur 0 $shadow-color;
 
 	&.critical {
 		border-color: values.$primary;
