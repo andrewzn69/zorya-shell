@@ -8,15 +8,21 @@ const CORNERS = [
 	"bottom-right",
 ] as const;
 
+const ALIGNS = ["fill", "start", "center", "end"] as const;
+
 export type Corner = (typeof CORNERS)[number];
+
+export type Align = (typeof ALIGNS)[number];
 
 export interface NotifFonts extends Partial<Fonts> {
 	sizeApp: number;
 	sizeSummary: number;
 	sizeBody: number;
+	sizeAction?: number;
 	weightApp: number;
 	weightSummary: number;
 	weightBody: number;
+	weightAction: number;
 }
 
 export interface NotifColors extends Partial<Palette> {
@@ -28,6 +34,13 @@ export interface NotifColors extends Partial<Palette> {
 	link?: string;
 	iconTile?: string;
 	imageBorder?: string;
+	action?: string;
+	actionBackground?: string;
+	actionBorder?: string;
+	actionHover?: string;
+	mainAction?: string;
+	mainActionBackground?: string;
+	mainActionHover?: string;
 }
 
 export interface NotifSpacing extends Partial<Spacing> {
@@ -58,6 +71,14 @@ export interface NotifImage {
 	border: number;
 }
 
+export interface NotifActions {
+	align: Align;
+	alignResident: Align;
+	height: number;
+	radius?: number;
+	border?: number;
+}
+
 export interface NotifTimeouts {
 	plain: string;
 	image: string;
@@ -81,6 +102,7 @@ export interface NotifConfig {
 	shadow: NotifShadow;
 	icon: NotifIcon;
 	image: NotifImage;
+	actions: NotifActions;
 }
 
 export const defaults: NotifConfig = {
@@ -104,6 +126,7 @@ export const defaults: NotifConfig = {
 		weightApp: 700,
 		weightSummary: 600,
 		weightBody: 400,
+		weightAction: 700,
 	},
 	spacing: {
 		gap: 8,
@@ -125,9 +148,17 @@ export const defaults: NotifConfig = {
 		height: 48,
 		border: 1,
 	},
+	actions: {
+		align: "fill",
+		alignResident: "fill",
+		height: 28,
+	},
 };
 
-export const checks: Partial<Record<keyof NotifConfig, Check>> = {
+// nested keys go by their dotted path below notifications
+export const checks: Partial<Record<string, Check>> = {
 	corner: oneOf(...CORNERS),
 	maxVisible: positiveInt,
+	"actions.align": oneOf(...ALIGNS),
+	"actions.alignResident": oneOf(...ALIGNS),
 };

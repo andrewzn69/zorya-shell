@@ -91,8 +91,10 @@ function shadowMap({ color, ...offsets }: NotifShadow): string {
 }
 
 function notificationsMap(theme: Theme, notifications: NotifConfig): string {
-	const { weightApp, weightSummary, weightBody, ...sizes } =
+	const { weightApp, weightSummary, weightBody, weightAction, ...sizes } =
 		notifications.fonts;
+	// alignment is applied in widgets, not in stylesheet
+	const { align, alignResident, ...buttons } = notifications.actions;
 	const groups = styleGroups({
 		colors: { ...theme.colors, ...notifications.colors },
 		fonts: { ...theme.fonts, ...sizes },
@@ -106,10 +108,12 @@ function notificationsMap(theme: Theme, notifications: NotifConfig): string {
 			app: String(weightApp),
 			summary: String(weightSummary),
 			body: String(weightBody),
+			action: String(weightAction),
 		}),
 		shadow: shadowMap(notifications.shadow),
 		icon: sassMap(mapValues({ ...notifications.icon }, px)),
 		image: sassMap(mapValues({ ...notifications.image }, px)),
+		actions: sassMap(mapValues(buttons, px)),
 	});
 }
 

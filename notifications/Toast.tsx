@@ -14,7 +14,7 @@ import { ToastHeader } from "@notifications/header/ToastHeader";
 import { ProgressMeter } from "@notifications/progress/ProgressMeter";
 import { progressValue } from "@notifications/progress/progress";
 import { type Accessor, computed, createState, With } from "gnim";
-import type { NotifConfig } from "./config";
+import type { NotifActions, NotifConfig } from "./config";
 
 const { VERTICAL } = Gtk.Orientation;
 
@@ -35,6 +35,14 @@ function urgency(n: Notifd.Notification) {
 	}
 
 	return "normal";
+}
+
+function actionAlign(n: Notifd.Notification, actions: NotifActions) {
+	if (n.resident) {
+		return actions.alignResident;
+	}
+
+	return actions.align;
 }
 
 function sweptNotification(
@@ -102,6 +110,7 @@ function ToastCard({
 				{buttons.length > 0 && (
 					<ToastActions
 						actions={buttons}
+						align={actionAlign(n, config.actions)}
 						clicked={clicked.id}
 						gap={config.spacing.gap}
 						onAction={act}

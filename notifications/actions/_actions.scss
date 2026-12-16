@@ -1,39 +1,63 @@
 @use "notifications/values";
 
+$label: values.notification(colors, action, values.$text);
+$fill: values.notification(colors, actionBackground, transparent);
+$border: values.notification(
+	colors,
+	actionBorder,
+	values.notification(colors, border)
+);
+$main-label: values.notification(colors, mainAction, values.$background);
+$main-fill: values.notification(colors, mainActionBackground, values.$primary);
+$main-hover: values.notification(
+	colors,
+	mainActionHover,
+	color-mix(in srgb, $main-fill 85%, values.$text)
+);
+
 .toast-actions {
 	padding: values.$padding values.$padding 0;
 
 	button {
-		min-height: 28px;
+		min-height: values.notification(actions, height);
 		padding: 0 values.$padding;
-		font-size: values.notification(fonts, size);
-		font-weight: bold;
-		color: values.$text;
-		background: none;
-		border: values.notification(border, width) solid
-			values.notification(colors, border);
-		border-radius: values.$radius * 0.5;
+		font-size: values.notification(
+			fonts,
+			sizeAction,
+			values.notification(fonts, size)
+		);
+		font-weight: values.notification(weights, action);
+		color: $label;
+		background: $fill;
+		border: values.notification(
+				actions,
+				border,
+				values.notification(border, width)
+			)
+			solid $border;
+		border-radius: values.notification(actions, radius, values.$radius * 0.5);
 		box-shadow: none;
 
 		&:hover {
+			background-color: values.notification(colors, actionHover, $fill);
 			border-color: values.$primary;
 		}
 
 		&.clicked {
-			color: values.$background;
-			background-color: values.$primary;
-			border-color: values.$primary;
+			color: $main-label;
+			background-color: $main-fill;
+			border-color: $main-fill;
 		}
 
 		// last action gets filled as main one
 		&:last-child {
-			color: values.$background;
-			background-color: values.$primary;
-			border-color: values.$primary;
+			color: $main-label;
+			background-color: $main-fill;
+			border-color: $main-fill;
 
 			&:hover {
-				background-color: color-mix(in srgb, values.$primary 85%, values.$text);
-				border-color: color-mix(in srgb, values.$primary 85%, values.$text);
+				background-color: $main-hover;
+				border-color: $main-hover;
 			}
 
 			&.clicked {
