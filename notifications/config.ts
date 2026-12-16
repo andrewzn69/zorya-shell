@@ -26,6 +26,7 @@ export interface NotifColors extends Partial<Palette> {
 	divider?: string;
 	timer?: string;
 	link?: string;
+	iconTile?: string;
 }
 
 export interface NotifSpacing extends Partial<Spacing> {
@@ -41,6 +42,12 @@ export interface NotifShadow {
 	y: number;
 	blur: number;
 	color?: string;
+}
+
+export interface NotifIcon {
+	size?: number;
+	tile: number;
+	radius: number;
 }
 
 export interface NotifTimeouts {
@@ -65,6 +72,7 @@ export interface NotifConfig {
 	spacing: NotifSpacing;
 	border: NotifBorder;
 	shadow: NotifShadow;
+	icon: NotifIcon;
 }
 
 export const defaults: NotifConfig = {
@@ -100,6 +108,10 @@ export const defaults: NotifConfig = {
 		x: 4,
 		y: 4,
 		blur: 0,
+	},
+	icon: {
+		tile: 0,
+		radius: 0,
 	},
 };
 

@@ -91,6 +91,7 @@ function ToastCard({
 				<ToastHeader
 					dismiss={dismiss}
 					gap={config.spacing.gap}
+					icon={config.icon}
 					n={n}
 					paused={paused}
 				/>

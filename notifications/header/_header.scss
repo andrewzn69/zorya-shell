@@ -13,6 +13,15 @@ $app: values.notification(colors, app, rgba(values.$text, 0.5));
 	color: values.notification(colors, icon);
 }
 
+.toast-app-tile {
+	background-color: values.notification(
+		colors,
+		iconTile,
+		values.notification(colors, surface)
+	);
+	border-radius: values.notification(icon, radius);
+}
+
 .toast-meta {
 	font-size: values.notification(fonts, sizeApp);
 	font-weight: values.notification(weights, app);
