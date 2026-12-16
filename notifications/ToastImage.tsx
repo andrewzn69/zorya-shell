@@ -3,6 +3,8 @@ import type Gdk from "gi://Gdk?version=4.0";
 import Gtk from "gi://Gtk?version=4.0";
 import { notificationImage } from "./image";
 
+const ICON_SCALE = 0.55;
+
 // picture isn't measured as an overlay child and can't stretch toast
 function Thumbnail({
 	paintable,
@@ -27,6 +29,26 @@ function Thumbnail({
 	);
 }
 
+function IconTile({ icon, size }: { icon: string; size: number }) {
+	return (
+		<Gtk.Box
+			class="toast-icon-tile"
+			heightRequest={size}
+			valign={Gtk.Align.START}
+			widthRequest={size}
+		>
+			<Gtk.Image
+				halign={Gtk.Align.CENTER}
+				hexpand={true}
+				iconName={icon}
+				pixelSize={Math.round(size * ICON_SCALE)}
+				valign={Gtk.Align.CENTER}
+				vexpand={true}
+			/>
+		</Gtk.Box>
+	);
+}
+
 export function ToastImage({
 	n,
 	size,
@@ -41,14 +63,7 @@ export function ToastImage({
 	}
 
 	if (typeof image === "string") {
-		return (
-			<Gtk.Image
-				class="toast-image"
-				iconName={image}
-				pixelSize={size}
-				valign={Gtk.Align.START}
-			/>
-		);
+		return <IconTile icon={image} size={size} />;
 	}
 
 	return <Thumbnail paintable={image} size={size} />;

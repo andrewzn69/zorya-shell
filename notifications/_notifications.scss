@@ -214,6 +214,13 @@ window.Notifications {
 	border-radius: $radius * 0.5;
 }
 
+.toast-icon-tile {
+	color: $primary;
+	background-color: notification(colors, surface);
+	border: notification(border, width) solid notification(colors, border);
+	border-radius: $radius * 0.5;
+}
+
 .toast-progress {
 	padding: $padding $padding 0;
 }
