@@ -18,6 +18,36 @@ $shadow-offset: 4px;
 	&.critical {
 		border-color: values.$primary;
 	}
+
+	&.low {
+		border-color: values.notification(colors, surface);
+		box-shadow: none;
+
+		.toast-icon,
+		.toast-meta {
+			color: rgba(values.$text, 0.45);
+		}
+
+		.toast-summary {
+			font-size: values.notification(fonts, sizeSummary) - 1px;
+			font-weight: 500;
+			color: rgba(values.$text, 0.88);
+		}
+
+		.toast-body {
+			color: rgba(values.$text, 0.55);
+		}
+
+		.toast-timer {
+			trough {
+				background-color: values.notification(colors, surface);
+			}
+
+			progress {
+				background-color: rgba(values.$text, 0.25);
+			}
+		}
+	}
 }
 
 .toast-main {
