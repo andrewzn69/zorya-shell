@@ -126,6 +126,14 @@ window.Notifications {
 	margin-top: 2px;
 	font-size: notification(fonts, sizeBody);
 	color: rgba($text, 0.8);
+
+	link,
+	link:visited {
+		font-weight: 600;
+		color: $text;
+		text-decoration-line: underline;
+		text-decoration-color: $primary;
+	}
 }
 
 .toast-sweep {
