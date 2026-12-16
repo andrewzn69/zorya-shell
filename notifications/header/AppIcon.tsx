@@ -1,5 +1,5 @@
 import Gtk from "gi://Gtk?version=4.0";
-import { hasIcon, loadImage } from "./image";
+import { hasIcon, loadImage } from "@notifications/image/image";
 
 // symbolic icons take their color from css
 function iconName(name: string) {

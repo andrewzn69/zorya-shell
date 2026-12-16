@@ -1,7 +1,7 @@
 import type Notifd from "gi://AstalNotifd";
 import Gtk from "gi://Gtk?version=4.0";
-import type { NotifConfig } from "./config";
-import { ToastImage } from "./ToastImage";
+import type { NotifConfig } from "@notifications/config";
+import { ToastImage } from "@notifications/image/ToastImage";
 
 const { VERTICAL } = Gtk.Orientation;
 

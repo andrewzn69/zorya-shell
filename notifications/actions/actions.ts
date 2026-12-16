@@ -1,6 +1,6 @@
 import type Notifd from "gi://AstalNotifd";
+import type { Countdown } from "@notifications/countdown/countdown";
 import { type Accessor, createState, onCleanup } from "gnim";
-import type { Countdown } from "./countdown";
 
 const RESULT_MS = 2200;
 const FLASH_MS = 420;

@@ -1,23 +1,22 @@
 import Notifd from "gi://AstalNotifd";
-import GLib from "gi://GLib";
 import Gtk from "gi://Gtk?version=4.0";
-import Pango from "gi://Pango";
-import { createPoll } from "@lib/poll";
+import {
+	type Clicked,
+	createActions,
+	createClicked,
+} from "@notifications/actions/actions";
+import { ToastActions, ToastResult } from "@notifications/actions/ToastActions";
+import { ToastContent } from "@notifications/content/ToastContent";
+import { CountdownBar } from "@notifications/countdown/CountdownBar";
+import { createCountdown } from "@notifications/countdown/countdown";
+import { toastTimeout } from "@notifications/countdown/timeouts";
+import { ToastHeader } from "@notifications/header/ToastHeader";
+import { ProgressMeter } from "@notifications/progress/ProgressMeter";
+import { progressValue } from "@notifications/progress/progress";
 import { type Accessor, computed, createState, With } from "gnim";
-import { AppIcon } from "./AppIcon";
-import { type Clicked, createActions, createClicked } from "./actions";
 import type { NotifConfig } from "./config";
-import { type Countdown, createCountdown } from "./countdown";
-import { ProgressMeter } from "./ProgressMeter";
-import { progressValue } from "./progress";
-import { ToastActions, ToastResult } from "./ToastActions";
-import { ToastContent } from "./ToastContent";
-import { toastTimeout } from "./timeouts";
 
 const { VERTICAL } = Gtk.Orientation;
-const { END } = Pango.EllipsizeMode;
-
-const MINUTE_MS = GLib.TIME_SPAN_MINUTE / GLib.TIME_SPAN_MILLISECOND;
 
 interface Shown {
 	n: Notifd.Notification;
@@ -38,20 +37,6 @@ function urgency(n: Notifd.Notification) {
 	return "normal";
 }
 
-function timeAgo(unix: number): string {
-	const elapsed = GLib.get_real_time() - unix * GLib.USEC_PER_SEC;
-
-	if (elapsed < GLib.TIME_SPAN_MINUTE) {
-		return "now";
-	}
-
-	if (elapsed < GLib.TIME_SPAN_HOUR) {
-		return `${Math.floor(elapsed / GLib.TIME_SPAN_MINUTE)} min ago`;
-	}
-
-	return `${Math.floor(elapsed / GLib.TIME_SPAN_HOUR)} h ago`;
-}
-
 function sweptNotification(
 	previous: Notifd.Notification | undefined,
 	next: Notifd.Notification,
@@ -65,56 +50,6 @@ function sweptNotification(
 	}
 
 	return previous;
-}
-
-function ToastHeader({
-	n,
-	dismiss,
-	gap,
-	paused,
-}: {
-	n: Notifd.Notification;
-	dismiss: () => void;
-	gap: number;
-	paused: Accessor<boolean>;
-}) {
-	const app = n.appName || "Unknown";
-	const ago = createPoll(timeAgo(n.time), MINUTE_MS, () => timeAgo(n.time));
-
-	return (
-		<Gtk.Box class="toast-header" spacing={gap}>
-			{Boolean(n.appIcon) && <AppIcon icon={n.appIcon} />}
-			<Gtk.Label
-				class="toast-meta"
-				ellipsize={END}
-				hexpand={true}
-				label={ago.as((text) => `${app} · ${text}`)}
-				xalign={0}
-			/>
-			<Gtk.Label class="toast-paused" label="Paused" visible={paused} />
-			{n.urgency === Notifd.Urgency.CRITICAL && (
-				<Gtk.Label class="toast-tag" label="Critical" />
-			)}
-			<Gtk.Button
-				class="toast-close"
-				iconName="window-close-symbolic"
-				onClicked={dismiss}
-			/>
-		</Gtk.Box>
-	);
-}
-
-function CountdownBar({ countdown }: { countdown: Countdown }) {
-	return (
-		<Gtk.ProgressBar
-			canTarget={false}
-			class="toast-timer"
-			fraction={countdown.left}
-			slot="overlay"
-			valign={Gtk.Align.END}
-			visible={countdown.running}
-		/>
-	);
 }
 
 function ToastCard({

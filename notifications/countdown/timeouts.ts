@@ -1,7 +1,7 @@
 import Notifd from "gi://AstalNotifd";
 import { parseDuration } from "@lib/units";
-import type { NotifTimeouts } from "./config";
-import { PROGRESS_DONE, progressValue } from "./progress";
+import type { NotifTimeouts } from "@notifications/config";
+import { PROGRESS_DONE, progressValue } from "@notifications/progress/progress";
 
 type ToastType = keyof NotifTimeouts;
 
