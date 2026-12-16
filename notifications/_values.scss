@@ -1,0 +1,15 @@
+@use "sass:map";
+@use "lib/variables" as *;
+
+@function notification($group, $key) {
+	@if not map.has-key($notifications, $group, $key) {
+		@error "no #{$group} #{$key} in style for notifications";
+	}
+	@return map.get($notifications, $group, $key);
+}
+
+$text: notification(colors, text);
+$primary: notification(colors, primary);
+$background: notification(colors, background);
+$padding: notification(spacing, padding);
+$radius: notification(border, radius);

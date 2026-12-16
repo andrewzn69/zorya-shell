@@ -1,0 +1,42 @@
+@use "notifications/values";
+
+.toast-header {
+	padding: values.$padding * 0.5;
+	padding-left: values.$padding;
+	border-bottom: 1px solid rgba(values.$text, 0.08);
+}
+
+.toast-icon {
+	color: values.notification(colors, icon);
+}
+
+.toast-meta {
+	font-size: values.notification(fonts, sizeApp);
+	font-weight: bold;
+	color: rgba(values.$text, 0.5);
+}
+
+.toast-paused {
+	font-size: values.notification(fonts, sizeApp);
+	color: rgba(values.$text, 0.5);
+}
+
+.toast-tag {
+	padding: 1px 6px;
+	font-size: values.notification(fonts, sizeApp);
+	font-weight: 600;
+	color: values.$background;
+	background-color: values.$primary;
+	border-radius: values.$radius;
+}
+
+.toast-close {
+	all: unset;
+	min-width: 24px;
+	min-height: 24px;
+	color: rgba(values.$text, 0.5);
+
+	&:hover {
+		color: values.$primary;
+	}
+}

@@ -1,0 +1,29 @@
+@use "notifications/values";
+
+$shadow-offset: 4px;
+
+.toast {
+	// keeps shadow inside revealer's area
+	margin: 0 $shadow-offset $shadow-offset 0;
+	font-family: values.notification(fonts, family);
+	font-size: values.notification(fonts, size);
+	color: values.$text;
+	background-color: values.$background;
+	border: values.notification(border, width) solid
+		values.notification(colors, border);
+	border-radius: values.$radius;
+	box-shadow: $shadow-offset $shadow-offset 0 0
+		color-mix(in srgb, values.$background 50%, black);
+
+	&.critical {
+		border-color: values.$primary;
+	}
+}
+
+.toast-main {
+	padding-bottom: values.$padding;
+}
+
+.toast-click {
+	all: unset;
+}

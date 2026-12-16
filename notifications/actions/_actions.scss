@@ -1,0 +1,51 @@
+@use "notifications/values";
+
+.toast-actions {
+	padding: values.$padding values.$padding 0;
+
+	button {
+		min-height: 28px;
+		padding: 0 values.$padding;
+		font-size: values.notification(fonts, size);
+		font-weight: bold;
+		color: values.$text;
+		background: none;
+		border: values.notification(border, width) solid
+			values.notification(colors, border);
+		border-radius: values.$radius * 0.5;
+		box-shadow: none;
+
+		&:hover {
+			border-color: values.$primary;
+		}
+
+		&.clicked {
+			color: values.$background;
+			background-color: values.$primary;
+			border-color: values.$primary;
+		}
+
+		// last action gets filled as main one
+		&:last-child {
+			color: values.$background;
+			background-color: values.$primary;
+			border-color: values.$primary;
+
+			&:hover {
+				background-color: color-mix(in srgb, values.$primary 85%, values.$text);
+				border-color: color-mix(in srgb, values.$primary 85%, values.$text);
+			}
+
+			&.clicked {
+				background-color: values.$text;
+				border-color: values.$text;
+			}
+		}
+	}
+}
+
+.toast-result {
+	padding: values.$padding values.$padding 0;
+	font-size: values.notification(fonts, sizeBody);
+	color: rgba(values.$text, 0.8);
+}

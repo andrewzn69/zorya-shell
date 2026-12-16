@@ -1,0 +1,24 @@
+@use "notifications/values";
+
+.toast-content {
+	padding: values.$padding values.$padding 0;
+}
+
+.toast-summary {
+	font-size: values.notification(fonts, sizeSummary);
+	font-weight: 600;
+}
+
+.toast-body {
+	margin-top: 2px;
+	font-size: values.notification(fonts, sizeBody);
+	color: rgba(values.$text, 0.8);
+
+	link,
+	link:visited {
+		font-weight: 600;
+		color: values.$text;
+		text-decoration-line: underline;
+		text-decoration-color: values.$primary;
+	}
+}
