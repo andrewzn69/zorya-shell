@@ -1,4 +1,4 @@
-import { type Check, oneOf, positiveInt } from "@lib/checks";
+import { type Check, easing, oneOf, positiveInt } from "@lib/checks";
 import type { Border, Fonts, Palette, Spacing } from "@lib/theme";
 
 const CORNERS = [
@@ -10,9 +10,17 @@ const CORNERS = [
 
 const ALIGNS = ["fill", "start", "center", "end"] as const;
 
+const ENTERS = ["wipe", "slide", "none"] as const;
+
+const UPDATES = ["sweep", "fade", "none"] as const;
+
 export type Corner = (typeof CORNERS)[number];
 
 export type Align = (typeof ALIGNS)[number];
+
+export type Enter = (typeof ENTERS)[number];
+
+export type Update = (typeof UPDATES)[number];
 
 export interface NotifFonts extends Partial<Fonts> {
 	sizeApp: number;
@@ -41,6 +49,7 @@ export interface NotifColors extends Partial<Palette> {
 	mainAction?: string;
 	mainActionBackground?: string;
 	mainActionHover?: string;
+	sweep?: string;
 }
 
 export interface NotifSpacing extends Partial<Spacing> {
@@ -79,6 +88,16 @@ export interface NotifActions {
 	border?: number;
 }
 
+export interface NotifMotion {
+	enter: Enter;
+	enterTime: string;
+	enterEase: string;
+	slideDistance: number;
+	update: Update;
+	updateTime: string;
+	updateEase: string;
+}
+
 export interface NotifTimeouts {
 	plain: string;
 	image: string;
@@ -103,6 +122,7 @@ export interface NotifConfig {
 	icon: NotifIcon;
 	image: NotifImage;
 	actions: NotifActions;
+	motion: NotifMotion;
 }
 
 export const defaults: NotifConfig = {
@@ -153,6 +173,15 @@ export const defaults: NotifConfig = {
 		alignResident: "fill",
 		height: 28,
 	},
+	motion: {
+		enter: "wipe",
+		enterTime: "300ms",
+		enterEase: "ease-out",
+		slideDistance: 28,
+		update: "sweep",
+		updateTime: "700ms",
+		updateEase: "cubic-bezier(0.7, 0, 0.3, 1)",
+	},
 };
 
 // nested keys go by their dotted path below notifications
@@ -161,4 +190,8 @@ export const checks: Partial<Record<string, Check>> = {
 	maxVisible: positiveInt,
 	"actions.align": oneOf(...ALIGNS),
 	"actions.alignResident": oneOf(...ALIGNS),
+	"motion.enter": oneOf(...ENTERS),
+	"motion.enterEase": easing,
+	"motion.update": oneOf(...UPDATES),
+	"motion.updateEase": easing,
 };

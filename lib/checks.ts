@@ -1,5 +1,19 @@
 import GLib from "gi://GLib";
 
+const EASINGS = [
+	"linear",
+	"ease",
+	"ease-in",
+	"ease-out",
+	"ease-in-out",
+	"step-start",
+	"step-end",
+];
+
+// values like cubic-bezier(0.7, 0, 0.3, 1)
+const CUBIC_BEZIER =
+	/^cubic-bezier\(\s*-?(?:\d*\.)?\d+(?:\s*,\s*-?(?:\d*\.)?\d+){3}\s*\)$/u;
+
 // null means valid, text says what the value should be
 export type Check = (value: unknown) => string | null;
 
@@ -30,4 +44,15 @@ export const positiveInt: Check = (value) => {
 	}
 
 	return "a whole number above 0";
+};
+
+export const easing: Check = (value) => {
+	if (
+		typeof value === "string" &&
+		(EASINGS.includes(value) || CUBIC_BEZIER.test(value))
+	) {
+		return null;
+	}
+
+	return "a css easing like ease-out or cubic-bezier(0.7, 0, 0.3, 1)";
 };

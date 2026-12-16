@@ -57,7 +57,9 @@ function SweepText({
 			>
 				<ToastText config={config} n={swept} />
 			</Gtk.Box>
-			<Gtk.Box canTarget={false} class="toast-sweep" slot="overlay" />
+			{config.motion.update === "sweep" && (
+				<Gtk.Box canTarget={false} class="toast-sweep" slot="overlay" />
+			)}
 		</Gtk.Overlay>
 	);
 }

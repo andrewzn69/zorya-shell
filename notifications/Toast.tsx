@@ -14,7 +14,7 @@ import { ToastHeader } from "@notifications/header/ToastHeader";
 import { ProgressMeter } from "@notifications/progress/ProgressMeter";
 import { progressValue } from "@notifications/progress/progress";
 import { type Accessor, computed, createState, With } from "gnim";
-import type { NotifActions, NotifConfig } from "./config";
+import type { NotifActions, NotifConfig, Update } from "./config";
 
 const { VERTICAL } = Gtk.Orientation;
 
@@ -46,10 +46,11 @@ function actionAlign(n: Notifd.Notification, actions: NotifActions) {
 }
 
 function sweptNotification(
+	update: Update,
 	previous: Notifd.Notification | undefined,
 	next: Notifd.Notification,
 ) {
-	if (previous === undefined || !next.resident) {
+	if (update === "none" || previous === undefined || !next.resident) {
 		return null;
 	}
 
@@ -138,8 +139,9 @@ export function Toast({
 	const clicked = createClicked();
 	const shown = computed<Shown>((previous) => {
 		const current = n();
+		const swept = sweptNotification(config.motion.update, previous?.n, current);
 
-		return { n: current, swept: sweptNotification(previous?.n, current) };
+		return { n: current, swept };
 	});
 
 	return (

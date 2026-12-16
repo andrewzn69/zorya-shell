@@ -4,6 +4,7 @@ import type { WidgetStyle, WidgetsConfig } from "@bar/types";
 import type { Registry } from "@bar/widgets/registry";
 import type { Config } from "@lib/config";
 import type { Theme, ThemeColors } from "@lib/theme";
+import { parseDuration } from "@lib/units";
 import type { NotifConfig, NotifShadow } from "@notifications/config";
 
 interface StyleGroups {
@@ -14,6 +15,9 @@ interface StyleGroups {
 }
 
 const px = (v: number) => `${v}px`;
+
+// css durations take only s and ms
+const ms = (duration: string) => `${parseDuration(duration)}ms`;
 
 function mapValues<T>(
 	record: Record<string, T>,
@@ -95,6 +99,8 @@ function notificationsMap(theme: Theme, notifications: NotifConfig): string {
 		notifications.fonts;
 	// alignment is applied in widgets, not in stylesheet
 	const { align, alignResident, ...buttons } = notifications.actions;
+	const { enterTime, updateTime, slideDistance, ...motion } =
+		notifications.motion;
 	const groups = styleGroups({
 		colors: { ...theme.colors, ...notifications.colors },
 		fonts: { ...theme.fonts, ...sizes },
@@ -114,6 +120,12 @@ function notificationsMap(theme: Theme, notifications: NotifConfig): string {
 		icon: sassMap(mapValues({ ...notifications.icon }, px)),
 		image: sassMap(mapValues({ ...notifications.image }, px)),
 		actions: sassMap(mapValues(buttons, px)),
+		motion: sassMap({
+			...motion,
+			enterTime: ms(enterTime),
+			updateTime: ms(updateTime),
+			slideDistance: px(slideDistance),
+		}),
 	});
 }
 

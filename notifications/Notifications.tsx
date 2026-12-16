@@ -3,6 +3,7 @@ import Notifd from "gi://AstalNotifd";
 import type Gdk from "gi://Gdk?version=4.0";
 import Gtk from "gi://Gtk?version=4.0";
 import { app } from "@lib/app";
+import { parseDuration } from "@lib/units";
 import {
 	type Accessor,
 	createState,
@@ -10,14 +11,14 @@ import {
 	type GnimNode,
 	onCleanup,
 } from "gnim";
-import type { Corner, NotifConfig } from "./config";
+import type { Corner, Enter, NotifConfig, NotifMotion } from "./config";
 import { Toast } from "./Toast";
 
 const notifd = Notifd.get_default();
 
 const { VERTICAL } = Gtk.Orientation;
 const { START, END } = Gtk.Align;
-const { SLIDE_LEFT, SLIDE_RIGHT } = Gtk.RevealerTransitionType;
+const { SLIDE_LEFT, SLIDE_RIGHT, NONE } = Gtk.RevealerTransitionType;
 const { TOP, BOTTOM, LEFT, RIGHT } = Astal.WindowAnchor;
 
 interface CornerLayout {
@@ -33,8 +34,6 @@ const CORNER: Record<Corner, CornerLayout> = {
 	"bottom-right": { anchor: BOTTOM | RIGHT, valign: END, halign: END },
 };
 
-const WIPE_MS = 300;
-
 // stays in list while its app replaces notification
 interface ToastEntry {
 	id: number;
@@ -48,8 +47,13 @@ function createEntry(n: Notifd.Notification): ToastEntry {
 	return { id: n.id, n: current, replace: setCurrent };
 }
 
-// child stays pinned to screen edge while revealer grows away from it
-function wipeTransition(halign: Gtk.Align) {
+function enterTransition(halign: Gtk.Align, enter: Enter) {
+	// slide runs as css animation instead
+	if (enter !== "wipe") {
+		return NONE;
+	}
+
+	// child stays pinned to screen edge while revealer grows away from it
 	if (halign === END) {
 		return SLIDE_RIGHT;
 	}
@@ -57,22 +61,34 @@ function wipeTransition(halign: Gtk.Align) {
 	return SLIDE_LEFT;
 }
 
-function WipeIn({
+// slide starts at screen edge that toasts sit on
+function edgeClass(halign: Gtk.Align) {
+	if (halign === END) {
+		return "from-right";
+	}
+
+	return "from-left";
+}
+
+function ToastEnter({
 	halign,
+	motion,
 	children,
 }: {
 	halign: Gtk.Align;
+	motion: NotifMotion;
 	children: GnimNode;
 }) {
 	// revealing before map would skip animation
 	return (
 		<Gtk.Revealer
+			class={`toast-enter ${edgeClass(halign)}`}
 			halign={halign}
 			onMap={(self) => {
 				self.revealChild = true;
 			}}
-			transitionDuration={WIPE_MS}
-			transitionType={wipeTransition(halign)}
+			transitionDuration={Math.round(parseDuration(motion.enterTime))}
+			transitionType={enterTransition(halign, motion.enter)}
 		>
 			{children}
 		</Gtk.Revealer>
@@ -168,13 +184,16 @@ export function Notifications({
 			>
 				<For each={toasts}>
 					{(entry: ToastEntry) => (
-						<WipeIn halign={CORNER[config.corner].halign}>
+						<ToastEnter
+							halign={CORNER[config.corner].halign}
+							motion={config.motion}
+						>
 							<Toast
 								config={config}
 								dismiss={() => dismiss(entry)}
 								n={entry.n}
 							/>
-						</WipeIn>
+						</ToastEnter>
 					)}
 				</For>
 			</Gtk.Box>
