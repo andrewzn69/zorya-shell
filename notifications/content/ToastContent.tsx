@@ -6,6 +6,21 @@ import { bodyMarkup } from "./markup";
 
 const { VERTICAL } = Gtk.Orientation;
 
+function openLink(uri: string) {
+	const launcher = new Gtk.UriLauncher({ uri });
+
+	// exporting a layer shell window as parent is a protocol error
+	launcher.launch(null, null, (_, result) => {
+		try {
+			launcher.launch_finish(result);
+		} catch (error) {
+			console.warn(`zorya: cannot open ${uri}:`, error);
+		}
+	});
+
+	return true;
+}
+
 function ToastText({
 	n,
 	config,
@@ -29,6 +44,7 @@ function ToastText({
 					class="toast-body"
 					label={body}
 					maxWidthChars={config.maxChars}
+					onActivateLink={(_, uri) => openLink(uri)}
 					useMarkup={true}
 					wrap={true}
 					xalign={0}

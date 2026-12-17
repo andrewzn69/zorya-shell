@@ -6,24 +6,39 @@ import { notificationImage } from "./image";
 
 const ICON_SCALE = 0.55;
 
+// keeps picture's shape so nothing gets cut off or stretched
+function fittedSize(texture: Gdk.Texture, config: NotifImage) {
+	const scale = Math.min(
+		config.width / texture.width,
+		config.height / texture.height,
+	);
+
+	return {
+		width: Math.round(texture.width * scale),
+		height: Math.round(texture.height * scale),
+	};
+}
+
 // picture isn't measured as an overlay child and can't stretch toast
 function Thumbnail({
-	paintable,
+	texture,
 	config,
 }: {
-	paintable: Gdk.Paintable;
+	texture: Gdk.Texture;
 	config: NotifImage;
 }) {
+	const { width, height } = fittedSize(texture, config);
+
 	return (
 		<Gtk.Overlay
 			class="toast-image"
 			overflow={Gtk.Overflow.HIDDEN}
 			valign={Gtk.Align.START}
 		>
-			<Gtk.Box heightRequest={config.height} widthRequest={config.width} />
+			<Gtk.Box heightRequest={height} widthRequest={width} />
 			<Gtk.Picture
 				contentFit={Gtk.ContentFit.COVER}
-				paintable={paintable}
+				paintable={texture}
 				slot="overlay"
 			/>
 		</Gtk.Overlay>
@@ -69,5 +84,5 @@ export function ToastImage({
 		return <IconTile config={config} icon={image} />;
 	}
 
-	return <Thumbnail config={config} paintable={image} />;
+	return <Thumbnail config={config} texture={image} />;
 }
