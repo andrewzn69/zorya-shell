@@ -13,7 +13,7 @@ $meter-height: 6px;
 		min-width: 0;
 		min-height: $meter-height;
 		border: none;
-		border-radius: $meter-height * 0.5;
+		border-radius: values.$radius;
 	}
 
 	trough {
