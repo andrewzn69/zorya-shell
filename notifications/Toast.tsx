@@ -65,6 +65,7 @@ function ToastCard({
 	n,
 	swept,
 	dismiss,
+	expire,
 	config,
 	hovered,
 	clicked,
@@ -72,6 +73,7 @@ function ToastCard({
 	n: Notifd.Notification;
 	swept: Notifd.Notification | null;
 	dismiss: () => void;
+	expire: () => void;
 	config: NotifConfig;
 	hovered: Accessor<boolean>;
 	clicked: Clicked;
@@ -79,7 +81,7 @@ function ToastCard({
 	const countdown = createCountdown(
 		toastTimeout(n, config.timeouts),
 		hovered,
-		dismiss,
+		expire,
 	);
 	const paused = computed(() => hovered() && countdown.running());
 	const progress = progressValue(n);
@@ -129,10 +131,12 @@ function ToastCard({
 export function Toast({
 	n,
 	dismiss,
+	expire,
 	config,
 }: {
 	n: Accessor<Notifd.Notification>;
 	dismiss: () => void;
+	expire: () => void;
 	config: NotifConfig;
 }) {
 	const [hovered, setHovered] = createState(false);
@@ -155,6 +159,7 @@ export function Toast({
 						clicked={clicked}
 						config={config}
 						dismiss={dismiss}
+						expire={expire}
 						hovered={hovered}
 						n={current.n}
 						swept={current.swept}

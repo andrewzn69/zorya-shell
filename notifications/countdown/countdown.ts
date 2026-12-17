@@ -12,7 +12,7 @@ export interface Countdown {
 	// share of time left
 	left: Accessor<number>;
 	running: Accessor<boolean>;
-	restart: (ms: number) => void;
+	restart: (ms: number, onDone: () => void) => void;
 	reset: () => void;
 }
 
@@ -20,13 +20,14 @@ export interface Countdown {
 export function createCountdown(
 	startMs: number | null,
 	paused: Accessor<boolean>,
-	onDone: () => void,
+	onTimeout: () => void,
 ): Countdown {
 	const [left, setLeft] = createState(1);
 	const [running, setRunning] = createState(false);
 	let total = 0;
 	let remaining = 0;
 	let last = 0;
+	let done = onTimeout;
 	let timer: ReturnType<typeof setInterval> | null = null;
 
 	const clear = () => {
@@ -49,12 +50,13 @@ export function createCountdown(
 		if (remaining <= 0) {
 			clear();
 			setRunning(false);
-			onDone();
+			done();
 		}
 	};
 
-	const restart = (ms: number) => {
+	const restart = (ms: number, onDone: () => void) => {
 		clear();
+		done = onDone;
 		total = ms;
 		remaining = ms;
 		last = nowMs();
@@ -65,7 +67,7 @@ export function createCountdown(
 
 	const reset = () => {
 		if (startMs !== null) {
-			restart(startMs);
+			restart(startMs, onTimeout);
 		}
 	};
 

@@ -106,6 +106,11 @@ function createToastList(maxVisible: number) {
 		entry.n.peek().dismiss();
 	};
 
+	const expire = (entry: ToastEntry) => {
+		setEntries((es) => es.filter((x) => x !== entry));
+		entry.n.peek().expire();
+	};
+
 	const show = (n: Notifd.Notification) => {
 		const shown = [...entries.peek(), createEntry(n)];
 		setEntries(shown.slice(-maxVisible));
@@ -143,7 +148,7 @@ function createToastList(maxVisible: number) {
 		notifd.disconnect(resolvedHandler);
 	});
 
-	return { entries, dismiss };
+	return { entries, dismiss, expire };
 }
 
 export function Notifications({
@@ -153,7 +158,7 @@ export function Notifications({
 	config: NotifConfig;
 	monitor: Gdk.Monitor;
 }) {
-	const { entries, dismiss } = createToastList(config.maxVisible);
+	const { entries, dismiss, expire } = createToastList(config.maxVisible);
 
 	// newest toast sits farthest from corner
 	const fromBottom = CORNER[config.corner].valign === END;
@@ -191,6 +196,7 @@ export function Notifications({
 							<Toast
 								config={config}
 								dismiss={() => dismiss(entry)}
+								expire={() => expire(entry)}
 								n={entry.n}
 							/>
 						</ToastEnter>

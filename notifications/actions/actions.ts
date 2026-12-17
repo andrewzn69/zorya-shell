@@ -75,7 +75,7 @@ export function createActions(
 
 		// result line closes toast even when it had no countdown before
 		setResult(action.label);
-		countdown.restart(RESULT_MS);
+		countdown.restart(RESULT_MS, dismiss);
 	};
 
 	return { buttons, result, clickBody, act };
