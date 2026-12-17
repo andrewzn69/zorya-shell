@@ -2,6 +2,7 @@ import type Notifd from "gi://AstalNotifd";
 import Gtk from "gi://Gtk?version=4.0";
 import type { NotifConfig } from "@notifications/config";
 import { ToastImage } from "@notifications/image/ToastImage";
+import { bodyMarkup } from "./markup";
 
 const { VERTICAL } = Gtk.Orientation;
 
@@ -12,7 +13,7 @@ function ToastText({
 	n: Notifd.Notification;
 	config: NotifConfig;
 }) {
-	const body = n.body.trim();
+	const body = bodyMarkup(n.body.trim());
 
 	return (
 		<Gtk.Box hexpand={true} orientation={VERTICAL}>
