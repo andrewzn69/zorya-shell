@@ -1,0 +1,32 @@
+@use "notifications/values";
+
+$meter-height: 6px;
+
+.toast-progress {
+	padding: values.$padding values.$padding 0;
+}
+
+.toast-meter {
+	&,
+	trough,
+	progress {
+		min-width: 0;
+		min-height: $meter-height;
+		border: none;
+		border-radius: $meter-height * 0.5;
+	}
+
+	trough {
+		background-color: values.notification(colors, muted);
+	}
+
+	progress {
+		background-color: values.$primary;
+	}
+}
+
+.toast-progress-label {
+	margin-top: values.$padding * 0.5;
+	font-size: values.notification(fonts, sizeBody);
+	color: rgba(values.$text, 0.5);
+}

@@ -1,0 +1,122 @@
+@use "notifications/values";
+
+$update: values.notification(motion, update);
+$time: values.notification(motion, updateTime);
+$ease: values.notification(motion, updateEase);
+$sweep-covered: 42%;
+$sweep-held: 52%;
+$fade-out: 40%;
+
+@if $update == sweep {
+	.toast-sweep {
+		background-color: values.notification(colors, sweep, values.$primary);
+		transform: scaleX(0);
+		animation: sweep $time $ease;
+	}
+
+	.toast-old-text {
+		opacity: 0;
+		animation: hide-old-text $time;
+	}
+
+	.toast-new-text {
+		animation: show-next-text $time;
+	}
+
+	@keyframes sweep {
+		from {
+			transform: scaleX(0);
+			transform-origin: left;
+		}
+
+		#{$sweep-covered} {
+			transform: scaleX(1);
+			transform-origin: left;
+		}
+
+		#{$sweep-held} {
+			transform: scaleX(1);
+			transform-origin: right;
+		}
+
+		to {
+			transform: scaleX(0);
+			transform-origin: right;
+		}
+	}
+
+	@keyframes hide-old-text {
+		from {
+			opacity: 1;
+		}
+
+		#{$sweep-covered} {
+			opacity: 1;
+		}
+
+		#{$sweep-held} {
+			opacity: 0;
+		}
+
+		to {
+			opacity: 0;
+		}
+	}
+
+	@keyframes show-next-text {
+		from {
+			opacity: 0;
+		}
+
+		#{$sweep-covered} {
+			opacity: 0;
+		}
+
+		#{$sweep-held} {
+			opacity: 1;
+		}
+
+		to {
+			opacity: 1;
+		}
+	}
+}
+
+@if $update == fade {
+	.toast-old-text {
+		opacity: 0;
+		animation: fade-old-text $time $ease;
+	}
+
+	.toast-new-text {
+		animation: fade-new-text $time $ease;
+	}
+
+	@keyframes fade-old-text {
+		from {
+			opacity: 1;
+		}
+
+		#{$fade-out} {
+			opacity: 0;
+		}
+
+		to {
+			opacity: 0;
+		}
+	}
+
+	@keyframes fade-new-text {
+		from {
+			opacity: 0;
+		}
+
+		#{$fade-out} {
+			opacity: 0;
+		}
+
+		to {
+			opacity: 1;
+		}
+	}
+}

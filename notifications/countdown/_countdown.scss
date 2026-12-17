@@ -1,0 +1,20 @@
+@use "notifications/values";
+
+.toast-timer {
+	&,
+	trough,
+	progress {
+		min-width: 0;
+		min-height: 2px;
+		border: none;
+		border-radius: 0;
+	}
+
+	trough {
+		background-color: values.notification(colors, muted);
+	}
+
+	progress {
+		background-color: values.notification(colors, timer, values.$primary);
+	}
+}

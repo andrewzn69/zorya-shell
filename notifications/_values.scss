@@ -1,0 +1,26 @@
+@use "sass:map";
+@use "lib/variables" as *;
+
+@function notification($group, $key, $fallback: null) {
+	@if map.has-key($notifications, $group, $key) {
+		@return map.get($notifications, $group, $key);
+	}
+	@if not $fallback {
+		@error "no #{$group} #{$key} in style for notifications";
+	}
+	@return $fallback;
+}
+
+// unset key without fallback gives null, and sass writes no rule for it
+@function urgency($urgency, $group, $key, $fallback: null) {
+	@if map.has-key($notifications, urgency, $urgency, $group, $key) {
+		@return map.get($notifications, urgency, $urgency, $group, $key);
+	}
+	@return $fallback;
+}
+
+$text: notification(colors, text);
+$primary: notification(colors, primary);
+$background: notification(colors, background);
+$padding: notification(spacing, padding);
+$radius: notification(border, radius);

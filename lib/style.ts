@@ -3,9 +3,25 @@ import GLib from "gi://GLib";
 import type { WidgetStyle, WidgetsConfig } from "@bar/types";
 import type { Registry } from "@bar/widgets/registry";
 import type { Config } from "@lib/config";
-import type { Theme } from "@lib/theme";
+import type { Theme, ThemeColors } from "@lib/theme";
+import { parseDuration } from "@lib/units";
+import type {
+	NotifConfig,
+	NotifShadow,
+	NotifUrgency,
+} from "@notifications/config";
+
+interface StyleGroups {
+	colors: ThemeColors;
+	fonts: Record<string, string | number>;
+	spacing: Record<string, number>;
+	border: Record<string, number>;
+}
 
 const px = (v: number) => `${v}px`;
+
+// css durations take only s and ms
+const ms = (duration: string) => `${parseDuration(duration)}ms`;
 
 function mapValues<T>(
 	record: Record<string, T>,
@@ -30,21 +46,33 @@ function fontValue(value: string | number): string {
 	return `"${value}"`;
 }
 
+function styleGroups({
+	colors,
+	fonts,
+	spacing,
+	border,
+}: StyleGroups): Record<string, string> {
+	return {
+		colors: sassMap({ ...colors, icon: colors.icon ?? colors.primary }),
+		fonts: sassMap(mapValues(fonts, fontValue)),
+		spacing: sassMap(mapValues(spacing, px)),
+		border: sassMap(mapValues(border, px)),
+	};
+}
+
 function widgetEntry(
 	theme: Theme,
 	shared: WidgetStyle,
 	own: WidgetStyle,
 ): string {
-	const colors = { ...theme.colors, ...shared.colors, ...own.colors };
-	const fonts = { ...theme.fonts, ...shared.fonts, ...own.fonts };
-	const spacing = { ...theme.spacing, ...shared.spacing, ...own.spacing };
-	const border = { ...theme.border, ...shared.border, ...own.border };
-	return sassMap({
-		colors: sassMap({ ...colors, icon: colors.icon ?? colors.primary }),
-		fonts: sassMap(mapValues(fonts, fontValue)),
-		spacing: sassMap(mapValues(spacing, px)),
-		border: sassMap(mapValues(border, px)),
-	});
+	return sassMap(
+		styleGroups({
+			colors: { ...theme.colors, ...shared.colors, ...own.colors },
+			fonts: { ...theme.fonts, ...shared.fonts, ...own.fonts },
+			spacing: { ...theme.spacing, ...shared.spacing, ...own.spacing },
+			border: { ...theme.border, ...shared.border, ...own.border },
+		}),
+	);
 }
 
 function widgetsMap(
@@ -61,33 +89,81 @@ function widgetsMap(
 	return sassMap(entries);
 }
 
+function shadowMap({ color, ...offsets }: Partial<NotifShadow>): string {
+	const values = mapValues(offsets, px);
+	// unset color falls back in stylesheet
+	if (color !== undefined) {
+		values.color = color;
+	}
+	return sassMap(values);
+}
+
+function urgencyMap({ colors, fonts, shadow }: NotifUrgency): string {
+	const { weightSummary, ...sizes } = fonts;
+	const weights: Record<string, string> = {};
+	if (weightSummary !== undefined) {
+		weights.summary = String(weightSummary);
+	}
+	return sassMap({
+		colors: sassMap({ ...colors }),
+		fonts: sassMap(mapValues(sizes, px)),
+		weights: sassMap(weights),
+		shadow: shadowMap(shadow),
+	});
+}
+
+function notificationsMap(theme: Theme, notifications: NotifConfig): string {
+	const { weightApp, weightSummary, weightBody, weightAction, ...sizes } =
+		notifications.fonts;
+	// alignment is applied in widgets, not in stylesheet
+	const { align, alignResident, ...buttons } = notifications.actions;
+	const { enterTime, updateTime, slideDistance, ...motion } =
+		notifications.motion;
+	const groups = styleGroups({
+		colors: { ...theme.colors, ...notifications.colors },
+		fonts: { ...theme.fonts, ...sizes },
+		spacing: { ...theme.spacing, ...notifications.spacing },
+		border: { ...theme.border, ...notifications.border },
+	});
+	return sassMap({
+		...groups,
+		// weights take no unit, unlike font sizes
+		weights: sassMap({
+			app: String(weightApp),
+			summary: String(weightSummary),
+			body: String(weightBody),
+			action: String(weightAction),
+		}),
+		shadow: shadowMap(notifications.shadow),
+		icon: sassMap(mapValues({ ...notifications.icon }, px)),
+		image: sassMap(mapValues({ ...notifications.image }, px)),
+		actions: sassMap(mapValues(buttons, px)),
+		motion: sassMap({
+			...motion,
+			enterTime: ms(enterTime),
+			updateTime: ms(updateTime),
+			slideDistance: px(slideDistance),
+		}),
+		urgency: sassMap({
+			low: urgencyMap(notifications.urgency.low),
+			critical: urgencyMap(notifications.urgency.critical),
+		}),
+	});
+}
+
 function sassVariables(
 	config: Config,
 	registry: Registry,
 ): Record<string, string> {
 	const { theme, bar, widgets, notifications } = config;
 	const barColors = { ...theme.colors, ...bar.colors };
-	const notifColors = { ...theme.colors, ...notifications.colors };
-	const notifSpacing = { ...theme.spacing, ...notifications.spacing };
-	const notifBorder = { ...theme.border, ...notifications.border };
 	return {
 		"$bar-window-bg": barColors.background,
 		"$bar-window-border": barColors.border,
 		"$bar-window-border-width": px(bar.border.width),
 		"$bar-window-padding": px(bar.spacing.padding),
 		$widgets: widgetsMap(theme, widgets, registry),
-		"$notif-bg": notifColors.background,
-		"$notif-border": notifColors.border,
-		"$notif-fg": notifColors.text,
-		"$notif-critical": notifColors.primary,
-		"$notif-font-size-app": px(notifications.fonts.sizeApp),
-		"$notif-font-size-summary": px(notifications.fonts.sizeSummary),
-		"$notif-font-size-body": px(notifications.fonts.sizeBody),
-		"$notif-margin": px(notifSpacing.margin),
-		"$notif-padding": px(notifSpacing.padding),
-		"$notif-border-width": px(notifBorder.width),
-		"$notif-radius": px(notifBorder.radius),
-		"$notif-width": px(notifications.width),
+		$notifications: notificationsMap(theme, notifications),
 	};
 }
 
