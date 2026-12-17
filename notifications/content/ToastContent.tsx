@@ -12,6 +12,8 @@ function ToastText({
 	n: Notifd.Notification;
 	config: NotifConfig;
 }) {
+	const body = n.body.trim();
+
 	return (
 		<Gtk.Box hexpand={true} orientation={VERTICAL}>
 			<Gtk.Label
@@ -21,10 +23,10 @@ function ToastText({
 				wrap={true}
 				xalign={0}
 			/>
-			{Boolean(n.body) && (
+			{Boolean(body) && (
 				<Gtk.Label
 					class="toast-body"
-					label={n.body}
+					label={body}
 					maxWidthChars={config.maxChars}
 					useMarkup={true}
 					wrap={true}
