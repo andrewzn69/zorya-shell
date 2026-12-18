@@ -1,8 +1,8 @@
-@use "bar/widgets" as *;
+@use "bar/widgets";
 
 window.Bar {
 	.clock-container {
-		@include widget-box(clock);
-		@include widget-icon-label(clock);
+		@include widgets.widget-box(clock);
+		@include widgets.widget-icon-label(clock);
 	}
 }

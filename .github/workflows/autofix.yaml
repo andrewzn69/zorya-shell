@@ -6,10 +6,6 @@ on:
   pull_request:
     branches:
       - master
-    paths:
-      - pnpm-lock.yaml
-      # pnpm and fetchPnpmDeps come from nixpkgs pinned in flake.lock
-      - flake.lock
 
 permissions: {}
 
@@ -18,12 +14,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  pnpm-deps-hash:
-    name: Update pnpmDeps hash
-    # fork prs can pick any branch name
-    if: >-
-      github.event.pull_request.head.repo.full_name == github.repository
-      && startsWith(github.head_ref, 'renovate/')
+  autofix:
+    name: Apply fixes
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -41,7 +33,16 @@ jobs:
           set_as_trusted_user: false
 
       - name: Update pnpmDeps hash
+        # fork prs can pick any branch name
+        if: >-
+          github.event.pull_request.head.repo.full_name == github.repository
+          && startsWith(github.head_ref, 'renovate/')
         run: nix run --inputs-from . nixpkgs#nix-update -- --flake --version=skip default
 
+      - name: Run Biome
+        run: nix run --inputs-from . nixpkgs#biome -- check --write --reporter=github .
+
       - name: Commit changes to PR
+        # biome still writes safe fixes when it fails
+        if: ${{ !cancelled() }}
         uses: autofix-ci/action@c5b2d67aa2274e7b5a18224e8171550871fc7e4a # v1.3.4

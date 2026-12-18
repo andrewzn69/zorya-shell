@@ -1,12 +1,12 @@
-@use "bar/widgets" as *;
+@use "bar/widgets";
 
-$text: widget(player, colors, text);
+$text: widgets.widget(player, colors, text);
 $dim: color-mix(in srgb, $text 67%, transparent);
 $dimmer: color-mix(in srgb, $text 45%, transparent);
 $dimmer-opaque: color-mix(
 	in srgb,
 	$text 45%,
-	widget(player, colors, background)
+	widgets.widget(player, colors, background)
 );
 
 $wipe-cover: 0.336s;
@@ -52,12 +52,12 @@ $wipe-easing: cubic-bezier(0.7, 0, 0.3, 1);
 
 window.Bar {
 	.player-container {
-		@include widget-box(player);
-		@include widget-icon-label(player);
+		@include widgets.widget-box(player);
+		@include widgets.widget-icon-label(player);
 	}
 
 	.player-artist {
-		margin-left: widget(player, spacing, gap);
+		margin-left: widgets.widget(player, spacing, gap);
 		font-weight: normal;
 		color: $dim;
 	}
@@ -66,7 +66,7 @@ window.Bar {
 		background-image: linear-gradient(
 			to right,
 			transparent 82%,
-			widget(player, colors, background)
+			widgets.widget(player, colors, background)
 		);
 	}
 
@@ -80,7 +80,7 @@ window.Bar {
 
 	.player-wipe {
 		margin: 1px 0;
-		background-color: widget(player, colors, primary);
+		background-color: widgets.widget(player, colors, primary);
 		transform: scaleX(0);
 
 		&.wipe-a {
@@ -93,23 +93,24 @@ window.Bar {
 	}
 
 	.player-progress {
-		margin: 0 widget(player, spacing, margin) widget(player, spacing, margin);
+		margin: 0 widgets.widget(player, spacing, margin)
+			widgets.widget(player, spacing, margin);
 
 		&,
 		trough,
 		progress {
 			min-width: 0;
-			min-height: widget(player, border, width);
+			min-height: widgets.widget(player, border, width);
 			border: none;
 			border-radius: 0;
 		}
 
 		trough {
-			background-color: widget(player, colors, border);
+			background-color: widgets.widget(player, colors, border);
 		}
 
 		progress {
-			background-color: widget(player, colors, primary);
+			background-color: widgets.widget(player, colors, primary);
 		}
 	}
 
