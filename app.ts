@@ -1,5 +1,5 @@
 import Gdk from "gi://Gdk?version=4.0";
-import GLib from 'gi://GLib';
+import GLib from "gi://GLib";
 import Gtk from "gi://Gtk?version=4.0";
 import { Bar } from "@bar/Bar";
 import { registry } from "@bar/widgets/registry";
