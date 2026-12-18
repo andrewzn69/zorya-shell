@@ -39,6 +39,15 @@ jobs:
           && startsWith(github.head_ref, 'renovate/')
         run: nix run --inputs-from . nixpkgs#nix-update -- --flake --version=skip default
 
+      # biome version from $schema, not from nixpkgs
+      - name: Migrate biome config
+        if: >-
+          github.event.pull_request.head.repo.full_name == github.repository
+          && startsWith(github.head_ref, 'renovate/')
+        run: |
+          version=$(grep -oP 'biomejs\.dev/schemas/\K[0-9][0-9A-Za-z.-]*(?=/schema\.json)' biome.jsonc)
+          nix shell --inputs-from . nixpkgs#nodejs --command npx --yes "@biomejs/biome@$version" migrate --write
+
       - name: Run Biome
         run: nix run --inputs-from . nixpkgs#biome -- check --write --reporter=github .
 
