@@ -11,6 +11,65 @@ import type {
 	NotifUrgency,
 } from "@notifications/config";
 
+// sass reads text as a color only while it's unquoted
+const COLOR_TABLE = "colors";
+
+// css strings can't hold these raw, hex escapes end at their space
+const ESCAPES: Record<string, string> = {
+	'"': '\\"',
+	"\\": "\\\\",
+	"\n": "\\a ",
+	"\r": "\\d ",
+	"\f": "\\c ",
+	"#": "\\#",
+};
+
+const ESCAPED = /["\\\n\r\f#]/gu;
+
+// toml dates are objects too but convert as text
+function isTable(value: unknown): value is Record<string, unknown> {
+	return (
+		typeof value === "object" &&
+		value !== null &&
+		!Array.isArray(value) &&
+		!(value instanceof Date)
+	);
+}
+
+function quote(text: string): string {
+	return `"${text.replace(ESCAPED, (char) => ESCAPES[char])}"`;
+}
+
+function tableToSass(
+	table: Record<string, unknown>,
+	isColorTable = false,
+): string {
+	const pairs = Object.entries(table).map(
+		([key, value]) => `${quote(key)}: ${toSass(value, key, isColorTable)}`,
+	);
+
+	return `(${pairs.join(", ")})`;
+}
+
+// key tells a colors table apart from other tables
+function toSass(value: unknown, key: string, isColor: boolean): string {
+	if (isTable(value)) {
+		return tableToSass(value, key === COLOR_TABLE);
+	}
+
+	if (Array.isArray(value)) {
+		const items = value.map((item) => toSass(item, key, isColor));
+		return `[${items.join(", ")}]`;
+	}
+
+	if (typeof value === "number" || typeof value === "boolean") {
+		return String(value);
+	}
+
+	const text = String(value);
+	return isColor ? text : quote(text);
+}
+
 interface StyleGroups {
 	colors: ThemeColors;
 	fonts: Record<string, string | number>;
@@ -155,13 +214,9 @@ function sassVariables(
 	config: Config,
 	registry: Registry,
 ): Record<string, string> {
-	const { theme, bar, widgets, notifications } = config;
-	const barColors = { ...theme.colors, ...bar.colors };
+	const { theme, widgets, notifications } = config;
 	return {
-		"$bar-window-bg": barColors.background,
-		"$bar-window-border": barColors.border,
-		"$bar-window-border-width": px(bar.border.width),
-		"$bar-window-padding": px(bar.spacing.padding),
+		$config: tableToSass({ ...config }),
 		$widgets: widgetsMap(theme, widgets, registry),
 		$notifications: notificationsMap(theme, notifications),
 	};

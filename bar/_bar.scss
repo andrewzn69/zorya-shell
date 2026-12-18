@@ -1,7 +1,12 @@
+@use "sass:map";
+@use "lib/units" as *;
 @use "lib/variables" as *;
 
+$style: themed(bar);
+
 window.Bar {
-	padding: $bar-window-padding;
-	background-color: $bar-window-bg;
-	border: $bar-window-border-width solid $bar-window-border;
+	padding: px(map.get($style, spacing, padding));
+	background-color: map.get($style, colors, background);
+	border: px(map.get($style, border, width)) solid
+		map.get($style, colors, border);
 }

@@ -1,0 +1,15 @@
+@use "sass:math";
+
+// config sizes have no unit, stylesheet fallbacks may already have one
+@function px($value) {
+	// null keeps sass from writing a rule
+	@if $value == null {
+		@return null;
+	}
+
+	@if math.is-unitless($value) {
+		@return $value * 1px;
+	}
+
+	@return $value;
+}

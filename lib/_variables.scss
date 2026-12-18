@@ -1,7 +1,11 @@
+@use "sass:map";
+
 // lib/style.ts sets these from config when zorya starts
-$bar-window-bg: null !default;
-$bar-window-border: null !default;
-$bar-window-border-width: null !default;
-$bar-window-padding: null !default;
+$config: null !default;
 $widgets: null !default;
 $notifications: null !default;
+
+// block's own values override theme's
+@function themed($keys...) {
+	@return map.deep-merge(map.get($config, theme), map.get($config, $keys...));
+}
