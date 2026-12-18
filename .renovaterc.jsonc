@@ -1,0 +1,23 @@
+{
+	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
+	"extends": ["config:best-practices"],
+	"assignees": ["andrewzn69"],
+	// release notes expanded and config description left out
+	"prBodyTemplate": "{{{header}}}{{{table}}}{{{warnings}}}{{{notes}}}{{{replace '<details>' '<details open>' changelogs}}}{{{controls}}}{{{footer}}}",
+	// autofix.ci commits pnpmDeps hash on top of renovate's prs
+	// regex, because brackets in a plain string are glob syntax
+	"gitIgnoredAuthors": [
+		"/^114827586\\+autofix-ci\\[bot\\]@users\\.noreply\\.github\\.com$/"
+	],
+	// lock file stays on pnpm major that flake.nix builds with
+	"constraints": { "pnpm": "^12" },
+	"nix": { "enabled": true },
+	"packageRules": [
+		{
+			"description": "Update flake.lock only in lock file maintenance PRs",
+			"matchManagers": ["nix"],
+			"matchUpdateTypes": ["digest"],
+			"enabled": false
+		}
+	]
+}

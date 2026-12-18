@@ -1,0 +1,47 @@
+---
+# yaml-language-server: $schema=https://www.schemastore.org/github-workflow.json
+name: autofix.ci
+
+on:
+  pull_request:
+    branches:
+      - master
+    paths:
+      - pnpm-lock.yaml
+      # pnpm and fetchPnpmDeps come from nixpkgs pinned in flake.lock
+      - flake.lock
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pnpm-deps-hash:
+    name: Update pnpmDeps hash
+    # fork prs can pick any branch name
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository
+      && startsWith(github.head_ref, 'renovate/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+        with:
+          enable_kvm: false
+          set_as_trusted_user: false
+
+      - name: Update pnpmDeps hash
+        run: nix run --inputs-from . nixpkgs#nix-update -- --flake --version=skip default
+
+      - name: Commit changes to PR
+        uses: autofix-ci/action@c5b2d67aa2274e7b5a18224e8171550871fc7e4a # v1.3.4
