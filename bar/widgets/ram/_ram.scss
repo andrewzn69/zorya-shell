@@ -1,8 +1,8 @@
-@use "bar/widgets" as *;
+@use "bar/widgets";
 
 window.Bar {
 	.ram-container {
-		@include widget-box(ram);
-		@include widget-icon-label(ram);
+		@include widgets.widget-box(ram);
+		@include widgets.widget-icon-label(ram);
 	}
 }
