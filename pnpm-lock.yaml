@@ -10,10 +10,10 @@ importers:
     dependencies:
       '@gnim-js/gtk4':
         specifier: ^2.0.0
-        version: 2.0.0(gnim@2.0.0)
+        version: 2.0.0(gnim@2.1.1)
       gnim:
         specifier: ^2.0.0
-        version: 2.0.0
+        version: 2.1.1
       smol-toml:
         specifier: ^1.9.1
         version: 1.9.1
@@ -33,13 +33,13 @@ packages:
   '@formatjs/icu-skeleton-parser@2.1.11':
     resolution: {integrity: sha512-j8cUmOJzVgkHuS0QiQ6ga76UIoLOFSAMWhs7aZJztH3aAdCOAE6vpC8KVvFB4cU10ON0y2/5oOVmPJ43s2lTwA==}
 
-  '@gnim-js/darwin-arm64@2.0.0':
-    resolution: {integrity: sha512-m/rHLhSfMl4z/00FecTdmr0lGhqAdSPs4ZZgNNi2903KWME8icSnabLjqCpDhZXqhGYRG45897k6P99jyeTA1Q==}
+  '@gnim-js/darwin-arm64@2.1.1':
+    resolution: {integrity: sha512-n46K/6y7DWqGkNmdf9an97qbS6GQBEKsWH6GyBgzn86sLBstXy8XQss4C1NWgMWrc9OY2E7F++z3tDlEXRGQjQ==}
     cpu: [arm64]
     os: [darwin]
 
-  '@gnim-js/darwin-x64@2.0.0':
-    resolution: {integrity: sha512-H5edLqrFzZfqoq2WWxSh0fJYlycWdgoS0g9PLUoaRYKv8cCAko1x0Ukne6mm4gNrJvDcEe/pP4ZGMV+fw9bb/g==}
+  '@gnim-js/darwin-x64@2.1.1':
+    resolution: {integrity: sha512-prs2rODJ6Mqy+uwwOJ5SKGv/3D9G8Go1eQJD3rZVNZKunuhYvZ6tXKj8x9gEfGkABZJqxXGCeTa/hzxpBbhKAA==}
     cpu: [x64]
     os: [darwin]
 
@@ -49,13 +49,13 @@ packages:
     peerDependencies:
       gnim: ^2.0.0
 
-  '@gnim-js/linux-arm64@2.0.0':
-    resolution: {integrity: sha512-CGEOuwQ9P0bW8x4dkFplGNVdQCIY9X88Q4QgMiVSp6qAhDV9y2/B6NY4WgzIVSsSebxMEFb/kZ1q/13vkDH7Bw==}
+  '@gnim-js/linux-arm64@2.1.1':
+    resolution: {integrity: sha512-zbtN9NYPzo+b35VKSn+21bgXycEv7NXLb/UQ1acq/cgiUAQyK2WFP4E/DaHNN0wey7Pq3a9kwF0f4M8o+TPFnA==}
     cpu: [arm64]
     os: [linux]
 
-  '@gnim-js/linux-x64@2.0.0':
-    resolution: {integrity: sha512-vjntP7yOV6VSoBCCCdTM1F0U0JwPvLuidtka2SVbZns260MjMJH5d1tHROoMOALjK/8PXqFB5fMEKDynbpP7bA==}
+  '@gnim-js/linux-x64@2.1.1':
+    resolution: {integrity: sha512-RtRmZs5FQNcaRzvbtRdik4YFtaWO9mXlvwG3dtzKgyhGZ1gNkgqq/kf3vY0uWTUcysWGptZgQxYRWYy8z4gelg==}
     cpu: [x64]
     os: [linux]
 
@@ -81,8 +81,8 @@ packages:
     resolution: {integrity: sha512-w68coPgTFGTQL94gtdcEn5pStLRCySYfa4ixIAjvGPBt5mAsLGc4idY61sWUiy8SO3EfZ10UPzAgcnSikzYh7g==}
     engines: {node: 18 || 20 || >=22}
 
-  gnim@2.0.0:
-    resolution: {integrity: sha512-LeerZ3DYkUB83ZCf88dXf+1ohWzX6dDwsaK53ABBbGSJYoMtIDpz7VIxLqwxUr5OikbUQ78Q/hee0uZNoDIKlw==}
+  gnim@2.1.1:
+    resolution: {integrity: sha512-GEQqRZuPpY4V6vu/UZKFBHnbXU9P9cWwy92+FDizcn6HTtlMwmj7SwJcfuboSmxkttInbwvJNLtpGhnFvvh5lQ==}
     engines: {gjs: '>=1.74.0'}
     hasBin: true
 
@@ -145,20 +145,20 @@ snapshots:
 
   '@formatjs/icu-skeleton-parser@2.1.11': {}
 
-  '@gnim-js/darwin-arm64@2.0.0':
+  '@gnim-js/darwin-arm64@2.1.1':
     optional: true
 
-  '@gnim-js/darwin-x64@2.0.0':
+  '@gnim-js/darwin-x64@2.1.1':
     optional: true
 
-  '@gnim-js/gtk4@2.0.0(gnim@2.0.0)':
+  '@gnim-js/gtk4@2.0.0(gnim@2.1.1)':
     dependencies:
-      gnim: 2.0.0
+      gnim: 2.1.1
 
-  '@gnim-js/linux-arm64@2.0.0':
+  '@gnim-js/linux-arm64@2.1.1':
     optional: true
 
-  '@gnim-js/linux-x64@2.0.0':
+  '@gnim-js/linux-x64@2.1.1':
     optional: true
 
   '@isaacs/nonrecursive-glob-match@1.1.0': {}
@@ -179,14 +179,14 @@ snapshots:
       minipass: 7.1.3
       path-scurry: 3.0.3
 
-  gnim@2.0.0:
+  gnim@2.1.1:
     dependencies:
       intl-messageformat: 11.2.15
     optionalDependencies:
-      '@gnim-js/darwin-arm64': 2.0.0
-      '@gnim-js/darwin-x64': 2.0.0
-      '@gnim-js/linux-arm64': 2.0.0
-      '@gnim-js/linux-x64': 2.0.0
+      '@gnim-js/darwin-arm64': 2.1.1
+      '@gnim-js/darwin-x64': 2.1.1
+      '@gnim-js/linux-arm64': 2.1.1
+      '@gnim-js/linux-x64': 2.1.1
 
   intl-messageformat@11.2.15:
     dependencies:
