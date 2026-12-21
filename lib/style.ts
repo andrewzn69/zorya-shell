@@ -65,7 +65,11 @@ function toSass(value: unknown, key: string, isColor: boolean): string {
 	}
 
 	const text = String(value);
-	return isColor ? text : quote(text);
+	if (isColor) {
+		return text;
+	}
+
+	return quote(text);
 }
 
 export function loadStyle(config: Config, registry: Registry): string {
