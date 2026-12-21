@@ -1,3 +1,4 @@
+@use "lib/units";
 @use "notifications/values";
 
 $app: values.notification(colors, app, rgba(values.$text, 0.5));
@@ -5,12 +6,12 @@ $app: values.notification(colors, app, rgba(values.$text, 0.5));
 .toast-header {
 	padding: values.$padding * 0.5;
 	padding-left: values.$padding;
-	border-bottom: values.notification(border, divider) solid
+	border-bottom: units.px(values.notification(border, divider)) solid
 		values.notification(colors, divider, rgba(values.$text, 0.08));
 }
 
 .toast-icon {
-	color: values.notification(colors, icon);
+	color: values.notification(colors, icon, values.$primary);
 }
 
 .toast-app-tile {
@@ -19,24 +20,24 @@ $app: values.notification(colors, app, rgba(values.$text, 0.5));
 		iconTile,
 		values.notification(colors, surface)
 	);
-	border-radius: values.notification(icon, radius);
+	border-radius: units.px(values.notification(icon, radius));
 }
 
 .toast-meta {
-	font-size: values.notification(fonts, sizeApp);
-	font-weight: values.notification(weights, app);
+	font-size: units.px(values.notification(fonts, sizeApp));
+	font-weight: values.notification(fonts, weightApp);
 	color: $app;
 }
 
 .toast-paused {
-	font-size: values.notification(fonts, sizeApp);
+	font-size: units.px(values.notification(fonts, sizeApp));
 	color: $app;
 }
 
 .toast-tag {
 	padding: 1px 6px;
-	font-size: values.notification(fonts, sizeApp);
-	font-weight: values.notification(weights, summary);
+	font-size: units.px(values.notification(fonts, sizeApp));
+	font-weight: values.notification(fonts, weightSummary);
 	color: values.$background;
 	background-color: values.$primary;
 	border-radius: values.$radius;

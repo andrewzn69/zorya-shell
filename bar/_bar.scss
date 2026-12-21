@@ -1,7 +1,11 @@
-@use "lib/variables" as *;
+@use "lib/units";
+@use "lib/variables";
+
+$style: variables.themed(bar);
 
 window.Bar {
-	padding: $bar-window-padding;
-	background-color: $bar-window-bg;
-	border: $bar-window-border-width solid $bar-window-border;
+	padding: units.px(variables.setting($style, spacing, padding));
+	background-color: variables.setting($style, colors, background);
+	border: units.px(variables.setting($style, border, width)) solid
+		variables.setting($style, colors, border);
 }

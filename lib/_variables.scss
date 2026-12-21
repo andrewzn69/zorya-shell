@@ -1,7 +1,32 @@
-// lib/style.ts sets these from config when zorya starts
-$bar-window-bg: null !default;
-$bar-window-border: null !default;
-$bar-window-border-width: null !default;
-$bar-window-padding: null !default;
-$widgets: null !default;
-$notifications: null !default;
+@use "sass:map";
+@use "sass:meta";
+@use "sass:string";
+
+// lib/style.ts sets this from config when zorya starts
+$config: null !default;
+
+// block's own values override theme's
+@function themed($keys...) {
+	@return map.deep-merge(map.get($config, theme), map.get($config, $keys...));
+}
+
+@function setting($style, $group, $key, $fallback: null) {
+	@if map.has-key($style, $group, $key) {
+		@return map.get($style, $group, $key);
+	}
+
+	@if not $fallback {
+		@error "no #{$group} #{$key} in style";
+	}
+
+	@return $fallback;
+}
+
+// text outside colors table arrives quoted, css needs it bare
+@function unquoted($value) {
+	@if meta.type-of($value) == string {
+		@return string.unquote($value);
+	}
+
+	@return $value;
+}

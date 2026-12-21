@@ -1,8 +1,9 @@
+@use "lib/variables";
 @use "notifications/values";
 
 $update: values.notification(motion, update);
 $time: values.notification(motion, updateTime);
-$ease: values.notification(motion, updateEase);
+$ease: variables.unquoted(values.notification(motion, updateEase));
 $sweep-covered: 42%;
 $sweep-held: 52%;
 $fade-out: 40%;
