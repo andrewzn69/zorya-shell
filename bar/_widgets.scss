@@ -11,7 +11,7 @@ $styles: ();
 }
 
 @function widget($name, $group, $key, $fallback: null) {
-  @return setting(map.get($styles, $name), $group, $key, $fallback);
+	@return setting(map.get($styles, $name), $group, $key, $fallback);
 }
 
 @mixin widget-box($name) {

@@ -23,24 +23,18 @@ $main-hover: values.notification(
 		min-height: px(values.notification(actions, height));
 		padding: 0 values.$padding;
 		font-size: px(
-			values.notification(
-				fonts,
-				sizeAction,
-				values.notification(fonts, size)
-			)
+			values.notification(fonts, sizeAction, values.notification(fonts, size))
 		);
 		font-weight: values.notification(fonts, weightAction);
 		color: $label;
 		background: $fill;
 		border: px(
-				values.notification(
-					actions,
-					border,
-					values.notification(border, width)
-				)
+				values.notification(actions, border, values.notification(border, width))
 			)
 			solid $border;
-		border-radius: px(values.notification(actions, radius, values.$radius * 0.5));
+		border-radius: px(
+			values.notification(actions, radius, values.$radius * 0.5)
+		);
 		box-shadow: none;
 
 		&:hover {

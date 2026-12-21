@@ -5,7 +5,7 @@
 $style: themed(notifications);
 
 @function notification($group, $key, $fallback: null) {
-  @return setting($style, $group, $key, $fallback);
+	@return setting($style, $group, $key, $fallback);
 }
 
 // unset key without fallback gives null, and sass writes no rule for it

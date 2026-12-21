@@ -11,15 +11,15 @@ $config: null !default;
 }
 
 @function setting($style, $group, $key, $fallback: null) {
-  @if map.has-key($style, $group, $key) {
-    @return map.get($style, $group, $key);
-  }
+	@if map.has-key($style, $group, $key) {
+		@return map.get($style, $group, $key);
+	}
 
-  @if not $fallback {
-    @error "no #{$group} #{$key} in style";
-  }
+	@if not $fallback {
+		@error "no #{$group} #{$key} in style";
+	}
 
-  @return $fallback;
+	@return $fallback;
 }
 
 // text outside colors table arrives quoted, css needs it bare
