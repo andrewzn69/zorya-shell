@@ -1,9 +1,10 @@
+@use "lib/units" as *;
 @use "notifications/values";
 
-$radius: values.notification(image, radius, values.$radius * 0.5);
+$radius: px(values.notification(image, radius, values.$radius * 0.5));
 
 .toast-image {
-	border: values.notification(image, border) solid
+	border: px(values.notification(image, border)) solid
 		values.notification(colors, imageBorder, rgba(values.$text, 0.05));
 	border-radius: $radius;
 }
@@ -11,7 +12,7 @@ $radius: values.notification(image, radius, values.$radius * 0.5);
 .toast-icon-tile {
 	color: values.$primary;
 	background-color: values.notification(colors, surface);
-	border: values.notification(border, width) solid
+	border: px(values.notification(border, width)) solid
 		values.notification(colors, border);
 	border-radius: $radius;
 }

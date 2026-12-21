@@ -1,3 +1,4 @@
+@use "lib/units" as *;
 @use "notifications/values";
 
 $meter-height: 6px;
@@ -27,6 +28,6 @@ $meter-height: 6px;
 
 .toast-progress-label {
 	margin-top: values.$padding * 0.5;
-	font-size: values.notification(fonts, sizeBody);
+	font-size: px(values.notification(fonts, sizeBody));
 	color: rgba(values.$text, 0.5);
 }

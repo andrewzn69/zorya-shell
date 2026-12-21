@@ -1,9 +1,12 @@
 @use "sass:map";
+@use "lib/units" as *;
 @use "lib/variables" as *;
 
+$style: themed(notifications);
+
 @function notification($group, $key, $fallback: null) {
-	@if map.has-key($notifications, $group, $key) {
-		@return map.get($notifications, $group, $key);
+	@if map.has-key($style, $group, $key) {
+		@return map.get($style, $group, $key);
 	}
 	@if not $fallback {
 		@error "no #{$group} #{$key} in style for notifications";
@@ -13,8 +16,8 @@
 
 // unset key without fallback gives null, and sass writes no rule for it
 @function urgency($urgency, $group, $key, $fallback: null) {
-	@if map.has-key($notifications, urgency, $urgency, $group, $key) {
-		@return map.get($notifications, urgency, $urgency, $group, $key);
+	@if map.has-key($style, urgency, $urgency, $group, $key) {
+		@return map.get($style, urgency, $urgency, $group, $key);
 	}
 	@return $fallback;
 }
@@ -22,5 +25,5 @@
 $text: notification(colors, text);
 $primary: notification(colors, primary);
 $background: notification(colors, background);
-$padding: notification(spacing, padding);
-$radius: notification(border, radius);
+$padding: px(notification(spacing, padding));
+$radius: px(notification(border, radius));

@@ -1,10 +1,12 @@
 @use "sass:map";
 @use "sass:math";
+@use "lib/units" as *;
+@use "lib/variables" as *;
 @use "notifications/values";
 
-$shadow-x: values.notification(shadow, x);
-$shadow-y: values.notification(shadow, y);
-$shadow-blur: values.notification(shadow, blur);
+$shadow-x: px(values.notification(shadow, x));
+$shadow-y: px(values.notification(shadow, y));
+$shadow-blur: px(values.notification(shadow, blur));
 $shadow-color: values.notification(
 	shadow,
 	color,
@@ -28,10 +30,8 @@ $low-defaults: (
 		timer: rgba(values.$text, 0.25),
 	),
 	fonts: (
-		sizeSummary: values.notification(fonts, sizeSummary) - 1px,
-	),
-	weights: (
-		summary: 500,
+		sizeSummary: values.notification(fonts, sizeSummary) - 1,
+		weightSummary: 500,
 	),
 	shadow: none,
 );
@@ -49,14 +49,14 @@ $low-defaults: (
 @mixin shadow($x, $y, $blur, $color) {
 	margin: math.max(0px, $blur - $y) math.max(0px, $blur + $x)
 		math.max(0px, $blur + $y) math.max(0px, $blur - $x);
-	box-shadow: $x $y $blur 0 $color;
+	box-shadow: $x $y $blur 0 unquoted($color);
 }
 
 // unset offsets and color come from normal toast's shadow
 @mixin urgency-shadow($urgency, $defaults) {
-	$x: values.urgency($urgency, shadow, x);
-	$y: values.urgency($urgency, shadow, y);
-	$blur: values.urgency($urgency, shadow, blur);
+	$x: px(values.urgency($urgency, shadow, x));
+	$y: px(values.urgency($urgency, shadow, y));
+	$blur: px(values.urgency($urgency, shadow, blur));
 	$color: values.urgency($urgency, shadow, color);
 
 	@if $x or $y or $blur or $color {
@@ -91,13 +91,13 @@ $low-defaults: (
 		}
 
 		.toast-summary {
-			font-size: urgency-value($urgency, $defaults, fonts, sizeSummary);
-			font-weight: urgency-value($urgency, $defaults, weights, summary);
+			font-size: px(urgency-value($urgency, $defaults, fonts, sizeSummary));
+			font-weight: urgency-value($urgency, $defaults, fonts, weightSummary);
 			color: urgency-value($urgency, $defaults, colors, summary);
 		}
 
 		.toast-body {
-			font-size: urgency-value($urgency, $defaults, fonts, sizeBody);
+			font-size: px(urgency-value($urgency, $defaults, fonts, sizeBody));
 			color: urgency-value($urgency, $defaults, colors, body);
 		}
 
@@ -116,10 +116,10 @@ $low-defaults: (
 .toast {
 	@include shadow($shadow-x, $shadow-y, $shadow-blur, $shadow-color);
 	font-family: values.notification(fonts, family);
-	font-size: values.notification(fonts, size);
+	font-size: px(values.notification(fonts, size));
 	color: values.$text;
 	background-color: values.$background;
-	border: values.notification(border, width) solid
+	border: px(values.notification(border, width)) solid
 		values.notification(colors, border);
 	border-radius: values.$radius;
 

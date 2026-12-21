@@ -1,3 +1,5 @@
+@use "lib/units" as *;
+@use "lib/variables" as *;
 @use "notifications/values";
 @use "notifications/toast";
 @use "notifications/countdown/countdown";
@@ -8,20 +10,20 @@
 @use "notifications/progress/progress";
 @use "notifications/actions/actions";
 
-$slide-distance: values.notification(motion, slideDistance);
+$slide-distance: px(values.notification(motion, slideDistance));
 
 window.Notifications {
 	all: unset;
 }
 
 .toast-stack {
-	padding: values.notification(spacing, margin);
+	padding: px(values.notification(spacing, margin));
 }
 
 @if values.notification(motion, enter) == slide {
 	.toast-enter {
 		animation: slide-in-left values.notification(motion, enterTime)
-			values.notification(motion, enterEase);
+			unquoted(values.notification(motion, enterEase));
 
 		&.from-right {
 			animation-name: slide-in-right;

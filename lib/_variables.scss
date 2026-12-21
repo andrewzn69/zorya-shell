@@ -1,10 +1,20 @@
 @use "sass:map";
+@use "sass:meta";
+@use "sass:string";
 
-// lib/style.ts sets these from config when zorya starts
+// lib/style.ts sets this from config when zorya starts
 $config: null !default;
-$notifications: null !default;
 
 // block's own values override theme's
 @function themed($keys...) {
 	@return map.deep-merge(map.get($config, theme), map.get($config, $keys...));
+}
+
+// text outside colors table arrives quoted, css needs it bare
+@function unquoted($value) {
+	@if meta.type-of($value) == string {
+		@return string.unquote($value);
+	}
+
+	@return $value;
 }
