@@ -1,4 +1,4 @@
-@use "lib/units" as *;
+@use "lib/units";
 @use "notifications/values";
 
 $label: values.notification(colors, action, values.$text);
@@ -20,19 +20,19 @@ $main-hover: values.notification(
 	padding: values.$padding values.$padding 0;
 
 	button {
-		min-height: px(values.notification(actions, height));
+		min-height: units.px(values.notification(actions, height));
 		padding: 0 values.$padding;
-		font-size: px(
+		font-size: units.px(
 			values.notification(fonts, sizeAction, values.notification(fonts, size))
 		);
 		font-weight: values.notification(fonts, weightAction);
 		color: $label;
 		background: $fill;
-		border: px(
+		border: units.px(
 				values.notification(actions, border, values.notification(border, width))
 			)
 			solid $border;
-		border-radius: px(
+		border-radius: units.px(
 			values.notification(actions, radius, values.$radius * 0.5)
 		);
 		box-shadow: none;
@@ -69,6 +69,6 @@ $main-hover: values.notification(
 
 .toast-result {
 	padding: values.$padding values.$padding 0;
-	font-size: px(values.notification(fonts, sizeBody));
+	font-size: units.px(values.notification(fonts, sizeBody));
 	color: rgba(values.$text, 0.8);
 }

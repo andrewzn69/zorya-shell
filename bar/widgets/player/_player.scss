@@ -1,5 +1,5 @@
 @use "bar/widgets";
-@use "lib/units" as *;
+@use "lib/units";
 
 $text: widgets.widget(player, colors, text);
 $dim: color-mix(in srgb, $text 67%, transparent);
@@ -58,7 +58,7 @@ window.Bar {
 	}
 
 	.player-artist {
-		margin-left: px(widgets.widget(player, spacing, gap));
+		margin-left: units.px(widgets.widget(player, spacing, gap));
 		font-weight: normal;
 		color: $dim;
 	}
@@ -94,14 +94,14 @@ window.Bar {
 	}
 
 	.player-progress {
-		margin: 0 px(widgets.widget(player, spacing, margin))
-			px(widgets.widget(player, spacing, margin));
+		margin: 0 units.px(widgets.widget(player, spacing, margin))
+			units.px(widgets.widget(player, spacing, margin));
 
 		&,
 		trough,
 		progress {
 			min-width: 0;
-			min-height: px(widgets.widget(player, border, width));
+			min-height: units.px(widgets.widget(player, border, width));
 			border: none;
 			border-radius: 0;
 		}

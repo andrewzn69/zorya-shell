@@ -1,4 +1,4 @@
-@use "lib/units" as *;
+@use "lib/units";
 @use "notifications/values";
 
 .toast-content {
@@ -6,14 +6,14 @@
 }
 
 .toast-summary {
-	font-size: px(values.notification(fonts, sizeSummary));
+	font-size: units.px(values.notification(fonts, sizeSummary));
 	font-weight: values.notification(fonts, weightSummary);
 	color: values.notification(colors, summary, values.$text);
 }
 
 .toast-body {
 	margin-top: 2px;
-	font-size: px(values.notification(fonts, sizeBody));
+	font-size: units.px(values.notification(fonts, sizeBody));
 	font-weight: values.notification(fonts, weightBody);
 	color: values.notification(colors, body, rgba(values.$text, 0.8));
 

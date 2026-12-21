@@ -1,29 +1,30 @@
 @use "sass:map";
-@use "lib/units" as *;
-@use "lib/variables" as *;
+@use "lib/units";
+@use "lib/variables";
 
-$shared: themed(widgets, "*");
+$shared: variables.themed(widgets, "*");
 
 // widget's own block overrides shared one
 $styles: ();
-@each $name, $own in map.get($config, widgets) {
+@each $name, $own in map.get(variables.$config, widgets) {
 	$styles: map.set($styles, $name, map.deep-merge($shared, $own));
 }
 
 @function widget($name, $group, $key, $fallback: null) {
-	@return setting(map.get($styles, $name), $group, $key, $fallback);
+	@return variables.setting(map.get($styles, $name), $group, $key, $fallback);
 }
 
 @mixin widget-box($name) {
-	padding: px(widget($name, spacing, padding))
-		px(widget($name, spacing, paddingX));
-	margin: px(widget($name, spacing, margin));
+	padding: units.px(widget($name, spacing, padding))
+		units.px(widget($name, spacing, paddingX));
+	margin: units.px(widget($name, spacing, margin));
 	font-family: widget($name, fonts, family);
-	font-size: px(widget($name, fonts, size));
+	font-size: units.px(widget($name, fonts, size));
 	color: widget($name, colors, text);
 	background-color: widget($name, colors, background);
-	border: px(widget($name, border, width)) solid widget($name, colors, border);
-	border-radius: px(widget($name, border, radius));
+	border: units.px(widget($name, border, width)) solid
+		widget($name, colors, border);
+	border-radius: units.px(widget($name, border, radius));
 }
 
 @mixin widget-icon-label($name) {
@@ -33,10 +34,10 @@ $styles: ();
 	}
 
 	.icon-label-text.after-icon {
-		margin-left: px(widget($name, spacing, gap));
+		margin-left: units.px(widget($name, spacing, gap));
 	}
 
 	.icon-label-text.before-icon {
-		margin-right: px(widget($name, spacing, gap));
+		margin-right: units.px(widget($name, spacing, gap));
 	}
 }

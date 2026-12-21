@@ -1,11 +1,11 @@
 @use "sass:map";
-@use "lib/units" as *;
-@use "lib/variables" as *;
+@use "lib/units";
+@use "lib/variables";
 
-$style: themed(notifications);
+$style: variables.themed(notifications);
 
 @function notification($group, $key, $fallback: null) {
-	@return setting($style, $group, $key, $fallback);
+	@return variables.setting($style, $group, $key, $fallback);
 }
 
 // unset key without fallback gives null, and sass writes no rule for it
@@ -19,5 +19,5 @@ $style: themed(notifications);
 $text: notification(colors, text);
 $primary: notification(colors, primary);
 $background: notification(colors, background);
-$padding: px(notification(spacing, padding));
-$radius: px(notification(border, radius));
+$padding: units.px(notification(spacing, padding));
+$radius: units.px(notification(border, radius));

@@ -1,5 +1,5 @@
 @use "bar/widgets";
-@use "lib/units" as *;
+@use "lib/units";
 
 window.Bar {
 	.workspaces-container {
@@ -7,8 +7,12 @@ window.Bar {
 	}
 
 	button.workspace {
-		min-width: px(widgets.widget(hyprland-workspaces, spacing, buttonSize));
-		min-height: px(widgets.widget(hyprland-workspaces, spacing, buttonSize));
+		min-width: units.px(
+			widgets.widget(hyprland-workspaces, spacing, buttonSize)
+		);
+		min-height: units.px(
+			widgets.widget(hyprland-workspaces, spacing, buttonSize)
+		);
 		padding: 0;
 		margin: 0;
 		font-size: 2px;
@@ -19,7 +23,7 @@ window.Bar {
 	}
 
 	button.workspace + button.workspace {
-		margin-left: px(widgets.widget(hyprland-workspaces, spacing, gap));
+		margin-left: units.px(widgets.widget(hyprland-workspaces, spacing, gap));
 	}
 
 	button.workspace.empty {
@@ -33,7 +37,9 @@ window.Bar {
 	}
 
 	button.workspace.active {
-		min-width: px(widgets.widget(hyprland-workspaces, spacing, activeWidth));
+		min-width: units.px(
+			widgets.widget(hyprland-workspaces, spacing, activeWidth)
+		);
 		border-radius: 12px;
 	}
 }

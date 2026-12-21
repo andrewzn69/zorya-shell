@@ -1,12 +1,12 @@
 @use "sass:map";
 @use "sass:math";
-@use "lib/units" as *;
-@use "lib/variables" as *;
+@use "lib/units";
+@use "lib/variables";
 @use "notifications/values";
 
-$shadow-x: px(values.notification(shadow, x));
-$shadow-y: px(values.notification(shadow, y));
-$shadow-blur: px(values.notification(shadow, blur));
+$shadow-x: units.px(values.notification(shadow, x));
+$shadow-y: units.px(values.notification(shadow, y));
+$shadow-blur: units.px(values.notification(shadow, blur));
 $shadow-color: values.notification(
 	shadow,
 	color,
@@ -49,14 +49,14 @@ $low-defaults: (
 @mixin shadow($x, $y, $blur, $color) {
 	margin: math.max(0px, $blur - $y) math.max(0px, $blur + $x)
 		math.max(0px, $blur + $y) math.max(0px, $blur - $x);
-	box-shadow: $x $y $blur 0 unquoted($color);
+	box-shadow: $x $y $blur 0 variables.unquoted($color);
 }
 
 // unset offsets and color come from normal toast's shadow
 @mixin urgency-shadow($urgency, $defaults) {
-	$x: px(values.urgency($urgency, shadow, x));
-	$y: px(values.urgency($urgency, shadow, y));
-	$blur: px(values.urgency($urgency, shadow, blur));
+	$x: units.px(values.urgency($urgency, shadow, x));
+	$y: units.px(values.urgency($urgency, shadow, y));
+	$blur: units.px(values.urgency($urgency, shadow, blur));
 	$color: values.urgency($urgency, shadow, color);
 
 	@if $x or $y or $blur or $color {
@@ -91,13 +91,15 @@ $low-defaults: (
 		}
 
 		.toast-summary {
-			font-size: px(urgency-value($urgency, $defaults, fonts, sizeSummary));
+			font-size: units.px(
+				urgency-value($urgency, $defaults, fonts, sizeSummary)
+			);
 			font-weight: urgency-value($urgency, $defaults, fonts, weightSummary);
 			color: urgency-value($urgency, $defaults, colors, summary);
 		}
 
 		.toast-body {
-			font-size: px(urgency-value($urgency, $defaults, fonts, sizeBody));
+			font-size: units.px(urgency-value($urgency, $defaults, fonts, sizeBody));
 			color: urgency-value($urgency, $defaults, colors, body);
 		}
 
@@ -116,10 +118,10 @@ $low-defaults: (
 .toast {
 	@include shadow($shadow-x, $shadow-y, $shadow-blur, $shadow-color);
 	font-family: values.notification(fonts, family);
-	font-size: px(values.notification(fonts, size));
+	font-size: units.px(values.notification(fonts, size));
 	color: values.$text;
 	background-color: values.$background;
-	border: px(values.notification(border, width)) solid
+	border: units.px(values.notification(border, width)) solid
 		values.notification(colors, border);
 	border-radius: values.$radius;
 

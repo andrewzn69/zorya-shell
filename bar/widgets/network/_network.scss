@@ -1,5 +1,5 @@
 @use "bar/widgets";
-@use "lib/units" as *;
+@use "lib/units";
 
 window.Bar {
 	.network-container {
@@ -7,7 +7,7 @@ window.Bar {
 		@include widgets.widget-icon-label(network);
 
 		.network-download {
-			margin-left: px(widgets.widget(network, spacing, gap));
+			margin-left: units.px(widgets.widget(network, spacing, gap));
 		}
 	}
 }
