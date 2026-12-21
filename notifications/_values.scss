@@ -5,13 +5,7 @@
 $style: themed(notifications);
 
 @function notification($group, $key, $fallback: null) {
-	@if map.has-key($style, $group, $key) {
-		@return map.get($style, $group, $key);
-	}
-	@if not $fallback {
-		@error "no #{$group} #{$key} in style for notifications";
-	}
-	@return $fallback;
+  @return setting($style, $group, $key, $fallback);
 }
 
 // unset key without fallback gives null, and sass writes no rule for it

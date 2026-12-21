@@ -10,6 +10,18 @@ $config: null !default;
 	@return map.deep-merge(map.get($config, theme), map.get($config, $keys...));
 }
 
+@function setting($style, $group, $key, $fallback: null) {
+  @if map.has-key($style, $group, $key) {
+    @return map.get($style, $group, $key);
+  }
+
+  @if not $fallback {
+    @error "no #{$group} #{$key} in style";
+  }
+
+  @return $fallback;
+}
+
 // text outside colors table arrives quoted, css needs it bare
 @function unquoted($value) {
 	@if meta.type-of($value) == string {
