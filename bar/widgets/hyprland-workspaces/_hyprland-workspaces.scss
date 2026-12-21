@@ -1,4 +1,5 @@
 @use "bar/widgets";
+@use "lib/units" as *;
 
 window.Bar {
 	.workspaces-container {
@@ -6,8 +7,8 @@ window.Bar {
 	}
 
 	button.workspace {
-		min-width: widgets.widget(hyprland-workspaces, spacing, buttonSize);
-		min-height: widgets.widget(hyprland-workspaces, spacing, buttonSize);
+		min-width: px(widgets.widget(hyprland-workspaces, spacing, buttonSize));
+		min-height: px(widgets.widget(hyprland-workspaces, spacing, buttonSize));
 		padding: 0;
 		margin: 0;
 		font-size: 2px;
@@ -18,7 +19,7 @@ window.Bar {
 	}
 
 	button.workspace + button.workspace {
-		margin-left: widgets.widget(hyprland-workspaces, spacing, gap);
+		margin-left: px(widgets.widget(hyprland-workspaces, spacing, gap));
 	}
 
 	button.workspace.empty {
@@ -32,7 +33,7 @@ window.Bar {
 	}
 
 	button.workspace.active {
-		min-width: widgets.widget(hyprland-workspaces, spacing, activeWidth);
+		min-width: px(widgets.widget(hyprland-workspaces, spacing, activeWidth));
 		border-radius: 12px;
 	}
 }

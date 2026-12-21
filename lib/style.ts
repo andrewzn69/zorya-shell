@@ -1,6 +1,5 @@
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
-import type { WidgetStyle, WidgetsConfig } from "@bar/types";
 import type { Registry } from "@bar/widgets/registry";
 import type { Config } from "@lib/config";
 import type { Theme, ThemeColors } from "@lib/theme";
@@ -119,35 +118,6 @@ function styleGroups({
 	};
 }
 
-function widgetEntry(
-	theme: Theme,
-	shared: WidgetStyle,
-	own: WidgetStyle,
-): string {
-	return sassMap(
-		styleGroups({
-			colors: { ...theme.colors, ...shared.colors, ...own.colors },
-			fonts: { ...theme.fonts, ...shared.fonts, ...own.fonts },
-			spacing: { ...theme.spacing, ...shared.spacing, ...own.spacing },
-			border: { ...theme.border, ...shared.border, ...own.border },
-		}),
-	);
-}
-
-function widgetsMap(
-	theme: Theme,
-	widgets: WidgetsConfig,
-	registry: Registry,
-): string {
-	const registered = Object.entries(widgets).filter(([name]) =>
-		Object.hasOwn(registry, name),
-	);
-	const entries = mapValues(Object.fromEntries(registered), (own) =>
-		widgetEntry(theme, widgets["*"], own),
-	);
-	return sassMap(entries);
-}
-
 function shadowMap({ color, ...offsets }: Partial<NotifShadow>): string {
 	const values = mapValues(offsets, px);
 	// unset color falls back in stylesheet
@@ -210,14 +180,11 @@ function notificationsMap(theme: Theme, notifications: NotifConfig): string {
 	});
 }
 
-function sassVariables(
-	config: Config,
-	registry: Registry,
-): Record<string, string> {
-	const { theme, widgets, notifications } = config;
+function sassVariables(config: Config): Record<string, string> {
+	const { theme, notifications } = config;
+
 	return {
 		$config: tableToSass({ ...config }),
-		$widgets: widgetsMap(theme, widgets, registry),
 		$notifications: notificationsMap(theme, notifications),
 	};
 }
@@ -225,7 +192,7 @@ function sassVariables(
 export function loadStyle(config: Config, registry: Registry): string {
 	const styleDir = GLib.getenv("ZORYA_STYLE_DIR") ?? GLib.get_current_dir();
 
-	const variables = Object.entries(sassVariables(config, registry))
+	const variables = Object.entries(sassVariables(config))
 		.map(([name, value]) => `${name}: ${value}`)
 		.join(", ");
 	const widgetUses = Object.keys(registry).map(
