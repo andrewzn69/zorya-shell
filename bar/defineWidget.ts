@@ -5,9 +5,14 @@ import type { Check } from "@lib/checks";
 import type { GnimNode } from "gnim";
 import type { BarSlot, WidgetStyle } from "./types";
 
-// shared popup keys come from widgets."*".popup, only widget's own ones go here
+// deepMerge fills in nested keys that a default leaves out
+type DeepPartial<T> = {
+	[K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K];
+};
+
+// shared popup already have defaults in widgets."*".popup
 type OwnPopupDefaults<C> = C extends { popup: infer P }
-	? { popup: Omit<P, keyof PopupConfig> }
+	? { popup: Omit<P, keyof PopupConfig> & DeepPartial<PopupConfig> }
 	: unknown;
 
 export type BaseWidgetConfig = WidgetStyle & Partial<IconLabelSettings>;
