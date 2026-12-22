@@ -1,19 +1,23 @@
-import GLib from "gi://GLib";
 import type { WidgetProps } from "@bar/defineWidget";
 import { SysInfo } from "@components/SysInfo";
+import { readProcFile } from "@lib/proc";
 import { formatBytes, KIB, parseDuration } from "@lib/units";
 import type { RamConfig } from "./config";
 
 const MAX_PERCENT = 100;
+const UNREADABLE = "?";
 
 interface MemInfo {
 	total: number;
 	available: number;
 }
 
-function readMemInfo(): MemInfo {
-	const [, b] = GLib.file_get_contents("/proc/meminfo");
-	const text = new TextDecoder().decode(b);
+function readMemInfo(): MemInfo | null {
+	const text = readProcFile("/proc/meminfo");
+	if (text === null) {
+		return null;
+	}
+
 	const get = (k: string) =>
 		Number.parseInt(
 			text.match(new RegExp(`${k}:\\s+(\\d+)`, "u"))?.[1] ?? "0",
@@ -26,7 +30,12 @@ export function Ram({ config }: WidgetProps<RamConfig>) {
 	const { format, icon, interval, show } = config;
 
 	const poll = () => {
-		const { total, available } = readMemInfo();
+		const memInfo = readMemInfo();
+		if (memInfo === null) {
+			return UNREADABLE;
+		}
+
+		const { total, available } = memInfo;
 		let amount = total - available;
 
 		if (show === "available") {
