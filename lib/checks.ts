@@ -17,6 +17,15 @@ const CUBIC_BEZIER =
 // null means valid, text says what the value should be
 export type Check = (value: unknown) => string | null;
 
+// nested keys go by their dotted path
+export type Checks = Partial<Record<string, Check>>;
+
+export function checksUnder(path: string, checks: Checks): Checks {
+	return Object.fromEntries(
+		Object.entries(checks).map(([key, check]) => [`${path}.${key}`, check]),
+	);
+}
+
 export function oneOf(...allowed: string[]): Check {
 	return (value) => {
 		if (typeof value === "string" && allowed.includes(value)) {

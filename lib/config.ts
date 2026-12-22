@@ -2,8 +2,8 @@ import Gio from "gi://Gio?version=2.0";
 import GLib from "gi://GLib";
 import type { BarConfig, WidgetsConfig } from "@bar/types";
 import type { Registry } from "@bar/widgets/registry";
-import type { IconLabelSettings } from "@components/icon-label/types";
-import { type Check, nonNegativeInt, oneOf, positiveInt } from "@lib/checks";
+import { sharedChecks } from "@bar/widgets/shared";
+import { type Checks, checksUnder } from "@lib/checks";
 import type { Theme } from "@lib/theme";
 import { isDuration } from "@lib/units";
 import {
@@ -13,16 +13,6 @@ import {
 } from "@notifications/config";
 import { parse } from "smol-toml";
 import defaultsFile from "../defaults.toml?file";
-
-const labelChecks: Record<keyof IconLabelSettings, Check> = {
-	label: oneOf("always", "hover"),
-	iconPosition: oneOf("start", "end"),
-};
-
-const popupChecks: Partial<Record<string, Check>> = {
-	"popup.width": positiveInt,
-	"popup.offset": nonNegativeInt,
-};
 
 function isPlainObject(x: unknown): x is Record<string, unknown> {
 	return typeof x === "object" && x !== null && !Array.isArray(x);
@@ -46,7 +36,7 @@ function typeName(value: unknown): string {
 function deepMerge<T>(
 	base: T,
 	override: unknown,
-	checks: Partial<Record<string, Check>>,
+	checks: Checks,
 	path = "config",
 ): T {
 	if (override === undefined || override === null) {
@@ -134,26 +124,18 @@ function buildDefaults(registry: Registry, shared: WidgetsConfig["*"]): Config {
 	};
 }
 
-function checksByPath(registry: Registry): Partial<Record<string, Check>> {
-	const byPath: Partial<Record<string, Check>> = {};
-
-	const add = (prefix: string, block: Partial<Record<string, Check>>) => {
-		for (const [key, check] of Object.entries(block)) {
-			byPath[`${prefix}.${key}`] = check;
-		}
+function checksByPath(registry: Registry): Checks {
+	const byPath: Checks = {
+		...checksUnder("config.widgets.*", sharedChecks),
+		...checksUnder("config.notifications", notifChecks),
 	};
 
-	add("config.widgets.*", { ...labelChecks, ...popupChecks });
-
-	for (const [name, { checks, defaults }] of Object.entries(registry)) {
-		add(`config.widgets.${name}`, { ...labelChecks, ...checks });
-
-		if ("popup" in defaults) {
-			add(`config.widgets.${name}`, popupChecks);
-		}
+	for (const [name, { checks }] of Object.entries(registry)) {
+		Object.assign(
+			byPath,
+			checksUnder(`config.widgets.${name}`, { ...sharedChecks, ...checks }),
+		);
 	}
-
-	add("config.notifications", notifChecks);
 
 	return byPath;
 }
