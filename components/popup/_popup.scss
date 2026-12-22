@@ -1,0 +1,6 @@
+// theme's button and popover theme would show around bar widgets
+.popup-button > button,
+.popup,
+.popup > contents {
+	all: unset;
+}

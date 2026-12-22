@@ -3,6 +3,7 @@
 @use "lib/variables";
 
 $shared: variables.themed(widgets, "*");
+$theme: map.get(variables.$config, theme);
 
 // widget's own block overrides shared one
 $styles: ();
@@ -12,6 +13,12 @@ $styles: ();
 
 @function widget($name, $group, $key, $fallback: null) {
 	@return variables.setting(map.get($styles, $name), $group, $key, $fallback);
+}
+
+// popup falls back to theme, not to widget's own style
+@function popup($name, $group, $key, $fallback: null) {
+	$style: map.deep-merge($theme, map.get($styles, $name, popup));
+	@return variables.setting($style, $group, $key, $fallback);
 }
 
 @mixin widget-box($name) {
@@ -39,5 +46,27 @@ $styles: ();
 
 	.icon-label-text.before-icon {
 		margin-right: units.px(widget($name, spacing, gap));
+	}
+}
+
+// margin inside button would make popup stick out past widget's edges
+@mixin widget-popup-button($name) {
+	margin: units.px(widget($name, spacing, margin));
+
+	> button > * {
+		margin: 0;
+	}
+}
+
+@mixin widget-popup($name) {
+	> contents {
+		padding: units.px(popup($name, spacing, padding));
+		font-family: popup($name, fonts, family);
+		font-size: units.px(popup($name, fonts, size));
+		color: popup($name, colors, text);
+		background-color: popup($name, colors, background);
+		border: units.px(popup($name, border, width)) solid
+			popup($name, colors, border);
+		border-radius: units.px(popup($name, border, radius));
 	}
 }

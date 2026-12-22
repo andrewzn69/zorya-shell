@@ -52,3 +52,8 @@ paddingX = 16
 
 [widgets."*".border]
 radius = 0
+
+[widgets."*".popup]
+enabled = false
+width = 360
+offset = 6

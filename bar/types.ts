@@ -1,4 +1,5 @@
 import type { IconLabelSettings } from "@components/icon-label/types";
+import type { PopupConfig } from "@components/popup/types";
 import type { Border, Fonts, Spacing, ThemeColors } from "@lib/theme";
 import type { ConfigByWidget } from "./widgets/widgetConfigs";
 
@@ -7,6 +8,8 @@ export interface BarLayout {
 	center: string[];
 	right: string[];
 }
+
+export type BarSlot = keyof BarLayout;
 
 export interface BarSpacing {
 	padding: number;
@@ -42,5 +45,5 @@ export interface WidgetStyle {
 }
 
 export type WidgetsConfig = ConfigByWidget & {
-	"*": WidgetStyle & IconLabelSettings;
+	"*": WidgetStyle & IconLabelSettings & { popup: PopupConfig };
 };

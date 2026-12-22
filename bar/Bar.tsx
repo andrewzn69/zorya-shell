@@ -3,16 +3,17 @@ import type Gdk from "gi://Gdk?version=4.0";
 import Gtk from "gi://Gtk?version=4.0";
 import { app } from "@lib/app";
 import type { Config } from "@lib/config";
-import type { BarLayout, WidgetsConfig } from "./types";
+import type { BarSlot, WidgetsConfig } from "./types";
 import { isWidgetName, registry, type WidgetName } from "./widgets/registry";
 
 function renderWidget<K extends WidgetName>(
 	name: K,
 	widgets: WidgetsConfig,
 	monitor: Gdk.Monitor,
+	slot: BarSlot,
 ) {
 	const { component: Widget } = registry[name];
-	return <Widget config={widgets[name]} monitor={monitor} />;
+	return <Widget barSlot={slot} config={widgets[name]} monitor={monitor} />;
 }
 
 export function Bar({
@@ -34,7 +35,7 @@ export function Bar({
 		return null;
 	}
 
-	const renderSlot = (slot: keyof BarLayout) =>
+	const renderSlot = (slot: BarSlot) =>
 		layout[slot].flatMap((name) => {
 			if (!isWidgetName(name)) {
 				console.warn(
@@ -42,7 +43,7 @@ export function Bar({
 				);
 				return [];
 			}
-			return [renderWidget(name, config.widgets, monitor)];
+			return [renderWidget(name, config.widgets, monitor, slot)];
 		});
 
 	return (

@@ -46,6 +46,14 @@ export const positiveInt: Check = (value) => {
 	return "a whole number above 0";
 };
 
+export const nonNegativeInt: Check = (value) => {
+	if (typeof value === "number" && Number.isInteger(value) && value >= 0) {
+		return null;
+	}
+
+	return "a whole number from 0 up";
+};
+
 export const easing: Check = (value) => {
 	if (
 		typeof value === "string" &&
