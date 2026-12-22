@@ -32,20 +32,20 @@ function typeName(value: unknown): string {
 	return typeof value;
 }
 
-// arrays replace a default instead of merging into it
-function deepMerge<T>(
-	base: T,
+// keys that fail a check are left out with a warning
+function validOverrides(
+	base: unknown,
 	override: unknown,
 	checks: Checks,
-	path = "config",
-): T {
+	path: string,
+): unknown {
 	if (override === undefined || override === null) {
-		return base;
+		return undefined;
 	}
 
 	// a key without a default has no type to check against
 	if (base === undefined) {
-		return override as T;
+		return override;
 	}
 
 	// a duration default means its key takes only durations
@@ -53,14 +53,14 @@ function deepMerge<T>(
 		console.warn(
 			`zorya: ${path} should be a duration like 500ms or 2s, not ${JSON.stringify(override)}, using default`,
 		);
-		return base;
+		return undefined;
 	}
 
 	if (typeName(base) !== typeName(override)) {
 		console.warn(
 			`zorya: ${path} should be ${typeName(base)}, not ${typeName(override)}, using default`,
 		);
-		return base;
+		return undefined;
 	}
 
 	const expected = checks[path]?.(override);
@@ -69,6 +69,33 @@ function deepMerge<T>(
 			`zorya: ${path} should be ${expected}, not ${JSON.stringify(override)}, using default`,
 		);
 
+		return undefined;
+	}
+
+	if (!(isPlainObject(base) && isPlainObject(override))) {
+		return override;
+	}
+
+	const valid: Record<string, unknown> = {};
+	for (const key of Object.keys(override)) {
+		const value = validOverrides(
+			base[key],
+			override[key],
+			checks,
+			`${path}.${key}`,
+		);
+
+		if (value !== undefined) {
+			valid[key] = value;
+		}
+	}
+
+	return valid;
+}
+
+// arrays replace a default instead of merging into it
+function merge<T>(base: T, override: unknown): T {
+	if (override === undefined) {
 		return base;
 	}
 
@@ -78,14 +105,19 @@ function deepMerge<T>(
 
 	const result: Record<string, unknown> = { ...base };
 	for (const key of Object.keys(override)) {
-		result[key] = deepMerge(
-			result[key],
-			override[key],
-			checks,
-			`${path}.${key}`,
-		);
+		result[key] = merge(result[key], override[key]);
 	}
+
 	return result as T;
+}
+
+function deepMerge<T>(
+	base: T,
+	override: unknown,
+	checks: Checks,
+	path = "config",
+): T {
+	return merge(base, validOverrides(base, override, checks, path));
 }
 
 function readToml(file: Gio.File): unknown {
@@ -102,7 +134,8 @@ interface FileDefaults extends Omit<Config, "widgets" | "notifications"> {
 
 const fileDefaults = readToml(defaultsFile) as FileDefaults;
 
-function buildDefaults(registry: Registry, shared: WidgetsConfig["*"]): Config {
+function buildDefaults(registry: Registry): Config {
+	const shared = fileDefaults.widgets["*"];
 	const widgets: Record<string, unknown> = { "*": shared };
 
 	for (const [name, { defaults }] of Object.entries(registry)) {
@@ -161,24 +194,26 @@ export interface Config {
 
 export function loadConfig(registry: Registry): Config {
 	const checks = checksByPath(registry);
+	const defaults = buildDefaults(registry);
 	const user = readUserConfig();
 
 	if (!(isPlainObject(user) && isPlainObject(user.widgets))) {
-		return deepMerge(
-			buildDefaults(registry, fileDefaults.widgets["*"]),
-			user,
-			checks,
-		);
+		return deepMerge(defaults, user, checks);
 	}
 
-	// shared block merges first, its settings become each widget's defaults
+	// shared block overrides widget's defaults, widget's own block overrides both
 	const { "*": userShared, ...userOwn } = user.widgets;
-	const shared = deepMerge(
-		fileDefaults.widgets["*"],
+	// checking once keeps a bad value from warning once per widget
+	const shared = validOverrides(
+		defaults.widgets["*"],
 		userShared,
 		checks,
 		"config.widgets.*",
 	);
-	const defaults = buildDefaults(registry, shared);
-	return deepMerge(defaults, { ...user, widgets: userOwn }, checks);
+	const sharedPerWidget = Object.fromEntries(
+		Object.keys(defaults.widgets).map((name) => [name, shared]),
+	);
+	const withShared = merge(defaults, { widgets: sharedPerWidget });
+
+	return deepMerge(withShared, { ...user, widgets: userOwn }, checks);
 }
