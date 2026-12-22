@@ -103,18 +103,11 @@ interface FileDefaults extends Omit<Config, "widgets" | "notifications"> {
 const fileDefaults = readToml(defaultsFile) as FileDefaults;
 
 function buildDefaults(registry: Registry, shared: WidgetsConfig["*"]): Config {
-	const { label, iconPosition, popup } = shared;
 	const widgets: Record<string, unknown> = { "*": shared };
 
 	for (const [name, { defaults }] of Object.entries(registry)) {
-		const own: Record<string, unknown> = { ...defaults, label, iconPosition };
-
-		// only widgets with a popup list one in their defaults
-		if (isPlainObject(own.popup)) {
-			own.popup = { ...own.popup, ...popup };
-		}
-
-		widgets[name] = own;
+		// widget's own defaults win over shared ones
+		widgets[name] = deepMerge(shared, defaults, {}, `config.widgets.${name}`);
 	}
 
 	return {
@@ -178,7 +171,7 @@ export function loadConfig(registry: Registry): Config {
 		);
 	}
 
-	// shared block merges first, its label settings become each widget's defaults
+	// shared block merges first, its settings become each widget's defaults
 	const { "*": userShared, ...userOwn } = user.widgets;
 	const shared = deepMerge(
 		fileDefaults.widgets["*"],
