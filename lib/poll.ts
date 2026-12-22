@@ -6,7 +6,14 @@ export function createPoll<Value>(
 	poll: () => Value,
 ): Accessor<Value> {
 	const [value, setValue] = createState(init);
-	const timer = setInterval(() => setValue(() => poll()), intervalMs);
+
+	const timer = setInterval(() => {
+		const next = poll();
+		// setter would run a function value as a producer
+		setValue(() => next);
+	}, intervalMs);
+
 	onCleanup(() => clearInterval(timer));
+
 	return value;
 }
