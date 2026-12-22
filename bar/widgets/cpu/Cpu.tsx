@@ -1,6 +1,6 @@
-import GLib from "gi://GLib";
 import type { WidgetProps } from "@bar/defineWidget";
 import { SysInfo } from "@components/SysInfo";
+import { readProcFile } from "@lib/proc";
 import { parseDuration } from "@lib/units";
 import type { CpuConfig } from "./config";
 
@@ -17,8 +17,7 @@ interface Sample {
 }
 
 function readSample(): Sample {
-	const [, contents] = GLib.file_get_contents("/proc/stat");
-	const [cpuLine] = new TextDecoder().decode(contents).split("\n");
+	const [cpuLine] = readProcFile("/proc/stat").split("\n");
 	const [, ...fields] = cpuLine.trim().split(WHITESPACE);
 	const ticks = fields.slice(0, COUNTED_FIELDS).map(Number);
 	return {

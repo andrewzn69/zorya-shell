@@ -1,6 +1,6 @@
-import GLib from "gi://GLib";
 import type { WidgetProps } from "@bar/defineWidget";
 import { SysInfo } from "@components/SysInfo";
+import { readProcFile } from "@lib/proc";
 import { formatBytes, KIB, parseDuration } from "@lib/units";
 import type { RamConfig } from "./config";
 
@@ -12,8 +12,7 @@ interface MemInfo {
 }
 
 function readMemInfo(): MemInfo {
-	const [, b] = GLib.file_get_contents("/proc/meminfo");
-	const text = new TextDecoder().decode(b);
+	const text = readProcFile("/proc/meminfo");
 	const get = (k: string) =>
 		Number.parseInt(
 			text.match(new RegExp(`${k}:\\s+(\\d+)`, "u"))?.[1] ?? "0",

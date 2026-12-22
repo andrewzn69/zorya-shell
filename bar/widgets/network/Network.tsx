@@ -3,6 +3,7 @@ import Gtk from "gi://Gtk?version=4.0";
 import type { WidgetProps } from "@bar/defineWidget";
 import { IconLabel } from "@components/icon-label/IconLabel";
 import { createPoll } from "@lib/poll";
+import { readProcFile } from "@lib/proc";
 import {
 	type DataUnit,
 	formatBytes,
@@ -36,13 +37,9 @@ interface Speeds {
 	download: number;
 }
 
-function readLines(path: string): string[] {
-	const [, contents] = GLib.file_get_contents(path);
-	return new TextDecoder().decode(contents).split("\n");
-}
-
 function defaultRouteIface(): string | null {
-	const routes = readLines("/proc/net/route")
+	const routes = readProcFile("/proc/net/route")
+		.split("\n")
 		.map((line) => line.trim().split(WHITESPACE))
 		.filter(
 			(fields) =>
@@ -62,18 +59,21 @@ function defaultRouteIface(): string | null {
 
 function readSample(): Sample | null {
 	const iface = defaultRouteIface();
+
 	if (!iface) {
 		return null;
 	}
 
-	const line = readLines("/proc/net/dev").find((entry) =>
-		entry.trim().startsWith(`${iface}:`),
-	);
+	const line = readProcFile("/proc/net/dev")
+		.split("\n")
+		.find((entry) => entry.trim().startsWith(`${iface}:`));
+
 	if (!line) {
 		return null;
 	}
 
 	const fields = line.trim().split(WHITESPACE);
+
 	return {
 		iface,
 		rxBytes: Number.parseInt(fields[RX_BYTES_FIELD], 10),
