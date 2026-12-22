@@ -10,16 +10,23 @@ const IOWAIT_FIELD = 4;
 const COUNTED_FIELDS = 8;
 const MAX_PERCENT = 100;
 const WHITESPACE = /\s+/u;
+const UNREADABLE = "?";
 
 interface Sample {
 	idle: number;
 	total: number;
 }
 
-function readSample(): Sample {
-	const [cpuLine] = readProcFile("/proc/stat").split("\n");
+function readSample(): Sample | null {
+	const stat = readProcFile("/proc/stat");
+	if (stat === null) {
+		return null;
+	}
+
+	const [cpuLine] = stat.split("\n");
 	const [, ...fields] = cpuLine.trim().split(WHITESPACE);
 	const ticks = fields.slice(0, COUNTED_FIELDS).map(Number);
+
 	return {
 		idle: ticks[IDLE_FIELD] + ticks[IOWAIT_FIELD],
 		total: ticks.reduce((sum, value) => sum + value, 0),
@@ -31,6 +38,10 @@ export function Cpu({ config }: WidgetProps<CpuConfig>) {
 
 	const poll = () => {
 		const current = readSample();
+		if (current === null) {
+			return UNREADABLE;
+		}
+
 		let percent = 0;
 		if (previous) {
 			const busy =
@@ -38,6 +49,7 @@ export function Cpu({ config }: WidgetProps<CpuConfig>) {
 			percent = Math.round(busy * MAX_PERCENT);
 		}
 		previous = current;
+
 		return `${Math.max(0, Math.min(MAX_PERCENT, percent))}%`;
 	};
 

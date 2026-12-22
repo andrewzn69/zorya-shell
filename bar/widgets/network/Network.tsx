@@ -24,6 +24,7 @@ const ANY_ADDRESS = "00000000";
 const WHITESPACE = /\s+/u;
 const SPEED_DECIMALS = 2;
 const PER_SECOND = "/s";
+const UNREADABLE = "?";
 
 interface Sample {
 	iface: string;
@@ -37,8 +38,8 @@ interface Speeds {
 	download: number;
 }
 
-function defaultRouteIface(): string | null {
-	const routes = readProcFile("/proc/net/route")
+function defaultRouteIface(routeTable: string): string | null {
+	const routes = routeTable
 		.split("\n")
 		.map((line) => line.trim().split(WHITESPACE))
 		.filter(
@@ -51,20 +52,22 @@ function defaultRouteIface(): string | null {
 				Number.parseInt(a[ROUTE_METRIC_FIELD], 10) -
 				Number.parseInt(b[ROUTE_METRIC_FIELD], 10),
 		);
+
 	if (routes.length === 0) {
 		return null;
 	}
+
 	return routes[0][ROUTE_IFACE_FIELD];
 }
 
-function readSample(): Sample | null {
-	const iface = defaultRouteIface();
+function readSample(routeTable: string, deviceTable: string): Sample | null {
+	const iface = defaultRouteIface(routeTable);
 
 	if (!iface) {
 		return null;
 	}
 
-	const line = readProcFile("/proc/net/dev")
+	const line = deviceTable
 		.split("\n")
 		.find((entry) => entry.trim().startsWith(`${iface}:`));
 
@@ -82,6 +85,26 @@ function readSample(): Sample | null {
 	};
 }
 
+function speedsBetween(
+	previous: Sample | null,
+	current: Sample | null,
+): Speeds {
+	let rxRate = 0;
+	let txRate = 0;
+	// counters of two different interfaces can't be subtracted
+	if (previous && current && previous.iface === current.iface) {
+		const seconds =
+			(current.monotonicTimeUs - previous.monotonicTimeUs) / GLib.USEC_PER_SEC;
+
+		if (seconds > 0) {
+			rxRate = Math.max(0, current.rxBytes - previous.rxBytes) / seconds;
+			txRate = Math.max(0, current.txBytes - previous.txBytes) / seconds;
+		}
+	}
+
+	return { upload: txRate, download: rxRate };
+}
+
 function formatSpeed(
 	bytesPerSecond: number,
 	unit: DataUnit,
@@ -96,30 +119,35 @@ export function Network({ config }: WidgetProps<NetworkConfig>) {
 	// a rate needs two samples a full interval apart, so the first poll only takes one
 	let previous: Sample | null = null;
 
-	const poll = (): Speeds => {
-		const current = readSample();
-		let rxRate = 0;
-		let txRate = 0;
-		// counters of two different interfaces can't be subtracted
-		if (previous && current && previous.iface === current.iface) {
-			const seconds =
-				(current.monotonicTimeUs - previous.monotonicTimeUs) /
-				GLib.USEC_PER_SEC;
+	const poll = (): Speeds | null => {
+		const routeTable = readProcFile("/proc/net/route");
+		const deviceTable = readProcFile("/proc/net/dev");
 
-			if (seconds > 0) {
-				rxRate = Math.max(0, current.rxBytes - previous.rxBytes) / seconds;
-				txRate = Math.max(0, current.txBytes - previous.txBytes) / seconds;
-			}
+		if (routeTable === null || deviceTable === null) {
+			return null;
 		}
+
+		const current = readSample(routeTable, deviceTable);
+		const rates = speedsBetween(previous, current);
 		previous = current;
-		return { upload: txRate, download: rxRate };
+
+		return rates;
 	};
 
-	const speeds = createPoll<Speeds>(
+	const speeds = createPoll<Speeds | null>(
 		{ upload: 0, download: 0 },
 		parseDuration(interval),
 		poll,
 	);
+
+	const speedLabel = (direction: keyof Speeds) =>
+		speeds.as((current) => {
+			if (current === null) {
+				return UNREADABLE;
+			}
+
+			return formatSpeed(current[direction], unit, prefix);
+		});
 
 	return (
 		<Gtk.Box class="network-container">
@@ -130,14 +158,14 @@ export function Network({ config }: WidgetProps<NetworkConfig>) {
 				class="network-upload"
 				hovered={hovered}
 				icon={icon.upload}
-				label={speeds.as(({ upload }) => formatSpeed(upload, unit, prefix))}
+				label={speedLabel("upload")}
 				settings={config}
 			/>
 			<IconLabel
 				class="network-download"
 				hovered={hovered}
 				icon={icon.download}
-				label={speeds.as(({ download }) => formatSpeed(download, unit, prefix))}
+				label={speedLabel("download")}
 				settings={config}
 			/>
 		</Gtk.Box>
