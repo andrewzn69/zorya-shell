@@ -1,8 +1,14 @@
 @use "bar/widgets";
+@use "components/popup/header/header";
 
 window.Bar {
 	.cpu-container {
 		@include widgets.widget-box(cpu);
 		@include widgets.widget-icon-label(cpu);
 	}
+}
+
+popover.cpu-popup {
+	@include widgets.widget-popup(cpu);
+	@include header.popup-header(cpu);
 }

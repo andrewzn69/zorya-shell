@@ -1,7 +1,9 @@
 import type { WidgetProps } from "@bar/defineWidget";
-import { SysInfo } from "@components/SysInfo";
+import { IconLabel } from "@components/icon-label/IconLabel";
+import { createPoll } from "@lib/poll";
 import { readProcFile } from "@lib/proc";
 import { parseDuration } from "@lib/units";
+import { CpuPopup } from "./CpuPopup";
 import type { CpuConfig } from "./config";
 
 const IDLE_FIELD = 3;
@@ -33,7 +35,7 @@ function readSample(): Sample | null {
 	};
 }
 
-export function Cpu({ config }: WidgetProps<CpuConfig>) {
+export function Cpu({ config, barSlot }: WidgetProps<CpuConfig>) {
 	let previous: Sample | null = null;
 
 	const poll = () => {
@@ -53,13 +55,16 @@ export function Cpu({ config }: WidgetProps<CpuConfig>) {
 		return `${Math.max(0, Math.min(MAX_PERCENT, percent))}%`;
 	};
 
+	const usage = createPoll("0%", parseDuration(config.interval), poll);
+
 	return (
-		<SysInfo
+		<IconLabel
 			class="cpu-container"
 			icon={config.icon}
-			initial="0%"
-			interval={parseDuration(config.interval)}
-			poll={poll}
+			label={usage}
+			popup={() => (
+				<CpuPopup barSlot={barSlot} settings={config.popup} usage={usage} />
+			)}
 			settings={config}
 		/>
 	);
