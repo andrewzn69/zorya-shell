@@ -1,12 +1,15 @@
 import Gtk from "gi://Gtk?version=4.0";
-import { type Accessor, createState, type GnimNode } from "gnim";
+import type { PopupConfig } from "@components/popup/types";
+import { type Accessor, computed, createState, type GnimNode } from "gnim";
+import type { JSX } from "gnim/jsx-runtime";
 import type { IconLabelSettings, IconPosition } from "./types";
 
 interface SharedProps {
 	class: string;
 	icon?: string | Accessor<string>;
-	settings: IconLabelSettings;
+	settings: IconLabelSettings & { popup?: Pick<PopupConfig, "enabled"> };
 	hovered?: Accessor<boolean>;
+	popup?: (open: Accessor<boolean>) => JSX.Element;
 }
 
 interface LabelProps extends SharedProps {
@@ -56,9 +59,11 @@ function textContent(props: IconLabelProps, className: string) {
 }
 
 export function IconLabel(props: IconLabelProps) {
-	const { class: cls, icon, settings, hovered } = props;
+	const { class: cls, icon, settings, hovered, popup } = props;
 	const hasIcon = Boolean(icon);
 	const [pointerInside, setPointerInside] = createState(false);
+	const [open, setOpen] = createState(false);
+	const pointerOver = hovered ?? pointerInside;
 
 	const iconWidget = hasIcon && (
 		<Gtk.Label class="icon-label-icon" label={icon} />
@@ -71,7 +76,7 @@ export function IconLabel(props: IconLabelProps) {
 	if (hasIcon && settings.label === "hover") {
 		textWidget = (
 			<Gtk.Revealer
-				revealChild={hovered ?? pointerInside}
+				revealChild={computed(() => pointerOver() || open())}
 				transitionType={slideTransition(settings.iconPosition)}
 			>
 				{text}
@@ -79,16 +84,35 @@ export function IconLabel(props: IconLabelProps) {
 		);
 	}
 
+	const motion = (
+		<Gtk.EventControllerMotion
+			onNotifyContainsPointer={(self) => setPointerInside(self.containsPointer)}
+		/>
+	);
+
+	const content = [
+		settings.iconPosition === "start" && iconWidget,
+		textWidget,
+		settings.iconPosition === "end" && iconWidget,
+	];
+
+	if (!(popup && settings.popup?.enabled)) {
+		return (
+			<Gtk.Box class={cls}>
+				{motion}
+				{content}
+			</Gtk.Box>
+		);
+	}
+
 	return (
-		<Gtk.Box class={cls}>
-			<Gtk.EventControllerMotion
-				onNotifyContainsPointer={(self) =>
-					setPointerInside(self.containsPointer)
-				}
-			/>
-			{settings.iconPosition === "start" && iconWidget}
-			{textWidget}
-			{settings.iconPosition === "end" && iconWidget}
-		</Gtk.Box>
+		<Gtk.MenuButton
+			child={<Gtk.Box>{content}</Gtk.Box>}
+			class={`popup-button ${cls}`}
+			onNotifyActive={(self) => setOpen(self.active)}
+			popover={popup(open)}
+		>
+			{motion}
+		</Gtk.MenuButton>
 	);
 }
