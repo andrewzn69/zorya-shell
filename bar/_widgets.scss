@@ -40,15 +40,6 @@
 	}
 }
 
-// margin inside button would make popup stick out past widget's edges
-@mixin widget-popup-button($name) {
-	margin: units.px(widget($name, spacing, margin));
-
-	> button > * {
-		margin: 0;
-	}
-}
-
 @mixin widget-popup($name) {
 	> contents {
 		padding: units.px(popup($name, spacing, padding));
