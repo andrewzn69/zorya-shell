@@ -1,0 +1,14 @@
+@use "bar/widgets";
+@use "lib/units";
+
+@mixin popup-header($name) {
+	.popup-title {
+		font-size: units.px(widgets.popup($name, fonts, sizeTitle));
+		font-weight: widgets.popup($name, fonts, weightTitle);
+	}
+
+	.popup-value {
+		font-size: units.px(widgets.popup($name, fonts, sizeValue));
+		font-weight: widgets.popup($name, fonts, weightValue);
+	}
+}

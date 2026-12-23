@@ -57,3 +57,9 @@ radius = 0
 enabled = false
 width = 360
 offset = 6
+
+[widgets."*".popup.fonts]
+sizeTitle = 15
+sizeValue = 28
+weightTitle = 600
+weightValue = 600
