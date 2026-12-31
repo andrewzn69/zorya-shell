@@ -10,7 +10,7 @@ importers:
     dependencies:
       '@gnim-js/gtk4':
         specifier: ^2.0.0
-        version: 2.1.1(gnim@2.2.2)
+        version: 2.1.2(gnim@2.2.2)
       gnim:
         specifier: ^2.0.0
         version: 2.2.2
@@ -43,11 +43,11 @@ packages:
     cpu: [x64]
     os: [darwin]
 
-  '@gnim-js/gtk4@2.1.1':
-    resolution: {integrity: sha512-Lg394WLokGMMr27vy53ExNs4pFI7nnX5LhFK0J8HzYnr/pqskoS6nJV7JfSOs2jL42WapREImlK07na965ahXA==}
+  '@gnim-js/gtk4@2.1.2':
+    resolution: {integrity: sha512-VD2wG9qMLAbwN+/wkFFsFVADp5gxj32RpZr3DthjtmlXC/USCKlNnsgcMD7O/Lm5WbTn4Cu8zRq17lJoK0tGAA==}
     engines: {gjs: '>=1.74.0'}
     peerDependencies:
-      gnim: ^2.1.2
+      gnim: ^2.2.2
 
   '@gnim-js/linux-arm64@2.1.1':
     resolution: {integrity: sha512-zbtN9NYPzo+b35VKSn+21bgXycEv7NXLb/UQ1acq/cgiUAQyK2WFP4E/DaHNN0wey7Pq3a9kwF0f4M8o+TPFnA==}
@@ -151,7 +151,7 @@ snapshots:
   '@gnim-js/darwin-x64@2.1.1':
     optional: true
 
-  '@gnim-js/gtk4@2.1.1(gnim@2.2.2)':
+  '@gnim-js/gtk4@2.1.2(gnim@2.2.2)':
     dependencies:
       gnim: 2.2.2
 
